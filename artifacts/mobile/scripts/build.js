@@ -11,13 +11,21 @@ const projectRoot = path.resolve(__dirname, '..');
 function findWorkspaceRoot(startDir) {
   let dir = startDir;
   while (dir !== path.dirname(dir)) {
-    if (fs.existsSync(path.join(dir, 'pnpm-workspace.yaml'))) {
-      return dir;
+    const pkgPath = path.join(dir, 'package.json');
+    if (fs.existsSync(pkgPath)) {
+      try {
+        const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
+        if (pkg.workspaces) {
+          return dir;
+        }
+      } catch {
+        // ignore invalid package.json
+      }
     }
     dir = path.dirname(dir);
   }
   throw new Error(
-    'Could not find workspace root (no pnpm-workspace.yaml found)',
+    'Could not find workspace root (no package.json with workspaces found)',
   );
 }
 
@@ -149,8 +157,8 @@ async function startMetro(expoPublicDomain, expoPublicReplId) {
   }
 
   metroProcess = spawn(
-    'pnpm',
-    ['exec', 'expo', 'start', '--no-dev', '--minify', '--localhost'],
+    'npx',
+    ['expo', 'start', '--no-dev', '--minify', '--localhost'],
     {
       stdio: ['ignore', 'pipe', 'pipe'],
       detached: false,

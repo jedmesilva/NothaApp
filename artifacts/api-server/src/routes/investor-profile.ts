@@ -1,13 +1,20 @@
 import { Router } from "express";
 import { eq } from "drizzle-orm";
-import { db, investorProfilesTable } from "@workspace/db";
+import { db, hasDatabase, investorProfilesTable } from "@workspace/db";
 import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
+import { memoryStore } from "../lib/memory-store.js";
 
 const router = Router();
 
 // GET /api/investor-profile
 router.get("/", requireAuth, async (req, res) => {
   const { userId } = (req as AuthRequest).user;
+
+  if (!hasDatabase) {
+    const profile = memoryStore.investorProfiles.find((p) => p.userId === userId) ?? null;
+    res.json({ profile });
+    return;
+  }
 
   const [profile] = await db
     .select()
@@ -21,6 +28,25 @@ router.get("/", requireAuth, async (req, res) => {
 // POST /api/investor-profile
 router.post("/", requireAuth, async (req, res) => {
   const { userId } = (req as AuthRequest).user;
+
+  if (!hasDatabase) {
+    const existing = memoryStore.investorProfiles.find((p) => p.userId === userId);
+    if (existing) {
+      res.status(409).json({ error: "Perfil de investidor já existe" });
+      return;
+    }
+    const now = new Date();
+    const profile = {
+      id: crypto.randomUUID(),
+      userId,
+      status: "active" as const,
+      createdAt: now,
+      updatedAt: now,
+    };
+    memoryStore.investorProfiles.push(profile);
+    res.status(201).json({ profile });
+    return;
+  }
 
   const [existing] = await db
     .select({ id: investorProfilesTable.id })

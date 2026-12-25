@@ -1,8 +1,22 @@
+import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export const API_BASE = process.env.EXPO_PUBLIC_DOMAIN
-  ? `https://${process.env.EXPO_PUBLIC_DOMAIN}`
-  : 'http://localhost:8080';
+function resolveApiBase(): string {
+  const explicitUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+  if (explicitUrl) {
+    return explicitUrl.replace(/\/+$/, '');
+  }
+  const domain = process.env.EXPO_PUBLIC_DOMAIN?.trim();
+  if (domain) {
+    if (/^https?:\/\//i.test(domain)) {
+      return domain.replace(/\/+$/, '');
+    }
+    return `https://${domain.replace(/\/+$/, '')}`;
+  }
+  return Platform.OS === 'web' ? '' : 'http://localhost:3000';
+}
+
+export const API_BASE = resolveApiBase();
 
 export const TOKEN_KEY = '@notha/auth_token';
 

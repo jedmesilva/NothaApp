@@ -2,6 +2,7 @@ import { Router } from "express";
 import { eq, and, count, desc, sql } from "drizzle-orm";
 import {
   db,
+  hasDatabase,
   borrowerProfilesTable,
   loansTable,
   loanEventsTable,
@@ -12,6 +13,7 @@ import {
 import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 import { z } from "zod";
 import { runDistribution } from "../lib/distribution-engine.js";
+import { memoryStore } from "../lib/memory-store.js";
 
 const createLoanSchema = z.object({
   amountCents:  z.number().int().min(1000),
@@ -39,9 +41,73 @@ router.post("/", requireAuth, async (req, res) => {
 
   const { amountCents, cicloKey, numPeriodos, prazoDias, taxaTotal } = parsed.data;
 
+  if (!hasDatabase) {
+    let borrower = memoryStore.borrowerProfiles.find((b) => b.userId === userId);
+    const now = new Date();
+    if (!borrower) {
+      borrower = {
+        id: crypto.randomUUID(),
+        userId,
+        status: "active",
+        documentStatus: "approved",
+        creditLimitCents: 1500000,
+        usedCreditCents: 0,
+        creditScore: 800,
+        riskTier: "a",
+        createdAt: now,
+        updatedAt: now,
+      };
+      memoryStore.borrowerProfiles.push(borrower);
+    }
+
+    const available = borrower.creditLimitCents - borrower.usedCreditCents;
+    if (available < amountCents) {
+      res.status(422).json({ error: "Limite de crédito insuficiente" });
+      return;
+    }
+
+    const year = now.getFullYear();
+    const suffix = String(Math.floor(10000 + Math.random() * 90000));
+    const loan = {
+      id: crypto.randomUUID(),
+      borrowerId: borrower.id,
+      amountCents,
+      interestRatePct: Math.round(taxaTotal * 100),
+      termDays: prazoDias,
+      cycle: cicloKey,
+      installmentsTotal: numPeriodos,
+      status: "pending_review" as const,
+      contractId: `EMP-${year}-${suffix}`,
+      grantedAt: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    memoryStore.loans.push(loan);
+    borrower.usedCreditCents += amountCents;
+    borrower.updatedAt = now;
+    memoryStore.loanEvents.push({
+      id: crypto.randomUUID(),
+      loanId: loan.id,
+      eventType: "loan_requested",
+      actorId: userId,
+      actorType: "user",
+      payload: { amountCents, cicloKey, numPeriodos, prazoDias, taxaTotal },
+      occurredAt: now,
+    });
+
+    setImmediate(() => {
+      runDistribution(loan.id).catch((err) => {
+        console.error("[distribution-engine] Falha ao distribuir empréstimo", loan.id, err);
+      });
+    });
+
+    res.status(201).json({ loan });
+    return;
+  }
+
   try {
     const loan = await db.transaction(async (tx) => {
-      // Busca (ou cria) perfil e trava a linha para leitura consistente
       let [borrower] = await tx
         .select()
         .from(borrowerProfilesTable)
@@ -56,13 +122,11 @@ router.post("/", requireAuth, async (req, res) => {
           .returning();
       }
 
-      // Verifica limite disponível antes de qualquer insert
       const available = borrower.creditLimitCents - borrower.usedCreditCents;
       if (available < amountCents) {
         throw new CreditLimitExceededError();
       }
 
-      // Gera contractId único: EMP-{ano}-{5 dígitos aleatórios}
       const year       = new Date().getFullYear();
       const suffix     = String(Math.floor(10000 + Math.random() * 90000));
       const contractId = `EMP-${year}-${suffix}`;
@@ -81,7 +145,6 @@ router.post("/", requireAuth, async (req, res) => {
         })
         .returning();
 
-      // Incrementa crédito em uso atomicamente
       await tx
         .update(borrowerProfilesTable)
         .set({
@@ -90,7 +153,6 @@ router.post("/", requireAuth, async (req, res) => {
         })
         .where(eq(borrowerProfilesTable.id, borrower.id));
 
-      // Registra evento de solicitação
       await tx.insert(loanEventsTable).values({
         loanId:    loan.id,
         eventType: "loan_requested",
@@ -102,7 +164,6 @@ router.post("/", requireAuth, async (req, res) => {
       return loan;
     });
 
-    // Dispara a distribuição de forma assíncrona — não bloqueia a resposta
     setImmediate(() => {
       runDistribution(loan.id).catch((err) => {
         console.error("[distribution-engine] Falha ao distribuir empréstimo", loan.id, err);
@@ -122,6 +183,40 @@ router.post("/", requireAuth, async (req, res) => {
 // GET /api/loans — lista todos os empréstimos do tomador autenticado
 router.get("/", requireAuth, async (req, res) => {
   const { userId } = (req as AuthRequest).user;
+
+  if (!hasDatabase) {
+    const borrower = memoryStore.borrowerProfiles.find((b) => b.userId === userId);
+    if (!borrower) {
+      res.json({ loans: [] });
+      return;
+    }
+    const loans = memoryStore.loans
+      .filter((l) => l.borrowerId === borrower.id)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .map((loan) => {
+        const installmentsPaid = memoryStore.loanInstallments.filter(
+          (i) => i.loanId === loan.id && i.status === "paid",
+        ).length;
+        const fundedAmountCents = memoryStore.positions
+          .filter((p) => p.loanId === loan.id)
+          .reduce((s, p) => s + p.originalPrincipalCents, 0);
+        const lendersCount = memoryStore.offers.filter(
+          (o) => o.loanId === loan.id && o.status === "accepted",
+        ).length;
+        const fundingEvent = memoryStore.loanEvents.find(
+          (e) => e.loanId === loan.id && e.eventType === "loan_funding_started",
+        );
+        return {
+          ...loan,
+          installmentsPaid,
+          fundedAmountCents,
+          lendersCount,
+          fundingStartedAt: fundingEvent?.occurredAt.toISOString() ?? null,
+        };
+      });
+    res.json({ loans });
+    return;
+  }
 
   const [borrower] = await db
     .select({ id: borrowerProfilesTable.id })
@@ -152,13 +247,10 @@ router.get("/", requireAuth, async (req, res) => {
               eq(loanInstallmentsTable.status, "paid"),
             ),
           ),
-        // Soma do principal original de todas as posições ativas — representa
-        // o total captado para este empréstimo no novo modelo
         db
           .select({ amountCents: positionsTable.originalPrincipalCents })
           .from(positionsTable)
           .where(eq(positionsTable.loanId, loan.id)),
-        // Conta ofertas aceitas diretamente pelo loanId — não há mais fundingOrdersTable
         db
           .select({ count: count() })
           .from(fundingOrderOffersTable)
@@ -168,7 +260,6 @@ router.get("/", requireAuth, async (req, res) => {
               eq(fundingOrderOffersTable.status, "accepted"),
             ),
           ),
-        // Timestamp de quando a captação foi iniciada
         db
           .select({ occurredAt: loanEventsTable.occurredAt })
           .from(loanEventsTable)
@@ -198,6 +289,43 @@ router.get("/", requireAuth, async (req, res) => {
 router.get("/:id", requireAuth, async (req, res) => {
   const { userId } = (req as AuthRequest).user;
   const id = req.params["id"] as string;
+
+  if (!hasDatabase) {
+    const borrower = memoryStore.borrowerProfiles.find((b) => b.userId === userId);
+    if (!borrower) {
+      res.status(404).json({ error: "Empréstimo não encontrado" });
+      return;
+    }
+    const loan = memoryStore.loans.find((l) => l.id === id && l.borrowerId === borrower.id);
+    if (!loan) {
+      res.status(404).json({ error: "Empréstimo não encontrado" });
+      return;
+    }
+    const installments = memoryStore.loanInstallments
+      .filter((i) => i.loanId === loan.id)
+      .sort((a, b) => a.installmentNumber - b.installmentNumber);
+    const installmentsPaid = installments.filter((i) => i.status === "paid").length;
+    const fundedAmountCents = memoryStore.positions
+      .filter((p) => p.loanId === loan.id)
+      .reduce((s, p) => s + p.originalPrincipalCents, 0);
+    const lendersCount = memoryStore.offers.filter(
+      (o) => o.loanId === loan.id && o.status === "accepted",
+    ).length;
+    const fundingEvent = memoryStore.loanEvents.find(
+      (e) => e.loanId === loan.id && e.eventType === "loan_funding_started",
+    );
+    res.json({
+      loan: {
+        ...loan,
+        installmentsPaid,
+        fundedAmountCents,
+        lendersCount,
+        fundingStartedAt: fundingEvent?.occurredAt.toISOString() ?? null,
+      },
+      installments,
+    });
+    return;
+  }
 
   const [borrower] = await db
     .select({ id: borrowerProfilesTable.id })
@@ -232,12 +360,10 @@ router.get("/:id", requireAuth, async (req, res) => {
             eq(loanInstallmentsTable.status, "paid"),
           ),
         ),
-      // Soma do principal original de todas as posições — total captado
       db
         .select({ amountCents: positionsTable.originalPrincipalCents })
         .from(positionsTable)
         .where(eq(positionsTable.loanId, loan.id)),
-      // Conta credores com oferta aceita diretamente pelo loanId
       db
         .select({ count: count() })
         .from(fundingOrderOffersTable)
@@ -252,7 +378,6 @@ router.get("/:id", requireAuth, async (req, res) => {
         .from(loanInstallmentsTable)
         .where(eq(loanInstallmentsTable.loanId, loan.id))
         .orderBy(loanInstallmentsTable.installmentNumber),
-      // Timestamp de quando a captação foi iniciada
       db
         .select({ occurredAt: loanEventsTable.occurredAt })
         .from(loanEventsTable)
@@ -281,6 +406,37 @@ router.get("/:id", requireAuth, async (req, res) => {
 router.patch("/:id/cancel", requireAuth, async (req, res) => {
   const { userId } = (req as AuthRequest).user;
   const id = req.params["id"] as string;
+
+  if (!hasDatabase) {
+    const borrower = memoryStore.borrowerProfiles.find((b) => b.userId === userId);
+    if (!borrower) {
+      res.status(404).json({ error: "Empréstimo não encontrado" });
+      return;
+    }
+    const loan = memoryStore.loans.find((l) => l.id === id && l.borrowerId === borrower.id);
+    if (!loan) {
+      res.status(404).json({ error: "Empréstimo não encontrado" });
+      return;
+    }
+    if (loan.status !== "pending_review" && loan.status !== "funding") {
+      res.status(422).json({ error: "Apenas solicitações em análise ou captação podem ser canceladas" });
+      return;
+    }
+    loan.status = "cancelled";
+    loan.updatedAt = new Date();
+    borrower.usedCreditCents = Math.max(0, borrower.usedCreditCents - loan.amountCents);
+    borrower.updatedAt = new Date();
+    memoryStore.loanEvents.push({
+      id: crypto.randomUUID(),
+      loanId: loan.id,
+      eventType: "loan_cancelled",
+      actorId: userId,
+      actorType: "user",
+      occurredAt: new Date(),
+    });
+    res.json({ loan });
+    return;
+  }
 
   const [borrower] = await db
     .select({ id: borrowerProfilesTable.id })
@@ -316,7 +472,6 @@ router.patch("/:id/cancel", requireAuth, async (req, res) => {
       .where(eq(loansTable.id, id))
       .returning();
 
-    // Devolve o crédito ao limite disponível do tomador
     await tx
       .update(borrowerProfilesTable)
       .set({
@@ -325,7 +480,6 @@ router.patch("/:id/cancel", requireAuth, async (req, res) => {
       })
       .where(eq(borrowerProfilesTable.id, borrower.id));
 
-    // Registra evento de cancelamento
     await tx.insert(loanEventsTable).values({
       loanId:    loan.id,
       eventType: "loan_cancelled",

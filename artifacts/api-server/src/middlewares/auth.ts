@@ -1,7 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
 import { eq } from "drizzle-orm";
-import { db, revokedTokensTable } from "@workspace/db";
+import { db, hasDatabase, revokedTokensTable } from "@workspace/db";
 import { verifyToken, extractRawToken } from "../lib/auth.js";
+import { memoryStore } from "../lib/memory-store.js";
 
 export type AuthRequest = Request & {
   user: { jti: string; userId: string; email: string };
@@ -22,6 +23,16 @@ export async function requireAuth(
   const payload = verifyToken(token);
   if (!payload) {
     res.status(401).json({ error: "Token inválido ou expirado" });
+    return;
+  }
+
+  if (!hasDatabase) {
+    if (memoryStore.revokedTokens.has(payload.jti)) {
+      res.status(401).json({ error: "Sessão encerrada. Faça login novamente." });
+      return;
+    }
+    (req as AuthRequest).user = payload;
+    next();
     return;
   }
 

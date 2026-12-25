@@ -3,6 +3,7 @@ import { eq, and, inArray, sql, lt, ne } from "drizzle-orm";
 import type { PositionStatus } from "@workspace/db";
 import {
   db,
+  hasDatabase,
   investorProfilesTable,
   positionsTable,
   loansTable,
@@ -14,11 +15,15 @@ import {
 } from "@workspace/db";
 import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 import * as sseManager from "../lib/sse-manager.js";
+import { memoryStore } from "../lib/memory-store.js";
 
 const router = Router();
 
 /** Resolve investorProfile.id a partir do userId autenticado. */
 async function getInvestorId(userId: string): Promise<string | null> {
+  if (!hasDatabase) {
+    return memoryStore.investorProfiles.find((p) => p.userId === userId)?.id ?? null;
+  }
   const [profile] = await db
     .select({ id: investorProfilesTable.id })
     .from(investorProfilesTable)
@@ -40,6 +45,76 @@ router.get("/positions", requireAuth, async (req, res) => {
   const investorId = await getInvestorId(userId);
   if (!investorId) {
     res.json({ summary: emptySummary(), positions: [] });
+    return;
+  }
+
+  if (!hasDatabase) {
+    const investorPositions = memoryStore.positions.filter((p) => p.investorId === investorId);
+    if (investorPositions.length === 0) {
+      res.json({ summary: emptySummary(), positions: [] });
+      return;
+    }
+
+    const positions = investorPositions
+      .map((position) => {
+        const loan = memoryStore.loans.find((l) => l.id === position.loanId);
+        if (!loan) return null;
+
+        const installments = memoryStore.loanInstallments.filter((i) => i.loanId === loan.id);
+        const pending = installments
+          .filter((i) => i.status === "pending")
+          .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+        const overdue = installments
+          .filter((i) => i.status === "overdue")
+          .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+        const all = [...installments].sort((a, b) => a.installmentNumber - b.installmentNumber);
+
+        const fundedAmountCents = memoryStore.positions
+          .filter(
+            (p) =>
+              p.loanId === loan.id &&
+              (p.status === "reserved" || p.status === "active"),
+          )
+          .reduce((sum, p) => sum + p.principalBalanceCents, 0);
+
+        const fundingStartedAt =
+          memoryStore.loanEvents
+            .find((e) => e.loanId === loan.id && e.eventType === "loan_funding_started")
+            ?.occurredAt.toISOString() ?? null;
+
+        return {
+          ...position,
+          loan: {
+            id: loan.id,
+            contractId: loan.contractId,
+            amountCents: loan.amountCents,
+            cycle: loan.cycle,
+            installmentsTotal: loan.installmentsTotal,
+            termDays: loan.termDays,
+            status: loan.status,
+            grantedAt: loan.grantedAt,
+            createdAt: loan.createdAt,
+            fundedAmountCents,
+            fundingStartedAt,
+          },
+          installments: all,
+          nextInstallment: pending[0] ?? null,
+          lastInstallment: all[all.length - 1] ?? null,
+          hasOverdue: overdue.length > 0,
+          earliestOverdue: overdue[0] ?? null,
+        };
+      })
+      .filter((p): p is NonNullable<typeof p> => p !== null);
+
+    const summary = {
+      principalBalanceCents: positions.reduce((s, p) => s + p.principalBalanceCents, 0),
+      originalPrincipalCents: positions.reduce((s, p) => s + p.originalPrincipalCents, 0),
+      totalReturnedCents: positions.reduce((s, p) => s + p.totalReturnedCents, 0),
+      activeCount: positions.filter((p) => p.status === "active").length,
+      hasAnyOverdue: positions.some((p) => p.hasOverdue),
+    };
+
+    res.json({ summary, positions });
     return;
   }
 
@@ -190,6 +265,54 @@ router.get("/offers", requireAuth, async (req, res) => {
 
   const now = new Date();
 
+  if (!hasDatabase) {
+    const offerRows = memoryStore.offers.filter(
+      (o) =>
+        o.investorId === investorId &&
+        o.status === "pending" &&
+        o.expiresAt > now,
+    );
+
+    const offers = offerRows
+      .map((offer) => {
+        const loan = memoryStore.loans.find((l) => l.id === offer.loanId);
+        if (!loan) return null;
+
+        const fundedAmountCents = memoryStore.positions
+          .filter(
+            (p) =>
+              p.loanId === loan.id &&
+              (p.status === "reserved" || p.status === "active"),
+          )
+          .reduce((sum, p) => sum + p.principalBalanceCents, 0);
+
+        const fundingStartedAt =
+          memoryStore.loanEvents
+            .find((e) => e.loanId === loan.id && e.eventType === "loan_funding_started")
+            ?.occurredAt.toISOString() ?? null;
+
+        return {
+          ...offer,
+          loan: {
+            id: loan.id,
+            contractId: loan.contractId,
+            amountCents: loan.amountCents,
+            cycle: loan.cycle,
+            installmentsTotal: loan.installmentsTotal,
+            termDays: loan.termDays,
+            status: loan.status,
+            createdAt: loan.createdAt,
+            fundedAmountCents,
+            fundingStartedAt,
+          },
+        };
+      })
+      .filter((o): o is NonNullable<typeof o> => o !== null);
+
+    res.json({ offers });
+    return;
+  }
+
   // Ofertas pendentes não expiradas
   const offerRows = await db
     .select({
@@ -297,6 +420,51 @@ router.post("/offers/:id/respond", requireAuth, async (req, res) => {
   const investorId = await getInvestorId(userId);
   if (!investorId) {
     res.status(404).json({ error: "Investor not found" });
+    return;
+  }
+
+  if (!hasDatabase) {
+    const offer = memoryStore.offers.find(
+      (o) => o.id === id && o.investorId === investorId && o.status === "pending",
+    );
+    if (!offer) {
+      res.status(404).json({ error: "Oferta não encontrada ou já respondida" });
+      return;
+    }
+
+    if (action === "push_dismissed") {
+      offer.pushDismissedAt = new Date();
+      res.json({ ok: true, status: "pending" });
+      return;
+    }
+
+    const acceptedAmountCents =
+      action === "accepted" && amountCents != null
+        ? Math.min(Math.max(amountCents, offer.minAmountCents), offer.maxAmountCents)
+        : offer.maxAmountCents;
+
+    offer.status = action as "accepted" | "rejected";
+    offer.respondedAt = new Date();
+    offer.acceptedAmountCents = action === "accepted" ? acceptedAmountCents : null;
+
+    if (action === "accepted") {
+      memoryStore.positions.push({
+        id: crypto.randomUUID(),
+        fundingOrderOfferId: offer.id,
+        parentPositionId: null,
+        loanId: offer.loanId,
+        investorId: offer.investorId,
+        principalBalanceCents: acceptedAmountCents,
+        originalPrincipalCents: acceptedAmountCents,
+        totalReturnedCents: 0,
+        ratePct: offer.ratePct,
+        walletTransactionId: null,
+        status: "reserved",
+        createdAt: new Date(),
+      });
+    }
+
+    res.json({ ok: true, status: action });
     return;
   }
 
@@ -431,6 +599,23 @@ router.post("/push-token", requireAuth, async (req, res) => {
     return;
   }
 
+  if (!hasDatabase) {
+    const existing = memoryStore.pushTokens.find((t) => t.token === token);
+    if (existing) {
+      existing.investorId = investorId;
+      existing.updatedAt = new Date();
+    } else {
+      memoryStore.pushTokens.push({
+        id: crypto.randomUUID(),
+        investorId,
+        token,
+        updatedAt: new Date(),
+      });
+    }
+    res.json({ ok: true });
+    return;
+  }
+
   // Upsert: um token pode mudar de investidor (troca de conta no mesmo device)
   await db
     .insert(pushTokensTable)
@@ -474,43 +659,79 @@ router.get("/cashflows", requireAuth, async (req, res) => {
     return;
   }
 
-  // Todas as posições não-canceladas do investidor
-  const positions = await db
-    .select({
-      id:                     positionsTable.id,
-      originalPrincipalCents: positionsTable.originalPrincipalCents,
-      principalBalanceCents:  positionsTable.principalBalanceCents,
-      createdAt:              positionsTable.createdAt,
-    })
-    .from(positionsTable)
-    .where(
-      and(
-        eq(positionsTable.investorId, investorId),
-        ne(positionsTable.status, "cancelled" as PositionStatus),
-      ),
-    );
+  type CashflowPos = {
+    id: string;
+    originalPrincipalCents: number;
+    principalBalanceCents: number;
+    createdAt: Date;
+  };
+  type CashflowDist = {
+    positionId: string;
+    amountCents: number;
+    interestCents: number;
+    principalCents: number;
+    distributedAt: Date;
+  };
 
-  if (positions.length === 0) {
-    res.json({ cashflows: [] });
-    return;
+  let positions: CashflowPos[];
+  let allDists: CashflowDist[];
+
+  if (!hasDatabase) {
+    positions = memoryStore.positions
+      .filter((p) => p.investorId === investorId && p.status !== "cancelled")
+      .map((p) => ({
+        id: p.id,
+        originalPrincipalCents: p.originalPrincipalCents,
+        principalBalanceCents: p.principalBalanceCents,
+        createdAt: p.createdAt,
+      }));
+
+    if (positions.length === 0) {
+      res.json({ cashflows: [] });
+      return;
+    }
+
+    const posIds = new Set(positions.map((p) => p.id));
+    allDists = memoryStore.distributions.filter((d) => posIds.has(d.positionId));
+  } else {
+    // Todas as posições não-canceladas do investidor
+    positions = await db
+      .select({
+        id:                     positionsTable.id,
+        originalPrincipalCents: positionsTable.originalPrincipalCents,
+        principalBalanceCents:  positionsTable.principalBalanceCents,
+        createdAt:              positionsTable.createdAt,
+      })
+      .from(positionsTable)
+      .where(
+        and(
+          eq(positionsTable.investorId, investorId),
+          ne(positionsTable.status, "cancelled" as PositionStatus),
+        ),
+      );
+
+    if (positions.length === 0) {
+      res.json({ cashflows: [] });
+      return;
+    }
+
+    const positionIds = positions.map((p) => p.id);
+
+    // Todas as distribuições do investidor — necessário para reconstruir saldo em qualquer data
+    allDists = await db
+      .select({
+        positionId:    installmentPaymentDistributionsTable.positionId,
+        amountCents:   installmentPaymentDistributionsTable.amountCents,
+        interestCents: installmentPaymentDistributionsTable.interestCents,
+        principalCents:installmentPaymentDistributionsTable.principalCents,
+        distributedAt: installmentPaymentDistributionsTable.distributedAt,
+      })
+      .from(installmentPaymentDistributionsTable)
+      .where(inArray(installmentPaymentDistributionsTable.positionId, positionIds));
   }
 
-  const positionIds = positions.map((p) => p.id);
-
-  // Todas as distribuições do investidor — necessário para reconstruir saldo em qualquer data
-  const allDists = await db
-    .select({
-      positionId:    installmentPaymentDistributionsTable.positionId,
-      amountCents:   installmentPaymentDistributionsTable.amountCents,
-      interestCents: installmentPaymentDistributionsTable.interestCents,
-      principalCents:installmentPaymentDistributionsTable.principalCents,
-      distributedAt: installmentPaymentDistributionsTable.distributedAt,
-    })
-    .from(installmentPaymentDistributionsTable)
-    .where(inArray(installmentPaymentDistributionsTable.positionId, positionIds));
-
   // Agrupa distribuições por posição para facilitar cálculos
-  const distByPos = new Map<string, typeof allDists>();
+  const distByPos = new Map<string, CashflowDist[]>();
   for (const d of allDists) {
     if (!distByPos.has(d.positionId)) distByPos.set(d.positionId, []);
     distByPos.get(d.positionId)!.push(d);

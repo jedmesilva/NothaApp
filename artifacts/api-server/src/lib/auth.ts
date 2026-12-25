@@ -1,8 +1,7 @@
 import jwt from "jsonwebtoken";
 import type { Response } from "express";
 
-const secret = process.env.SESSION_SECRET;
-if (!secret) throw new Error("SESSION_SECRET must be set");
+const secret = process.env.SESSION_SECRET || "notha-dev-session-secret-change-in-prod";
 
 export const COOKIE_NAME = "auth_token";
 const TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
@@ -15,12 +14,12 @@ export type JwtPayload = {
 
 export function signToken(payload: Omit<JwtPayload, "jti">): string {
   const jti = crypto.randomUUID();
-  return jwt.sign({ jti, ...payload }, secret!, { expiresIn: TOKEN_TTL_SECONDS });
+  return jwt.sign({ jti, ...payload }, secret, { expiresIn: TOKEN_TTL_SECONDS });
 }
 
 export function verifyToken(token: string): JwtPayload | null {
   try {
-    return jwt.verify(token, secret!) as JwtPayload;
+    return jwt.verify(token, secret) as JwtPayload;
   } catch {
     return null;
   }

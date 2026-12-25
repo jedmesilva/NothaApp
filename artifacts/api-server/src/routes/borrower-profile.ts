@@ -1,13 +1,20 @@
 import { Router } from "express";
 import { eq } from "drizzle-orm";
-import { db, borrowerProfilesTable } from "@workspace/db";
+import { db, hasDatabase, borrowerProfilesTable } from "@workspace/db";
 import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
+import { memoryStore } from "../lib/memory-store.js";
 
 const router = Router();
 
 // GET /api/borrower-profile
 router.get("/", requireAuth, async (req, res) => {
   const { userId } = (req as AuthRequest).user;
+
+  if (!hasDatabase) {
+    const profile = memoryStore.borrowerProfiles.find((p) => p.userId === userId) ?? null;
+    res.json({ profile });
+    return;
+  }
 
   const [profile] = await db
     .select()
@@ -21,6 +28,30 @@ router.get("/", requireAuth, async (req, res) => {
 // POST /api/borrower-profile
 router.post("/", requireAuth, async (req, res) => {
   const { userId } = (req as AuthRequest).user;
+
+  if (!hasDatabase) {
+    const existing = memoryStore.borrowerProfiles.find((p) => p.userId === userId);
+    if (existing) {
+      res.status(409).json({ error: "Perfil de tomador já existe" });
+      return;
+    }
+    const now = new Date();
+    const profile = {
+      id: crypto.randomUUID(),
+      userId,
+      status: "active" as const,
+      documentStatus: "approved" as const,
+      creditLimitCents: 1500000,
+      usedCreditCents: 0,
+      creditScore: 800,
+      riskTier: "a" as const,
+      createdAt: now,
+      updatedAt: now,
+    };
+    memoryStore.borrowerProfiles.push(profile);
+    res.status(201).json({ profile });
+    return;
+  }
 
   const [existing] = await db
     .select({ id: borrowerProfilesTable.id })

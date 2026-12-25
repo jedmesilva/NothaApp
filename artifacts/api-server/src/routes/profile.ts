@@ -1,8 +1,9 @@
 import { Router } from "express";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { db, usersTable, userProfilesTable } from "@workspace/db";
+import { db, hasDatabase, usersTable, userProfilesTable } from "@workspace/db";
 import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
+import { memoryStore } from "../lib/memory-store.js";
 
 const router = Router();
 
@@ -23,6 +24,17 @@ const updateProfileSchema = z.object({
 // GET /api/profile
 router.get("/", requireAuth, async (req, res) => {
   const { userId } = (req as AuthRequest).user;
+
+  if (!hasDatabase) {
+    const u = memoryStore.users.find((x) => x.id === userId);
+    if (!u) {
+      res.status(404).json({ error: "Usuário não encontrado" });
+      return;
+    }
+    const profile = memoryStore.userProfiles.find((p) => p.userId === userId) ?? null;
+    res.json({ user: { id: u.id, name: u.name, email: u.email }, profile });
+    return;
+  }
 
   const [user] = await db
     .select({ id: usersTable.id, name: usersTable.name, email: usersTable.email })
@@ -55,6 +67,29 @@ router.put("/", requireAuth, async (req, res) => {
   }
 
   const { name, ...profileFields } = parsed.data;
+
+  if (!hasDatabase) {
+    const u = memoryStore.users.find((x) => x.id === userId);
+    if (!u) {
+      res.status(404).json({ error: "Usuário não encontrado" });
+      return;
+    }
+    if (name) {
+      u.name = name;
+      u.updatedAt = new Date();
+    }
+    let profile = memoryStore.userProfiles.find((p) => p.userId === userId) ?? null;
+    if (Object.keys(profileFields).length > 0) {
+      if (profile) {
+        Object.assign(profile, profileFields, { updatedAt: new Date() });
+      } else {
+        profile = { userId, ...profileFields, updatedAt: new Date() };
+        memoryStore.userProfiles.push(profile);
+      }
+    }
+    res.json({ user: { id: u.id, name: u.name, email: u.email }, profile });
+    return;
+  }
 
   if (name) {
     await db

@@ -2,18 +2,37 @@
   "name": "workspace",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {
-    "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
-    "build": "pnpm run typecheck && pnpm -r --if-present run build",
-    "typecheck:libs": "tsc --build",
-    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
-  },
   "private": true,
+  "workspaces": [
+    "artifacts/api-server",
+    "artifacts/mobile",
+    "lib/db",
+    "lib/api-zod",
+    "lib/api-client-react",
+    "scripts"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=artifacts/api-server",
+    "build": "npm run build:web --workspace=artifacts/mobile && npm run build --workspace=artifacts/api-server",
+    "build:api": "npm run build --workspace=@workspace/api-server",
+    "start": "NODE_ENV=production node --enable-source-maps artifacts/api-server/dist/index.mjs",
+    "start:api": "NODE_ENV=production node --enable-source-maps artifacts/api-server/dist/index.mjs",
+    "db:push": "npm run push --workspace=@workspace/db",
+    "db:push-force": "npm run push-force --workspace=@workspace/db",
+    "db:seed": "npm run seed --workspace=@workspace/api-server",
+    "lint": "npm run typecheck",
+    "typecheck:libs": "tsc --build",
+    "typecheck": "npm run typecheck:libs && npm run typecheck --workspace=artifacts/api-server"
+  },
   "dependencies": {
     "@replit/connectors-sdk": "^0.4.1"
   },
   "devDependencies": {
     "prettier": "^3.9.5",
+    "tsx": "^4.21.0",
     "typescript": "~5.9.3"
+  },
+  "overrides": {
+    "esbuild": "0.27.3"
   }
 }

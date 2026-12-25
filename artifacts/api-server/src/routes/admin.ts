@@ -1,22 +1,15 @@
-/**
- * Rotas administrativas — Motor de distribuição simples (testes)
- *
- * POST /api/admin/distribute/:loanId   — dispara a distribuição manualmente
- * POST /api/admin/distribute-all       — distribui todos os empréstimos em pending_review
- * GET  /api/admin/loans/pending        — lista empréstimos aguardando distribuição
- * GET  /api/admin/offers/:loanId       — lista ofertas de um empréstimo
- */
-
 import { Router } from "express";
 import { eq, inArray, desc } from "drizzle-orm";
 import {
   db,
+  hasDatabase,
   loansTable,
   fundingOrderOffersTable,
   investorProfilesTable,
   usersTable,
 } from "@workspace/db";
 import { runDistribution } from "../lib/distribution-engine.js";
+import { memoryStore } from "../lib/memory-store.js";
 
 const router = Router();
 
@@ -34,12 +27,15 @@ router.post("/distribute/:loanId", async (req, res) => {
 });
 
 // POST /api/admin/distribute-all
-// Distribui todos os empréstimos que ainda estão em pending_review
 router.post("/distribute-all", async (_req, res) => {
-  const pendingLoans = await db
-    .select({ id: loansTable.id, contractId: loansTable.contractId })
-    .from(loansTable)
-    .where(eq(loansTable.status, "pending_review"));
+  const pendingLoans = !hasDatabase
+    ? memoryStore.loans
+        .filter((l) => l.status === "pending_review")
+        .map((l) => ({ id: l.id, contractId: l.contractId }))
+    : await db
+        .select({ id: loansTable.id, contractId: loansTable.contractId })
+        .from(loansTable)
+        .where(eq(loansTable.status, "pending_review"));
 
   if (pendingLoans.length === 0) {
     res.json({ ok: true, processed: 0, message: "Nenhum empréstimo pendente" });
@@ -63,6 +59,14 @@ router.post("/distribute-all", async (_req, res) => {
 
 // GET /api/admin/loans/pending
 router.get("/loans/pending", async (_req, res) => {
+  if (!hasDatabase) {
+    const loans = memoryStore.loans
+      .filter((l) => l.status === "pending_review" || l.status === "funding")
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    res.json({ loans });
+    return;
+  }
+
   const loans = await db
     .select()
     .from(loansTable)
@@ -75,6 +79,35 @@ router.get("/loans/pending", async (_req, res) => {
 // GET /api/admin/offers/:loanId
 router.get("/offers/:loanId", async (req, res) => {
   const { loanId } = req.params as { loanId: string };
+
+  if (!hasDatabase) {
+    const loan = memoryStore.loans.find((l) => l.id === loanId);
+    if (!loan) {
+      res.status(404).json({ error: "Empréstimo não encontrado" });
+      return;
+    }
+    const offers = memoryStore.offers
+      .filter((o) => o.loanId === loanId)
+      .sort((a, b) => b.sentAt.getTime() - a.sentAt.getTime())
+      .map((o) => {
+        const inv = memoryStore.investorProfiles.find((i) => i.id === o.investorId);
+        const usr = inv ? memoryStore.users.find((u) => u.id === inv.userId) : undefined;
+        return {
+          id: o.id,
+          investorId: o.investorId,
+          maxAmountCents: o.maxAmountCents,
+          ratePct: o.ratePct,
+          status: o.status,
+          sentAt: o.sentAt,
+          expiresAt: o.expiresAt,
+          escalationRound: o.escalationRound,
+          investorUserId: inv?.userId ?? null,
+          investorEmail: usr?.email ?? null,
+        };
+      });
+    res.json({ loan, offersCount: offers.length, offers });
+    return;
+  }
 
   const [loan] = await db
     .select()
@@ -97,7 +130,6 @@ router.get("/offers/:loanId", async (req, res) => {
       sentAt: fundingOrderOffersTable.sentAt,
       expiresAt: fundingOrderOffersTable.expiresAt,
       escalationRound: fundingOrderOffersTable.escalationRound,
-      // Nome do investidor para facilitar a visualização
       investorUserId: investorProfilesTable.userId,
     })
     .from(fundingOrderOffersTable)
@@ -108,7 +140,6 @@ router.get("/offers/:loanId", async (req, res) => {
     .where(eq(fundingOrderOffersTable.loanId, loanId))
     .orderBy(desc(fundingOrderOffersTable.sentAt));
 
-  // Adiciona o e-mail do usuário para facilitar identificação nos testes
   const investorUserIds = [...new Set(offers.map((o) => o.investorUserId))];
   const users =
     investorUserIds.length > 0

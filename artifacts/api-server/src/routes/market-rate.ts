@@ -1,40 +1,36 @@
 import { Router } from "express";
 import { eq, sum } from "drizzle-orm";
-import { db, walletsTable, loansTable } from "@workspace/db";
+import { db, hasDatabase, walletsTable, loansTable } from "@workspace/db";
+import { memoryStore } from "../lib/memory-store.js";
 
 const router = Router();
 
-// Parâmetros do modelo de precificação por desequilíbrio
-// Ajustar conforme calibração do negócio
-const AMPLITUDE_PCT = 5; // deslocamento máximo da taxa (pp) para cada extremo do desequilíbrio
+const AMPLITUDE_PCT = 5;
 
-// GET /api/market-rate — retorna oferta, demanda e a taxa de ajuste de mercado
-// Não exige autenticação: é um sinal de mercado agregado, não dados do usuário.
+// GET /api/market-rate
 router.get("/", async (_req, res) => {
-  const [ofertaRow, demandaRow] = await Promise.all([
-    // Oferta: capital disponível = soma de todos os saldos de wallet
-    db
-      .select({ total: sum(walletsTable.balanceCents) })
-      .from(walletsTable),
+  let ofertaCentavos = 0;
+  let demandaCentavos = 0;
 
-    // Demanda: capital solicitado = soma dos empréstimos em captação
-    db
-      .select({ total: sum(loansTable.amountCents) })
-      .from(loansTable)
-      .where(eq(loansTable.status, "funding")),
-  ]);
-
-  const ofertaCentavos = Number(ofertaRow[0]?.total ?? 0);
-  const demandaCentavos = Number(demandaRow[0]?.total ?? 0);
+  if (!hasDatabase) {
+    ofertaCentavos = memoryStore.wallets.reduce((s, w) => s + w.balanceCents, 0);
+    demandaCentavos = memoryStore.loans
+      .filter((l) => l.status === "funding")
+      .reduce((s, l) => s + l.amountCents, 0);
+  } else {
+    const [ofertaRow, demandaRow] = await Promise.all([
+      db.select({ total: sum(walletsTable.balanceCents) }).from(walletsTable),
+      db
+        .select({ total: sum(loansTable.amountCents) })
+        .from(loansTable)
+        .where(eq(loansTable.status, "funding")),
+    ]);
+    ofertaCentavos = Number(ofertaRow[0]?.total ?? 0);
+    demandaCentavos = Number(demandaRow[0]?.total ?? 0);
+  }
 
   const totalPool = ofertaCentavos + demandaCentavos;
-
-  // Fórmula: desequilíbrio normalizado, simétrico em [-1, +1]
-  // 0 = equilíbrio exato  |  +1 = só demanda  |  -1 = só oferta
   const desequilibrio = totalPool === 0 ? 0 : (demandaCentavos - ofertaCentavos) / totalPool;
-
-  // Ajuste aditivo sobre a taxa base (pontos percentuais)
-  // taxa_final(prazo) = taxaBase(prazo) + ajustePct
   const ajustePct = desequilibrio * AMPLITUDE_PCT;
 
   res.json({
