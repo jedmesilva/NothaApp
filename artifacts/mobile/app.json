@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "notha",
-    "slug": "mobile",
+    "slug": "nothaapp",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -14,9 +14,12 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
+      "bundleIdentifier": "com.notha.app",
       "supportsTablet": false
     },
-    "android": {},
+    "android": {
+      "package": "com.notha.app"
+    },
     "web": {
       "favicon": "./assets/images/icon.png"
     },
@@ -33,6 +36,11 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "8e1716e9-987c-4694-b509-e893332ddc03"
+      }
     }
   }
 }
