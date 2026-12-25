@@ -1,10 +1,8 @@
 [build]
-builder = "RAILPACK"
-buildCommand = "npm run build:api"
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile.railway"
 
 [deploy]
-preDeployCommand = ["npm run db:push"]
-startCommand = "npm run start:api"
 healthcheckPath = "/api/healthz"
 healthcheckTimeout = 60
 restartPolicyType = "ON_FAILURE"
