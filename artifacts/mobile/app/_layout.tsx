@@ -210,7 +210,6 @@ function RootLayoutNav({ fontsReady }: { fontsReady: boolean }) {
                     <Stack.Screen name="emprestimo-detalhe"    options={{ headerShown: false, ...fromRightOptions }} />
                     <Stack.Screen name="emprestimo-ajuda"      options={{ headerShown: false, ...fromRightOptions }} />
                     <Stack.Screen name="emprestimo-atividades" options={{ headerShown: false, ...fromRightOptions }} />
-                    <Stack.Screen name="ativos"                options={{ headerShown: false, ...fromRightOptions }} />
                     <Stack.Screen name="ativo-detalhe"         options={{ headerShown: false, ...fromRightOptions }} />
                     <Stack.Screen name="ativo-atividades"      options={{ headerShown: false, ...fromRightOptions }} />
                     <Stack.Screen name="oferta-detalhe"        options={{ headerShown: false, ...fromRightOptions }} />

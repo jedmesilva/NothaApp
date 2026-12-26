@@ -21,6 +21,7 @@ import { router } from 'expo-router';
 import { useOfertaOverlay } from '@/contexts/OfertaOverlayContext';
 import { useRespondToOffer } from '@/hooks/useInvestorOffers';
 import { useToast } from '@/contexts/ToastContext';
+import { useArea } from '@/contexts/AreaContext';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import { OfferPaymentHint } from '@/components/OfferPaymentHint';
 import { PoolBar, PoolLegend, Eyebrow, DetailLabel, ScalePressable } from '@/components/ds';
@@ -40,6 +41,7 @@ export default function GlobalOfertaOverlay() {
   const { activeOffer, dismiss } = useOfertaOverlay();
   const { mutateAsync: respond } = useRespondToOffer();
   const { showToast }            = useToast();
+  const { setInvestirTab, scrollToArea } = useArea();
   const insets = useSafeAreaInsets();
 
   const scrimOpacity = useRef(new Animated.Value(0)).current;
@@ -90,7 +92,11 @@ export default function GlobalOfertaOverlay() {
         title: 'Oferta aceita!',
         subtitle: `R$ ${formatBRL(safeCents / 100)} reservados em ${activeOffer.loan.contractId}`,
         actionLabel: 'Ver meus ativos',
-        onAction: () => router.push('/ativos' as any),
+        onAction: () => {
+          setInvestirTab('ativos');
+          scrollToArea('investir');
+          if (router.canDismiss()) router.dismissAll();
+        },
         duration: 5000,
       });
     });

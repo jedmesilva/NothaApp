@@ -11,6 +11,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronUp, ChevronDown, Info, Check } from 'lucide-react-native';
 import { useInvestorOffers, useRespondToOffer } from '@/hooks/useInvestorOffers';
 import { useToast } from '@/contexts/ToastContext';
+import { useArea } from '@/contexts/AreaContext';
 import { useAdjustedAmounts } from '@/contexts/AdjustedAmountsContext';
 import { CICLO_META, formatBRL, addDays, formatData, formatDataComAno } from '@/data/loans';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
@@ -58,6 +59,7 @@ export default function OfertaDetalheScreen() {
 
   const { data: offersData, isLoading: offersLoading } = useInvestorOffers();
   const { mutateAsync: respond, isPending: isResponding } = useRespondToOffer();
+  const { setInvestirTab, scrollToArea } = useArea();
   const { showToast } = useToast();
 
   const [showPrevisao,    setShowPrevisao]    = useState(false);
@@ -194,7 +196,11 @@ export default function OfertaDetalheScreen() {
       title: 'Oferta aceita',
       subtitle: `R$ ${formatBRL(sliderCents / 100)} investidos em ${contratoId}`,
       actionLabel: 'Ver meus ativos',
-      onAction: () => router.push('/ativos' as any),
+      onAction: () => {
+        setInvestirTab('ativos');
+        scrollToArea('investir');
+        if (router.canDismiss()) router.dismissAll();
+      },
       duration: 6000,
     });
   };

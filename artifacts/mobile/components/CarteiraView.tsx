@@ -11,13 +11,12 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TrendingUp, Clock, ChevronRight } from 'lucide-react-native';
-import { router } from 'expo-router';
 import Svg, { Path, Circle, Defs, LinearGradient as SvgLinearGradient, Stop } from 'react-native-svg';
 import { formatBRL } from '@/data/loans';
 import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
 import { DarkCard, LightCard, ThinBar, Chip, SectionTitle, Eyebrow, BigValue, ScalePressable } from '@/components/ds';
 import { useAuth } from '@/contexts/AuthContext';
-import { useTabContentInsets } from '@/contexts/AreaContext';
+import { useArea, useTabContentInsets } from '@/contexts/AreaContext';
 import { useInvestorPositions } from '@/hooks/useInvestorPositions';
 import { useInvestorProfile, useActivateInvestorProfile } from '@/hooks/useInvestorProfile';
 import { useInvestorCashflows } from '@/hooks/useInvestorCashflows';
@@ -64,6 +63,7 @@ export default function CarteiraView() {
   const [dataInicio, setDataInicio] = useState('');
   const [dataFim, setDataFim]       = useState('');
   const { user } = useAuth();
+  const { setInvestirTab } = useArea();
   const { contentTopInset, contentBottomInset } = useTabContentInsets();
 
   const handleChartLayout = useCallback((e: LayoutChangeEvent) => {
@@ -277,7 +277,7 @@ export default function CarteiraView() {
 
           <ScalePressable
             style={s.heroCardWrap}
-            onPress={() => router.push('/ativos' as any)}
+            onPress={() => setInvestirTab('ativos')}
             accessibilityRole="button"
           >
             <DarkCard style={s.heroCard}>
