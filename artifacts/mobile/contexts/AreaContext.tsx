@@ -2,18 +2,22 @@ import React, { createContext, useContext, useState, useRef, useCallback } from 
 import { useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 
 export type Area = 'credito' | 'investir';
+export type InvestirTab = 'carteira' | 'ofertas';
 
 interface AreaContextValue {
   area: Area;
+  investirTab: InvestirTab;
   /** Progresso contínuo do pager horizontal: 0 = Crédito, 1 = Investir */
   scrollProgress: SharedValue<number>;
   /** Atualiza área React e sincroniza scrollProgress (uso fora do gesto de drag) */
   setArea: (area: Area) => void;
   /** Atualiza apenas o estado React da área (uso ao finalizar drag já sincronizado pelo scroll) */
   commitArea: (area: Area) => void;
-  /** Registrado pelo index.tsx para animar o scroll ao trocar de área pelo toggle */
+  /** Alterna a aba ativa dentro da área Investir (Início/Carteira ou Ofertas) */
+  setInvestirTab: (tab: InvestirTab) => void;
+  /** Registrado pelo (tabs)/_layout.tsx para animar o scroll ao trocar de área pelo toggle */
   registerScrollTo: (fn: (a: Area) => void) => void;
-  /** Chamado pelo GlobalHeader ao clicar no toggle */
+  /** Chamado pelo GlobalHeader ou BottomNav ao trocar de área */
   scrollToArea: (a: Area) => void;
 }
 
@@ -21,6 +25,7 @@ const AreaContext = createContext<AreaContextValue | null>(null);
 
 export function AreaProvider({ children }: { children: React.ReactNode }) {
   const [area, setAreaState] = useState<Area>('credito');
+  const [investirTab, setInvestirTab] = useState<InvestirTab>('carteira');
   const scrollProgress = useSharedValue(0);
   const scrollFnRef = useRef<((a: Area) => void) | null>(null);
 
@@ -47,7 +52,18 @@ export function AreaProvider({ children }: { children: React.ReactNode }) {
   }, [scrollProgress]);
 
   return (
-    <AreaContext.Provider value={{ area, scrollProgress, setArea, commitArea, registerScrollTo, scrollToArea }}>
+    <AreaContext.Provider
+      value={{
+        area,
+        investirTab,
+        scrollProgress,
+        setArea,
+        commitArea,
+        setInvestirTab,
+        registerScrollTo,
+        scrollToArea,
+      }}
+    >
       {children}
     </AreaContext.Provider>
   );

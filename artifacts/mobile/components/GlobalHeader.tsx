@@ -46,7 +46,6 @@ export default function GlobalHeader() {
 
   const switchArea = (tab: 'credito' | 'investir') => {
     scrollToArea(tab);
-    router.navigate('/');
   };
 
   const pillStyle = useAnimatedStyle(() => ({
