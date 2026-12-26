@@ -28,12 +28,19 @@ export const palette = {
   redBg: '#FBEAE8',
   amber: '#A6690A',
   amberBg: '#FCF1DC',
+  // Badges / selos
+  gold: '#E9B949',
+  goldInk: '#5C4308',
   // On-dark overlays (content inside dark hero cards)
   onDarkSoft: 'rgba(255,255,255,0.55)' as const,
   onDarkMid: 'rgba(255,255,255,0.50)' as const,
   onDarkFaint: 'rgba(255,255,255,0.45)' as const,
+  onDarkMuted: '#B4B6C0',
   onDarkSubtle: 'rgba(255,255,255,0.12)' as const,
+  onDarkTrack: 'rgba(255,255,255,0.15)' as const,
   onDarkBorder: 'rgba(255,255,255,0.14)' as const,
+  // Dashed empty badge outline
+  dashedMuted: '#B9BBC4',
   // Modal scrims
   scrim: 'rgba(21,21,29,0.44)' as const,
   scrimHeavy: 'rgba(21,21,29,0.50)' as const,

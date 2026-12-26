@@ -56,11 +56,11 @@ export function InfoRows({ items, style }: Props) {
             {/* Value (+ optional sub) */}
             {item.sub != null ? (
               <View style={s.valueGroup}>
-                <Text style={s.value}>{item.value}</Text>
+                <Text style={s.value} numberOfLines={1} ellipsizeMode="middle">{item.value}</Text>
                 <Text style={s.sub}>{item.sub}</Text>
               </View>
             ) : (
-              <Text style={s.value}>{item.value}</Text>
+              <Text style={s.value} numberOfLines={1} ellipsizeMode="middle">{item.value}</Text>
             )}
           </View>
         </React.Fragment>
@@ -84,9 +84,9 @@ const s = StyleSheet.create({
     paddingVertical: 13,
   },
   divider: { height: 1, backgroundColor: C.line },
-  labelGroup: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1, minWidth: 0 },
-  label: { fontSize: fontSize.sm, fontFamily: fonts.semibold, color: C.inkFaint, flexShrink: 1, includeFontPadding: false },
-  valueGroup: { alignItems: 'flex-end', flexShrink: 0 },
-  value: { fontFamily: fonts.semibold, fontSize: fontSize.base, color: C.ink, flexShrink: 0, includeFontPadding: false },
+  labelGroup: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 },
+  label: { fontSize: fontSize.sm, fontFamily: fonts.semibold, color: C.inkFaint, includeFontPadding: false },
+  valueGroup: { alignItems: 'flex-end', flexShrink: 1, minWidth: 0 },
+  value: { fontFamily: fonts.semibold, fontSize: fontSize.base, color: C.ink, flexShrink: 1, textAlign: 'right', includeFontPadding: false },
   sub: { fontSize: fontSize.xs, fontFamily: fonts.regular, color: C.inkFaint, marginTop: 2, includeFontPadding: false },
 });

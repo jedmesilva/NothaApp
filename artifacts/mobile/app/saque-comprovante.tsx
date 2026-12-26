@@ -1,21 +1,31 @@
-import React, { useEffect, useState } from 'react';
-import {
-  View, Text, TouchableOpacity, StyleSheet, Platform, ScrollView,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import React, { useEffect, useMemo, useState } from 'react';
+import { View, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { palette as C, fontSize, radii, spacing } from '@/constants/theme';
+import {
+  ScreenContainer,
+  ScreenTopBar,
+  BottomActionBar,
+  LightCard,
+  SectionTitle,
+  BodyText,
+  InfoRows,
+  AlertBanner,
+  DarkButton,
+  GhostButton,
+} from '@/components/ds';
 import { formatBRL } from '@/data/loans';
 
 type StatusTransferencia = 'pendente' | 'concluida' | 'recusada' | 'cancelada';
 
 const STATUS_META: Record<StatusTransferencia, {
-  icon: string;
+  icon: React.ComponentProps<typeof Feather>['name'];
   label: string;
   desc: string;
   iconBg: string;
   iconColor: string;
+  shortLabel: string;
 }> = {
   pendente: {
     icon: 'clock',
@@ -23,6 +33,7 @@ const STATUS_META: Record<StatusTransferencia, {
     desc: 'Seu saque foi enviado e está sendo processado. Em geral leva até 30 minutos.',
     iconBg: C.chipUrgent,
     iconColor: C.ink,
+    shortLabel: 'Pendente',
   },
   concluida: {
     icon: 'check-circle',
@@ -30,6 +41,7 @@ const STATUS_META: Record<StatusTransferencia, {
     desc: 'O dinheiro já foi enviado para a chave Pix informada.',
     iconBg: C.chipUrgent,
     iconColor: C.ink,
+    shortLabel: 'Concluída',
   },
   recusada: {
     icon: 'alert-circle',
@@ -37,6 +49,7 @@ const STATUS_META: Record<StatusTransferencia, {
     desc: 'O banco destino recusou a transferência. Verifique a chave Pix e tente novamente.',
     iconBg: C.redBg,
     iconColor: C.red,
+    shortLabel: 'Recusada',
   },
   cancelada: {
     icon: 'x-circle',
@@ -44,6 +57,7 @@ const STATUS_META: Record<StatusTransferencia, {
     desc: 'Esta transferência foi cancelada. Seu saldo foi estornado.',
     iconBg: C.redBg,
     iconColor: C.red,
+    shortLabel: 'Cancelada',
   },
 };
 
@@ -55,14 +69,12 @@ function formatarData(date: Date) {
 }
 
 export default function SaqueComprovanteScreen() {
-  const insets = useSafeAreaInsets();
-  const topPad = Platform.OS === 'web' ? 20 : insets.top;
   const params = useLocalSearchParams<{ valor: string; chave: string }>();
 
   const valorCentavos = Number(params.valor ?? 0);
-  const valorReais    = valorCentavos / 100;
-  const chave         = params.chave ?? '';
-  const dataHora      = formatarData(new Date());
+  const valorReais = valorCentavos / 100;
+  const chave = params.chave ?? '';
+  const dataHora = useMemo(() => formatarData(new Date()), []);
 
   // Simula transição de pendente → concluída em 3s (demo)
   const [status, setStatus] = useState<StatusTransferencia>('pendente');
@@ -72,28 +84,32 @@ export default function SaqueComprovanteScreen() {
   }, []);
 
   const meta = STATUS_META[status];
-
   const handleVoltar = () => router.push('/(tabs)');
 
   return (
-    <View style={[s.screen, { paddingTop: topPad }]}>
-      {/* Header */}
-      <View style={s.header}>
-        <View style={{ width: 38 }} />
-        <Text style={s.title}>Comprovante</Text>
-        <TouchableOpacity onPress={handleVoltar} activeOpacity={0.7} style={s.fecharBtn}>
-          <Feather name="x" size={18} color={C.ink} />
-        </TouchableOpacity>
-      </View>
+    <ScreenContainer>
+      <ScreenTopBar
+        title="Comprovante"
+        centered
+        right={
+          <TouchableOpacity
+            onPress={handleVoltar}
+            activeOpacity={0.7}
+            style={s.fecharBtn}
+            accessibilityLabel="Fechar comprovante"
+          >
+            <Feather name="x" size={18} color={C.ink} />
+          </TouchableOpacity>
+        }
+      />
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
-        {/* Status card */}
-        <View style={s.statusCard}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scrollContent}>
+        <LightCard style={s.statusCard}>
           <View style={[s.statusIcon, { backgroundColor: meta.iconBg }]}>
-            <Feather name={meta.icon as any} size={28} color={meta.iconColor} />
+            <Feather name={meta.icon} size={28} color={meta.iconColor} />
           </View>
-          <Text style={s.statusLabel}>{meta.label}</Text>
-          <Text style={s.statusDesc}>{meta.desc}</Text>
+          <SectionTitle style={s.statusLabel}>{meta.label}</SectionTitle>
+          <BodyText size={fontSize.md} style={s.statusDesc}>{meta.desc}</BodyText>
 
           {status === 'pendente' && (
             <View style={s.loadingRow}>
@@ -102,135 +118,83 @@ export default function SaqueComprovanteScreen() {
               <View style={[s.loadingDot, { opacity: 0.2 }]} />
             </View>
           )}
-        </View>
+        </LightCard>
 
-        {/* Detalhes */}
-        <View style={s.detalhesCard}>
-          <Text style={s.detalhesTitulo}>Detalhes da transferência</Text>
-
-          <DetailRow label="Valor" value={`R$ ${formatBRL(valorReais)}`} />
-          <DetailRow label="Chave Pix destino" value={chave} mono />
-          <DetailRow label="Data e hora" value={dataHora} />
-          <DetailRow label="Tipo" value="Saque via Pix" />
-          <DetailRow
-            label="Status"
-            value={
-              status === 'pendente'  ? 'Pendente'   :
-              status === 'concluida' ? 'Concluída'  :
-              status === 'recusada'  ? 'Recusada'   : 'Cancelada'
-            }
-            last
+        <LightCard style={s.detalhesCard}>
+          <SectionTitle style={s.detalhesTitulo}>Detalhes da transferência</SectionTitle>
+          <InfoRows
+            items={[
+              { label: 'Valor', value: `R$ ${formatBRL(valorReais)}` },
+              { label: 'Chave Pix destino', value: chave },
+              { label: 'Data e hora', value: dataHora },
+              { label: 'Tipo', value: 'Saque via Pix' },
+              { label: 'Status', value: meta.shortLabel },
+            ]}
           />
-        </View>
+        </LightCard>
 
-        {/* Aviso se recusada/cancelada */}
         {(status === 'recusada' || status === 'cancelada') && (
-          <View style={s.avisoCard}>
-            <Feather name="info" size={14} color={C.red} />
-            <Text style={s.avisoText}>
-              {status === 'recusada'
+          <AlertBanner
+            variant="error"
+            message={
+              status === 'recusada'
                 ? 'Seu saldo não foi debitado. Tente novamente com outra chave Pix.'
-                : 'Seu saldo foi estornado e já está disponível na conta.'}
-            </Text>
-          </View>
+                : 'Seu saldo foi estornado e já está disponível na conta.'
+            }
+            style={s.avisoBanner}
+          />
         )}
       </ScrollView>
 
-      {/* CTA */}
-      <View style={[s.ctaBar, { paddingBottom: Math.max(insets.bottom, 18) }]}>
+      <BottomActionBar>
         {(status === 'recusada' || status === 'cancelada') ? (
           <View style={s.ctaDouble}>
-            <TouchableOpacity style={s.ctaBtnGhost} onPress={handleVoltar} activeOpacity={0.75}>
-              <Text style={s.ctaGhostText}>Voltar ao início</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[s.ctaBtn, { flex: 2 }]}
+            <GhostButton label="Voltar ao início" filled onPress={handleVoltar} style={{ flex: 1 }} />
+            <DarkButton
+              label="Tentar novamente"
               onPress={() => router.replace('/saque-valor' as any)}
-              activeOpacity={0.85}
-            >
-              <Text style={s.ctaText}>Tentar novamente</Text>
-            </TouchableOpacity>
+              style={{ flex: 2 }}
+            />
           </View>
         ) : (
-          <TouchableOpacity style={s.ctaBtn} onPress={handleVoltar} activeOpacity={0.85}>
-            <Text style={s.ctaText}>Ir para o início</Text>
-          </TouchableOpacity>
+          <DarkButton label="Ir para o início" onPress={handleVoltar} />
         )}
-      </View>
-    </View>
+      </BottomActionBar>
+    </ScreenContainer>
   );
 }
-
-function DetailRow({
-  label, value, mono = false, last = false,
-}: { label: string; value: string; mono?: boolean; last?: boolean }) {
-  return (
-    <View style={[dr.row, last && { borderBottomWidth: 0, marginBottom: 0, paddingBottom: 0 }]}>
-      <Text style={dr.label}>{label}</Text>
-      <Text style={[dr.value, mono && dr.mono]} numberOfLines={1} ellipsizeMode="middle">
-        {value}
-      </Text>
-    </View>
-  );
-}
-
-const dr = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 13,
-    borderBottomWidth: 1,
-    borderBottomColor: C.line,
-    gap: spacing[4],
-  },
-  label: { fontSize: fontSize['base+'], fontFamily: fonts.regular, color: C.inkSoft, flexShrink: 0 },
-  value: { fontSize: fontSize['base+'], fontFamily: fonts.semibold, color: C.ink, flex: 1, textAlign: 'right' },
-  mono:  { fontFamily: fonts.regular, fontSize: fontSize.sm },
-});
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: C.bg },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing[5],
-    paddingBottom: spacing[3],
+  scrollContent: {
+    paddingTop: spacing[2],
+    paddingBottom: 40,
   },
-  title: { fontFamily: fonts.display, fontSize: fontSize['3xl'], color: C.ink, letterSpacing: -0.2 },
   fecharBtn: {
-    width: 38, height: 38,
+    width: 38,
+    height: 38,
     borderRadius: radii.xl,
     backgroundColor: C.card,
-    alignItems: 'center', justifyContent: 'center',
-  },
-
-  statusCard: {
-    borderRadius: radii.cardLg,
-    margin: spacing[4],
-    padding: spacing[6],
-    backgroundColor: C.card,
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statusCard: {
+    alignItems: 'center',
+    padding: spacing[6],
   },
   statusIcon: {
-    width: 64, height: 64,
+    width: 64,
+    height: 64,
     borderRadius: 32,
-    alignItems: 'center', justifyContent: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: spacing[4],
   },
   statusLabel: {
-    fontFamily: fonts.display,
     fontSize: fontSize['2xl'],
-    color: C.ink,
     textAlign: 'center',
     marginBottom: spacing[2],
-    letterSpacing: -0.2,
   },
   statusDesc: {
-    fontFamily: fonts.regular,
-    fontSize: fontSize.md,
-    color: C.inkSoft,
     textAlign: 'center',
     lineHeight: 21,
   },
@@ -240,66 +204,24 @@ const s = StyleSheet.create({
     marginTop: spacing[4],
   },
   loadingDot: {
-    width: 8, height: 8,
+    width: 8,
+    height: 8,
     borderRadius: 4,
     backgroundColor: C.inkFaint,
   },
-
   detalhesCard: {
-    borderRadius: radii.cardLg,
-    marginHorizontal: spacing[4],
-    marginBottom: spacing[4],
     paddingHorizontal: spacing[5],
     paddingVertical: spacing[4],
-    backgroundColor: C.card,
   },
   detalhesTitulo: {
-    fontFamily: fonts.bold,
-    fontSize: fontSize['base+'],
-    color: C.ink,
     marginBottom: spacing[2],
   },
-
-  avisoCard: {
-    flexDirection: 'row',
-    gap: spacing[2],
-    alignItems: 'flex-start',
+  avisoBanner: {
     marginHorizontal: spacing[4],
     marginBottom: spacing[4],
-    padding: spacing[4],
-    backgroundColor: C.redBg,
-    borderRadius: radii.lg,
   },
-  avisoText: {
-    flex: 1,
-    fontFamily: fonts.regular,
-    fontSize: fontSize.sm,
-    color: C.red,
-    lineHeight: 18,
+  ctaDouble: {
+    flexDirection: 'row',
+    gap: spacing[3],
   },
-
-  ctaBar: {
-    paddingHorizontal: spacing[4],
-    paddingTop: 14,
-    backgroundColor: C.bg,
-    borderTopWidth: 1,
-    borderTopColor: C.line,
-  },
-  ctaDouble: { flexDirection: 'row', gap: spacing[3] },
-  ctaBtn: {
-    flex: 1,
-    backgroundColor: C.dark,
-    borderRadius: radii.xl,
-    paddingVertical: 17,
-    alignItems: 'center',
-  },
-  ctaBtnGhost: {
-    flex: 1,
-    borderRadius: radii.xl,
-    paddingVertical: 17,
-    alignItems: 'center',
-    backgroundColor: C.chipUrgent,
-  },
-  ctaText: { fontFamily: fonts.bold, fontSize: fontSize['lg+'], color: '#fff', letterSpacing: 0.1 },
-  ctaGhostText: { fontFamily: fonts.bold, fontSize: fontSize['lg+'], color: C.ink, letterSpacing: 0.1 },
 });

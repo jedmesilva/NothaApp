@@ -103,6 +103,7 @@ function RootLayoutNav({ fontsReady }: { fontsReady: boolean }) {
                   <Stack.Screen name="saque-confirmacao"     options={{ headerShown: false }} />
                   <Stack.Screen name="saque-comprovante"     options={{ headerShown: false }} />
                   <Stack.Screen name="depositar"             options={{ headerShown: false }} />
+                  <Stack.Screen name="menu"                  options={{ headerShown: false }} />
                   <Stack.Screen name="perfil"                options={{ headerShown: false }} />
                   <Stack.Screen name="dados-pessoais"        options={{ headerShown: false }} />
                   <Stack.Screen name="emprestimo-ajuda"      options={{ headerShown: false }} />

@@ -1,13 +1,25 @@
 import React, { useState, useRef } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, Platform,
+  View, Text, TouchableOpacity, StyleSheet,
   TextInput, ScrollView, Animated,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, router } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton } from '@/components/ds';
+import {
+  ScreenContainer,
+  ScreenTopBar,
+  BottomActionBar,
+  DarkCard,
+  LightCard,
+  Eyebrow,
+  BigValue,
+  SectionTitle,
+  BodyText,
+  TextField,
+  DarkButton,
+} from '@/components/ds';
 import { formatBRL } from '@/data/loans';
 
 // Histórico de chaves — persiste na sessão (em produção: AsyncStorage ou API)
@@ -27,16 +39,14 @@ function detectarTipo(chave: string): string {
 }
 
 export default function SaquePixScreen() {
-  const insets  = useSafeAreaInsets();
-  const topPad  = Platform.OS === 'web' ? 20 : insets.top;
-  const params  = useLocalSearchParams<{ valor: string }>();
+  const insets = useSafeAreaInsets();
+  const params = useLocalSearchParams<{ valor: string }>();
   const valorCentavos = Number(params.valor ?? 0);
-  const valorReais    = valorCentavos / 100;
+  const valorReais = valorCentavos / 100;
 
-  const [chave, setChave]     = useState('');
-  const [focado, setFocado]   = useState(false);
-  const inputRef              = useRef<TextInput>(null);
-  const shakeAnim             = useRef(new Animated.Value(0)).current;
+  const [chave, setChave] = useState('');
+  const inputRef = useRef<TextInput>(null);
+  const shakeAnim = useRef(new Animated.Value(0)).current;
 
   const podeConfirmar = chave.trim().length >= 5;
 
@@ -51,7 +61,6 @@ export default function SaquePixScreen() {
 
   const handleConfirmar = () => {
     if (!podeConfirmar) { shake(); return; }
-    // Salva no histórico se ainda não estiver
     const chaveNormalizada = chave.trim();
     const jaExiste = chavesHistorico.some((c) => c.chave === chaveNormalizada);
     if (!jaExiste) {
@@ -76,74 +85,58 @@ export default function SaquePixScreen() {
   };
 
   return (
-    <View style={[s.screen, { paddingTop: topPad }]}>
-      {/* Header */}
-      <View style={s.header}>
-        <BackButton onPress={() => router.back()} />
-        <Text style={s.title}>Chave Pix</Text>
-      </View>
+    <ScreenContainer>
+      <ScreenTopBar title="Chave Pix" onBack={() => router.back()} />
 
       <ScrollView
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 110 + insets.bottom }}
       >
-        {/* Card valor */}
-        <View style={s.valorCard}>
-          <Text style={s.valorEyebrow}>Valor do saque</Text>
-          <Text style={s.valorText}>R$ {formatBRL(valorReais)}</Text>
-        </View>
+        <DarkCard style={s.valorCard}>
+          <Eyebrow context="dark" style={s.valorEyebrow}>Valor do saque</Eyebrow>
+          <BigValue context="dark" size="display" style={s.valorText}>
+            R$ {formatBRL(valorReais)}
+          </BigValue>
+        </DarkCard>
 
-        {/* Input da chave */}
         <View style={s.section}>
-          <Text style={s.sectionLabel}>Para qual chave Pix?</Text>
-          <Animated.View
-            style={[
-              s.inputCard,
-              focado && s.inputCardFocado,
-              { transform: [{ translateX: shakeAnim }] },
-            ]}
-          >
-            <Feather name="key" size={16} color={focado ? C.ink : C.inkFaint} style={{ marginTop: 1 }} />
-            <TextInput
+          <SectionTitle style={s.sectionLabel}>Para qual chave Pix?</SectionTitle>
+          <Animated.View style={{ transform: [{ translateX: shakeAnim }] }}>
+            <TextField
               ref={inputRef}
-              style={s.input}
+              surface="card"
+              leftIcon="key"
+              clearable
               value={chave}
               onChangeText={setChave}
               placeholder="CPF, e-mail, celular ou chave aleatória"
-              placeholderTextColor={C.inkFaint}
-              onFocus={() => setFocado(true)}
-              onBlur={() => setFocado(false)}
               autoCapitalize="none"
               autoCorrect={false}
-              selectionColor={C.ink}
+              returnKeyType="done"
+              onSubmitEditing={handleConfirmar}
+              inputWrapStyle={s.pixInputWrap}
             />
-            {chave.length > 0 && (
-              <TouchableOpacity onPress={() => setChave('')} activeOpacity={0.7}>
-                <Feather name="x-circle" size={16} color={C.inkFaint} />
-              </TouchableOpacity>
-            )}
           </Animated.View>
 
-          {chave.length >= 5 && (
+          {podeConfirmar && (
             <View style={s.tipoRow}>
               <Feather name="check-circle" size={13} color={C.inkSoft} />
-              <Text style={s.tipoText}>Tipo detectado: {detectarTipo(chave)}</Text>
+              <BodyText size={fontSize.xs}>Tipo detectado: {detectarTipo(chave)}</BodyText>
             </View>
           )}
         </View>
 
-        {/* Histórico de chaves */}
         {chavesHistorico.length > 0 && (
           <View style={s.section}>
-            <Text style={s.sectionLabel}>Recentes</Text>
-            <View style={s.historicoCard}>
+            <SectionTitle style={s.sectionLabel}>Recentes</SectionTitle>
+            <LightCard style={s.historicoCard}>
               {chavesHistorico.map((item, idx) => (
                 <TouchableOpacity
                   key={item.chave}
                   style={[
                     s.historicoRow,
-                    idx === chavesHistorico.length - 1 && { borderBottomWidth: 0, marginBottom: 0, paddingBottom: 0 },
+                    idx === chavesHistorico.length - 1 && s.historicoRowLast,
                   ]}
                   onPress={() => selecionarHistorico(item)}
                   activeOpacity={0.7}
@@ -159,93 +152,47 @@ export default function SaquePixScreen() {
                       color={C.ink}
                     />
                   </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.historicoLabel}>{item.label}</Text>
-                    <Text style={s.historicoTipo}>{item.tipo}</Text>
+                  <View style={s.historicoMeta}>
+                    <Text style={s.historicoLabel} numberOfLines={1}>{item.label}</Text>
+                    <BodyText size={fontSize.sm} color={C.inkFaint}>{item.tipo}</BodyText>
                   </View>
                   <Feather name="chevron-right" size={16} color={C.inkFaint} />
                 </TouchableOpacity>
               ))}
-            </View>
+            </LightCard>
           </View>
         )}
       </ScrollView>
 
-      {/* CTA fixo */}
-      <View style={[s.ctaBar, { paddingBottom: Math.max(insets.bottom, 18) }]}>
-        <TouchableOpacity
-          style={[s.ctaBtn, !podeConfirmar && s.ctaBtnDisabled]}
+      <BottomActionBar>
+        <DarkButton
+          label="Confirmar saque"
           onPress={handleConfirmar}
           disabled={!podeConfirmar}
-          activeOpacity={0.85}
-        >
-          <Text style={[s.ctaText, !podeConfirmar && s.ctaTextDisabled]}>
-            Confirmar saque
-          </Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+        />
+      </BottomActionBar>
+    </ScreenContainer>
   );
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: C.bg },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[3],
-    paddingHorizontal: spacing[5],
-    paddingBottom: spacing[3],
-  },
-  title: { fontFamily: fonts.display, fontSize: fontSize['3xl'], color: C.ink, letterSpacing: -0.2 },
-
   valorCard: {
-    borderRadius: radii.hero,
-    marginHorizontal: spacing[4],
     marginTop: 18,
     marginBottom: 6,
     paddingHorizontal: spacing[6],
     paddingVertical: spacing[5],
-    backgroundColor: C.dark,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: spacing[3],
   },
-  valorEyebrow: { fontSize: fontSize.sm, fontFamily: fonts.semibold, color: C.onDarkSoft },
-  valorText: {
-    fontFamily: fonts.display,
-    fontSize: fontSize['4xl'],
-    color: '#fff',
-    letterSpacing: -0.5,
-  },
+  valorEyebrow: { marginBottom: 0 },
+  valorText: { fontSize: fontSize['4xl'], lineHeight: 26, letterSpacing: -0.5 },
 
   section: { marginHorizontal: spacing[4], marginTop: 20 },
-  sectionLabel: {
-    fontSize: fontSize.base,
-    fontFamily: fonts.bold,
-    color: C.ink,
-    paddingHorizontal: 4,
-    paddingBottom: 10,
-  },
+  sectionLabel: { paddingHorizontal: 4, marginBottom: 10 },
+  pixInputWrap: { borderRadius: radii.cardLg, minHeight: 54 },
 
-  inputCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[3],
-    backgroundColor: C.card,
-    borderRadius: radii.cardLg,
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[4],
-    borderWidth: 1.5,
-    borderColor: 'transparent',
-  },
-  inputCardFocado: { borderColor: C.ink },
-  input: {
-    flex: 1,
-    fontFamily: fonts.regular,
-    fontSize: fontSize.md,
-    color: C.ink,
-  },
   tipoRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -253,14 +200,12 @@ const s = StyleSheet.create({
     marginTop: 8,
     paddingHorizontal: 4,
   },
-  tipoText: { fontSize: fontSize.xs, fontFamily: fonts.regular, color: C.inkSoft },
 
   historicoCard: {
-    backgroundColor: C.card,
-    borderRadius: radii.cardLg,
+    marginHorizontal: 0,
+    marginBottom: 0,
     paddingHorizontal: spacing[4],
-    paddingTop: spacing[3],
-    paddingBottom: spacing[3],
+    paddingVertical: spacing[3],
   },
   historicoRow: {
     flexDirection: 'row',
@@ -271,6 +216,11 @@ const s = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: C.line,
   },
+  historicoRowLast: {
+    borderBottomWidth: 0,
+    marginBottom: 0,
+    paddingBottom: 0,
+  },
   historicoIcon: {
     width: 36,
     height: 36,
@@ -278,24 +228,8 @@ const s = StyleSheet.create({
     backgroundColor: C.chipUrgent,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
+  historicoMeta: { flex: 1, minWidth: 0 },
   historicoLabel: { fontSize: fontSize['base+'], fontFamily: fonts.semibold, color: C.ink, marginBottom: 2 },
-  historicoTipo:  { fontSize: fontSize.sm, color: C.inkFaint, fontFamily: fonts.regular },
-
-  ctaBar: {
-    paddingHorizontal: spacing[4],
-    paddingTop: 14,
-    backgroundColor: C.bg,
-    borderTopWidth: 1,
-    borderTopColor: C.line,
-  },
-  ctaBtn: {
-    backgroundColor: C.dark,
-    borderRadius: radii.xl,
-    paddingVertical: 17,
-    alignItems: 'center',
-  },
-  ctaBtnDisabled: { backgroundColor: C.chipUrgent },
-  ctaText: { fontFamily: fonts.bold, fontSize: fontSize['lg+'], color: '#fff', letterSpacing: 0.1 },
-  ctaTextDisabled: { color: C.inkFaint },
 });

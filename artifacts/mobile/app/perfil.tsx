@@ -1,214 +1,333 @@
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  StyleSheet,
-  Platform,
-  Alert,
-  ActivityIndicator,
-} from 'react-native';
+import React from 'react';
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Feather } from '@expo/vector-icons';
+import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton } from '@/components/ds';
+import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
+import {
+  ScreenContainer,
+  ScreenTopBar,
+  DarkCard,
+  LightCard,
+  SectionTitle,
+  BodyText,
+  SeloBadge,
+  BadgeProgressBar,
+} from '@/components/ds';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProfile } from '@/hooks/useProfile';
+import { useUserBadges } from '@/hooks/useUserBadges';
 
-const SELOS_CONQUISTADOS = [
-  { id: 'primeiro-emprestimo', label: 'Primeiro Empréstimo', icone: '🏅' },
-  { id: 'pagamento-em-dia',    label: 'Pagador Pontual',     icone: '⭐' },
-];
-const SELOS_BLOQUEADOS = [
-  { id: 'cinco-emprestimos', label: '5 Empréstimos',         icone: '🔒' },
-  { id: 'investidor',        label: 'Primeiro Investimento', icone: '🔒' },
-  { id: 'indicacao',         label: 'Trouxe Amigos',         icone: '🔒' },
-];
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 export default function PerfilScreen() {
-  const { user, logout } = useAuth();
   const insets = useSafeAreaInsets();
-  const topPad = Platform.OS === 'web' ? 16 : Math.max(insets.top, 8) + 6;
-  const [loggingOut, setLoggingOut] = useState(false);
-
+  const { user } = useAuth();
   const { data: profileData } = useProfile();
+  const { earned, upcoming, earnedCount, totalCount } = useUserBadges();
 
-  const displayName  = profileData?.user.name ?? user?.name ?? '—';
+  const displayName = profileData?.user.name ?? user?.name ?? '—';
   const displayEmail = profileData?.user.email ?? user?.email ?? '—';
-  const iniciais     = displayName
-    .split(' ').map((p: string) => p[0]).slice(0, 2).join('').toUpperCase() || '?';
-
-  const handleLogout = async () => {
-    const confirmed =
-      Platform.OS === 'web'
-        ? window.confirm('Tem certeza que deseja sair da conta?')
-        : await new Promise<boolean>((resolve) =>
-            Alert.alert(
-              'Sair da conta',
-              'Tem certeza que deseja sair?',
-              [
-                { text: 'Cancelar', style: 'cancel',      onPress: () => resolve(false) },
-                { text: 'Sair',     style: 'destructive', onPress: () => resolve(true)  },
-              ],
-              { onDismiss: () => resolve(false) },
-            ),
-          );
-    if (!confirmed) return;
-    setLoggingOut(true);
-    try { await logout(); } finally { setLoggingOut(false); }
-  };
+  const initials = getInitials(displayName);
 
   return (
-    <View style={[s.screen, { paddingTop: topPad }]}>
-      <View style={s.header}>
-        <BackButton onPress={() => router.back()} />
-        <Text style={s.title}>Perfil</Text>
-      </View>
+    <ScreenContainer>
+      <ScreenTopBar title="Perfil" onBack={() => router.back()} />
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 48 }}>
-
-        {/* ── Card do usuário ── */}
-        <TouchableOpacity
-          style={s.userCard} activeOpacity={0.82}
-          onPress={() => router.push('/dados-pessoais' as any)}
-        >
-          <View style={s.avatar}>
-            <Text style={s.avatarText}>{iniciais}</Text>
-          </View>
-          <View style={s.userInfo}>
-            <Text style={s.userName}>{displayName}</Text>
-            <Text style={s.userEmail}>{displayEmail}</Text>
-          </View>
-          <View style={s.editHint}>
-            <Text style={s.editHintText}>Editar dados</Text>
-            <Feather name="chevron-right" size={14} color={C.inkSoft} />
-          </View>
-        </TouchableOpacity>
-
-        {/* ── Selos ── */}
-        <Text style={s.sectionLabel}>Selos</Text>
-        <View style={s.selosCard}>
-          {SELOS_CONQUISTADOS.length > 0 && (
-            <>
-              <Text style={s.selosSubtitle}>Conquistados</Text>
-              <View style={s.selosGrid}>
-                {SELOS_CONQUISTADOS.map((selo) => (
-                  <View key={selo.id} style={s.seloItem}>
-                    <View style={s.seloIconWrap}>
-                      <Text style={s.seloEmoji}>{selo.icone}</Text>
-                    </View>
-                    <Text style={s.seloLabel}>{selo.label}</Text>
-                  </View>
-                ))}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[s.scrollContent, { paddingBottom: Math.max(insets.bottom, 20) + spacing[6] }]}
+      >
+        <View style={s.inner}>
+          {/* Identidade */}
+          <DarkCard style={s.identityCard}>
+            <View style={s.identityRow}>
+              <View style={s.avatar}>
+                <Text style={s.avatarText}>{initials}</Text>
               </View>
-            </>
+              <View style={s.identityMeta}>
+                <Text style={s.name} numberOfLines={1}>{displayName}</Text>
+                <Text style={s.email} numberOfLines={1}>{displayEmail}</Text>
+              </View>
+              <TouchableOpacity
+                style={s.editBtn}
+                onPress={() => router.push('/dados-pessoais' as any)}
+                activeOpacity={0.8}
+                accessibilityLabel="Editar dados"
+              >
+                <Feather name="edit-2" size={18} color="#FFFFFF" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={s.progressSection}>
+              <View style={s.progressHeader}>
+                <Text style={s.progressLabel}>Selos conquistados</Text>
+                <Text style={s.progressCount}>{earnedCount} de {totalCount}</Text>
+              </View>
+              <BadgeProgressBar earned={earnedCount} total={totalCount} />
+            </View>
+          </DarkCard>
+
+          {/* Conquistados */}
+          <SectionTitle style={s.sectionTitle}>Seus selos</SectionTitle>
+          {earned.length > 0 ? (
+            <View style={s.earnedGrid}>
+              {earned.map((badge) => (
+                <View key={badge.id} style={s.earnedCell}>
+                  <LightCard style={s.earnedCard}>
+                    <SeloBadge icon={badge.icon} size={80} iconSize={28} />
+                    <Text style={s.earnedLabel} numberOfLines={2}>{badge.nome}</Text>
+                  </LightCard>
+                </View>
+              ))}
+            </View>
+          ) : (
+            <LightCard style={s.emptyCard}>
+              <BodyText size={fontSize.md} style={s.emptyText}>
+                Conclua sua primeira conquista abaixo para ganhar seu primeiro selo.
+              </BodyText>
+            </LightCard>
           )}
-          {SELOS_CONQUISTADOS.length > 0 && SELOS_BLOQUEADOS.length > 0 && <View style={s.divider} />}
-          {SELOS_BLOQUEADOS.length > 0 && (
+
+          {/* Próximos selos */}
+          {upcoming.length > 0 && (
             <>
-              <Text style={s.selosSubtitle}>Em breve</Text>
-              <View style={s.selosGrid}>
-                {SELOS_BLOQUEADOS.map((selo) => (
-                  <View key={selo.id} style={[s.seloItem, s.seloItemBloqueado]}>
-                    <View style={[s.seloIconWrap, s.seloIconWrapBloqueado]}>
-                      <Feather name="lock" size={18} color={C.inkFaint} />
+              <SectionTitle style={s.sectionTitle}>Próximos selos</SectionTitle>
+              <LightCard style={s.upcomingCard}>
+                {upcoming.map((badge, idx) => {
+                  const pct = badge.meta > 0 ? Math.min(100, Math.round((badge.atual / badge.meta) * 100)) : 0;
+                  return (
+                    <View
+                      key={badge.id}
+                      style={[s.upcomingRow, idx > 0 && s.upcomingRowBorder]}
+                    >
+                      <View style={s.dashedIcon}>
+                        <MaterialCommunityIcons name={badge.icon} size={20} color={C.inkSoft} />
+                      </View>
+                      <View style={s.upcomingMeta}>
+                        <View style={s.upcomingTop}>
+                          <Text style={s.upcomingName} numberOfLines={1}>{badge.nome}</Text>
+                          <Text style={s.upcomingCount}>{badge.atual} de {badge.meta}</Text>
+                        </View>
+                        <Text style={s.upcomingRule}>{badge.regra}</Text>
+                        <View style={s.progressTrack}>
+                          <View style={[s.progressFill, { width: `${pct}%` }]} />
+                        </View>
+                      </View>
                     </View>
-                    <Text style={[s.seloLabel, s.seloLabelBloqueado]}>{selo.label}</Text>
-                  </View>
-                ))}
-              </View>
+                  );
+                })}
+              </LightCard>
             </>
           )}
         </View>
-
-        {/* ── Sair ── */}
-        <TouchableOpacity
-          style={s.logoutBtn} onPress={handleLogout}
-          activeOpacity={0.8} disabled={loggingOut}
-        >
-          <Feather name="log-out" size={18} color={C.red} />
-          <Text style={s.logoutText}>{loggingOut ? 'Saindo…' : 'Sair da conta'}</Text>
-        </TouchableOpacity>
       </ScrollView>
-    </View>
+    </ScreenContainer>
   );
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: C.bg },
-
-  header: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing[3],
-    paddingHorizontal: spacing[5], paddingBottom: spacing[3],
+  scrollContent: {
+    paddingHorizontal: spacing[5],
+    paddingTop: spacing[2],
   },
-  title: { fontFamily: fonts.display, fontSize: fontSize['3xl'], color: C.ink, letterSpacing: -0.2 },
+  inner: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
+  },
 
-  userCard: {
-    marginHorizontal: spacing[4], marginBottom: 8,
-    backgroundColor: C.card, borderRadius: radii.cardLg,
-    padding: spacing[5], gap: spacing[4],
+  identityCard: {
+    marginHorizontal: 0,
+    marginBottom: 0,
+    padding: spacing[5],
+    borderRadius: radii.cardLg,
+  },
+  identityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[4],
   },
   avatar: {
-    width: 72, height: 72, borderRadius: 36, backgroundColor: C.dark,
-    alignItems: 'center', justifyContent: 'center', alignSelf: 'center',
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
   },
-  avatarText:  { color: '#fff', fontFamily: fonts.display, fontSize: 30, lineHeight: 36 },
-  userInfo:    { alignItems: 'center', gap: 4 },
-  userName:    { fontFamily: fonts.display, fontSize: fontSize['2xl'], color: C.ink, letterSpacing: -0.2 },
-  userEmail:   { fontFamily: fonts.regular, fontSize: fontSize['sm+'], color: C.inkFaint },
-  editHint:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingTop: spacing[3], borderTopWidth: 1, borderTopColor: C.line },
-  editHintText:{ fontFamily: fonts.semibold, fontSize: fontSize['sm+'], color: C.inkSoft },
+  avatarText: {
+    fontFamily: fonts.display,
+    fontSize: fontSize['3xl'],
+    color: C.ink,
+    includeFontPadding: false,
+  },
+  identityMeta: {
+    flex: 1,
+    minWidth: 0,
+  },
+  name: {
+    fontFamily: fonts.display,
+    fontSize: fontSize['4xl'],
+    color: '#FFFFFF',
+    includeFontPadding: false,
+  },
+  email: {
+    fontFamily: fonts.regular,
+    fontSize: fontSize.md,
+    color: C.onDarkMuted,
+    marginTop: 2,
+    includeFontPadding: false,
+  },
+  editBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: C.onDarkSubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  progressSection: {
+    marginTop: spacing[6],
+  },
+  progressHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing[2],
+  },
+  progressLabel: {
+    fontFamily: fonts.regular,
+    fontSize: fontSize.md,
+    color: C.onDarkMuted,
+    includeFontPadding: false,
+  },
+  progressCount: {
+    fontFamily: fonts.semibold,
+    fontSize: fontSize.md,
+    color: '#FFFFFF',
+    includeFontPadding: false,
+  },
 
-  sectionLabel: {
-    fontFamily: fonts.display, fontSize: fontSize.lg, color: C.ink,
-    marginHorizontal: spacing[5], marginTop: spacing[5], marginBottom: spacing[3], letterSpacing: -0.1,
+  sectionTitle: {
+    marginTop: 28,
+    marginBottom: spacing[3],
   },
 
-  // Perfis
-  profilesCard: {
-    marginHorizontal: spacing[4], backgroundColor: C.card,
-    borderRadius: radii.cardLg, padding: spacing[5],
+  earnedGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginHorizontal: -6,
   },
-  profileRow:     { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
-  profileIconWrap:{
-    width: 40, height: 40, borderRadius: radii.md,
-    backgroundColor: C.chipUrgent, alignItems: 'center', justifyContent: 'center',
+  earnedCell: {
+    width: '50%',
+    paddingHorizontal: 6,
+    paddingBottom: 12,
   },
-  profileName:          { fontFamily: fonts.semibold, fontSize: fontSize['base+'], color: C.ink, marginBottom: 2 },
-  profileStatus:        { fontFamily: fonts.medium, fontSize: fontSize.sm },
-  profileStatusInactive:{ fontFamily: fonts.medium, fontSize: fontSize.sm, color: C.inkFaint },
-  activateBtn: {
-    paddingHorizontal: 14, paddingVertical: 7,
-    borderRadius: radii.full, backgroundColor: C.chipUrgent,
-    borderWidth: 1, borderColor: C.line,
+  earnedCard: {
+    marginHorizontal: 0,
+    marginBottom: 0,
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[4],
+    borderRadius: radii.xl,
+    alignItems: 'center',
   },
-  activateBtnText: { fontFamily: fonts.semibold, fontSize: fontSize['sm+'], color: C.ink },
+  earnedLabel: {
+    marginTop: spacing[3],
+    fontFamily: fonts.semibold,
+    fontSize: fontSize.md,
+    color: C.ink,
+    textAlign: 'center',
+    lineHeight: 18,
+  },
 
-  // Selos
-  selosCard: {
-    marginHorizontal: spacing[4], backgroundColor: C.card,
-    borderRadius: radii.cardLg, padding: spacing[5],
+  emptyCard: {
+    marginHorizontal: 0,
+    marginBottom: 0,
+    borderRadius: radii.xl,
+    padding: spacing[4],
   },
-  selosSubtitle: {
-    fontFamily: fonts.semibold, fontSize: fontSize['sm+'], color: C.inkFaint,
-    marginBottom: spacing[4], textTransform: 'uppercase', letterSpacing: 0.4,
+  emptyText: {
+    textAlign: 'center',
+    lineHeight: 20,
   },
-  selosGrid:             { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'flex-start' },
-  seloItem:              { width: '30%', minWidth: 80, alignItems: 'center', gap: 8 },
-  seloItemBloqueado:     { opacity: 0.5 },
-  seloIconWrap:          { width: 56, height: 56, borderRadius: radii.xl, backgroundColor: C.chipUrgent, alignItems: 'center', justifyContent: 'center' },
-  seloIconWrapBloqueado: { backgroundColor: C.chipMuted },
-  seloEmoji:             { fontSize: 26 },
-  seloLabel:             { fontFamily: fonts.medium, fontSize: fontSize.xs, color: C.ink, textAlign: 'center', lineHeight: 15 },
-  seloLabelBloqueado:    { color: C.inkFaint },
-  divider:               { height: 1, backgroundColor: C.line, marginVertical: spacing[4] },
 
-  logoutBtn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: 10, marginHorizontal: spacing[4], marginTop: spacing[5],
-    paddingVertical: 16, borderRadius: radii.cardLg, backgroundColor: C.redBg,
+  upcomingCard: {
+    marginHorizontal: 0,
+    marginBottom: 0,
+    borderRadius: radii.xl,
+    paddingHorizontal: spacing[4],
+    paddingVertical: 0,
   },
-  logoutText: { fontFamily: fonts.bold, fontSize: fontSize['base+'], color: C.red },
+  upcomingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[3],
+    paddingVertical: spacing[4],
+  },
+  upcomingRowBorder: {
+    borderTopWidth: 1,
+    borderTopColor: C.line,
+  },
+  dashedIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: C.dashedMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  upcomingMeta: {
+    flex: 1,
+    minWidth: 0,
+  },
+  upcomingTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: spacing[2],
+  },
+  upcomingName: {
+    flex: 1,
+    fontFamily: fonts.semibold,
+    fontSize: fontSize.md,
+    color: C.ink,
+    includeFontPadding: false,
+  },
+  upcomingCount: {
+    fontFamily: fonts.regular,
+    fontSize: fontSize.sm,
+    color: C.inkSoft,
+    flexShrink: 0,
+    includeFontPadding: false,
+  },
+  upcomingRule: {
+    marginTop: 4,
+    fontFamily: fonts.regular,
+    fontSize: fontSize.sm,
+    color: C.inkSoft,
+    includeFontPadding: false,
+  },
+  progressTrack: {
+    marginTop: spacing[2],
+    height: 4,
+    borderRadius: radii.full,
+    backgroundColor: C.line,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: C.ink,
+    borderRadius: radii.full,
+  },
 });

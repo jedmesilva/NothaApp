@@ -2,14 +2,16 @@ import React, { useState, useRef } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
   StyleSheet, KeyboardAvoidingView, Platform,
-  ScrollView, ActivityIndicator, Keyboard,
+  ScrollView, Keyboard,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthDraft } from '@/contexts/AuthDraftContext';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { palette as C, fonts, fontSize, spacing } from '@/constants/theme';
+import {
+  LightCard, TextField, PasswordField, DarkButton, AlertBanner, BodyText,
+} from '@/components/ds';
 
 export default function LoginScreen() {
   const { login } = useAuth();
@@ -17,9 +19,8 @@ export default function LoginScreen() {
   const insets = useSafeAreaInsets();
   const passwordRef = useRef<TextInput>(null);
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [error,        setError]        = useState('');
-  const [loading,      setLoading]      = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
     if (loading) return;
@@ -62,16 +63,14 @@ export default function LoginScreen() {
           {/* Marca */}
           <View style={s.brand}>
             <Text style={s.brandName}>notha</Text>
-            <Text style={s.brandSub}>Bem-vindo de volta</Text>
+            <BodyText size={fontSize.md}>Bem-vindo de volta</BodyText>
           </View>
 
           {/* Formulário */}
-          <View style={s.card}>
-            <Text style={s.label}>E-mail</Text>
-            <TextInput
-              style={s.input}
+          <LightCard style={s.card}>
+            <TextField
+              label="E-mail"
               placeholder="seu@email.com"
-              placeholderTextColor={C.inkFaint}
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
@@ -85,53 +84,36 @@ export default function LoginScreen() {
               onSubmitEditing={() => passwordRef.current?.focus()}
             />
 
-            <Text style={[s.label, { marginTop: spacing[4] }]}>Senha</Text>
-            <View style={s.passwordWrap}>
-              <TextInput
-                ref={passwordRef}
-                style={s.passwordInput}
-                placeholder="Mínimo 8 caracteres"
-                placeholderTextColor={C.inkFaint}
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry={!showPassword}
-                autoCapitalize="none"
-                autoCorrect={false}
-                autoComplete="password"
-                textContentType="password"
-                editable={!loading}
-                returnKeyType="done"
-                submitBehavior="blurAndSubmit"
-                onSubmitEditing={handleLogin}
-              />
-              <TouchableOpacity
-                style={s.eyeBtn}
-                onPress={() => setShowPassword((prev) => !prev)}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                accessibilityLabel={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-              >
-                <Feather name={showPassword ? 'eye-off' : 'eye'} size={18} color={C.inkSoft} />
-              </TouchableOpacity>
-            </View>
+            <PasswordField
+              ref={passwordRef}
+              label="Senha"
+              placeholder="Mínimo 8 caracteres"
+              value={password}
+              onChangeText={setPassword}
+              autoComplete="password"
+              textContentType="password"
+              editable={!loading}
+              returnKeyType="done"
+              submitBehavior="blurAndSubmit"
+              onSubmitEditing={handleLogin}
+              containerStyle={s.fieldGap}
+            />
 
-            {error ? <Text style={s.errorText}>{error}</Text> : null}
+            {error ? (
+              <AlertBanner variant="error" message={error} style={s.errorBanner} />
+            ) : null}
 
-            <TouchableOpacity
-              style={[s.btn, loading && s.btnDisabled]}
+            <DarkButton
+              label="Entrar"
               onPress={handleLogin}
-              activeOpacity={0.85}
-              disabled={loading}
-            >
-              {loading
-                ? <ActivityIndicator color="#fff" />
-                : <Text style={s.btnText}>Entrar</Text>
-              }
-            </TouchableOpacity>
-          </View>
+              loading={loading}
+              style={s.submitBtn}
+            />
+          </LightCard>
 
           {/* Rodapé */}
           <View style={s.footer}>
-            <Text style={s.footerText}>Ainda não tem conta?</Text>
+            <BodyText size={fontSize['sm+']}>Ainda não tem conta?</BodyText>
             <TouchableOpacity onPress={() => router.replace('/(auth)/register')} activeOpacity={0.7}>
               <Text style={s.footerLink}>Criar conta</Text>
             </TouchableOpacity>
@@ -150,55 +132,12 @@ const s = StyleSheet.create({
 
   brand:     { marginBottom: spacing[8] },
   brandName: { fontFamily: fonts.display, fontSize: 36, color: C.ink, letterSpacing: -1, marginBottom: 6, includeFontPadding: false },
-  brandSub:  { fontFamily: fonts.regular, fontSize: fontSize.md, color: C.inkSoft, includeFontPadding: false },
 
-  card:  { backgroundColor: C.card, borderRadius: radii.cardLg, padding: spacing[5] },
-  label: { fontFamily: fonts.semibold, fontSize: fontSize.sm, color: C.inkFaint, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.3, includeFontPadding: false },
-
-  input: {
-    backgroundColor: C.bg,
-    borderRadius: radii.lg,
-    paddingHorizontal: spacing[4],
-    paddingVertical: 14,
-    fontSize: fontSize.base,
-    fontFamily: fonts.regular,
-    color: C.ink,
-    minHeight: 48,
-  },
-  passwordWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: C.bg,
-    borderRadius: radii.lg,
-    minHeight: 48,
-  },
-  passwordInput: {
-    flex: 1,
-    paddingHorizontal: spacing[4],
-    paddingVertical: 14,
-    fontSize: fontSize.base,
-    fontFamily: fonts.regular,
-    color: C.ink,
-  },
-  eyeBtn: {
-    paddingHorizontal: spacing[3],
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  errorText: {
-    marginTop: spacing[3],
-    fontFamily: fonts.regular,
-    fontSize: fontSize['sm+'],
-    color: C.red,
-  },
-
-  btn:         { marginTop: spacing[5], backgroundColor: C.dark, borderRadius: radii.lg, paddingVertical: 16, alignItems: 'center', justifyContent: 'center', minHeight: 52 },
-  btnDisabled: { opacity: 0.6 },
-  btnText:     { fontFamily: fonts.bold, fontSize: fontSize['base+'], color: '#fff', includeFontPadding: false },
+  card:        { marginHorizontal: 0, marginBottom: 0, padding: spacing[5] },
+  fieldGap:    { marginTop: spacing[4] },
+  errorBanner: { marginTop: spacing[4] },
+  submitBtn:   { marginTop: spacing[5] },
 
   footer:     { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: spacing[6] },
-  footerText: { fontFamily: fonts.regular, fontSize: fontSize['sm+'], color: C.inkSoft },
-  footerLink: { fontFamily: fonts.bold, fontSize: fontSize['sm+'], color: C.ink },
+  footerLink: { fontFamily: fonts.bold, fontSize: fontSize['sm+'], color: C.ink, includeFontPadding: false },
 });

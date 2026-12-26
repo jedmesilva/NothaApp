@@ -11,7 +11,9 @@ import {
   View,
   Text,
   TouchableOpacity,
+  ActivityIndicator,
   StyleSheet,
+  StyleProp,
   ViewStyle,
   TextStyle,
 } from 'react-native';
@@ -47,32 +49,74 @@ type DarkButtonProps = {
   label: string;
   onPress?: () => void;
   icon?: string;
-  style?: ViewStyle;
+  disabled?: boolean;
+  loading?: boolean;
+  variant?: 'dark' | 'success';
+  style?: StyleProp<ViewStyle>;
 };
-export function DarkButton({ label, onPress, icon, style }: DarkButtonProps) {
+export function DarkButton({
+  label,
+  onPress,
+  icon,
+  disabled = false,
+  loading = false,
+  variant = 'dark',
+  style,
+}: DarkButtonProps) {
+  const isDisabled = disabled || loading;
   return (
-    <TouchableOpacity style={[s.dark, style]} onPress={onPress} activeOpacity={0.85}>
-      {icon && <Feather name={icon as any} size={16} color="#fff" />}
-      <Text style={s.darkText}>{label}</Text>
+    <TouchableOpacity
+      style={[
+        s.dark,
+        variant === 'success' && s.darkSuccess,
+        disabled && !loading && s.darkDisabled,
+        loading && s.darkLoading,
+        style,
+      ]}
+      onPress={onPress}
+      disabled={isDisabled}
+      activeOpacity={0.85}
+    >
+      {loading ? (
+        <ActivityIndicator size="small" color="#fff" />
+      ) : icon ? (
+        <Feather name={icon as any} size={16} color={disabled ? C.inkFaint : '#fff'} />
+      ) : null}
+      <Text style={[s.darkText, disabled && !loading && s.darkTextDisabled]}>{label}</Text>
     </TouchableOpacity>
   );
 }
 
 // ---------------------------------------------------------------------------
-// GhostButton — bordered outline button
+// GhostButton — bordered outline or soft filled secondary button
 // ---------------------------------------------------------------------------
 type GhostButtonProps = {
   label: string;
   onPress?: () => void;
   icon?: string;
-  style?: ViewStyle;
-  textStyle?: TextStyle;
+  disabled?: boolean;
+  filled?: boolean;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
 };
-export function GhostButton({ label, onPress, icon, style, textStyle }: GhostButtonProps) {
+export function GhostButton({
+  label,
+  onPress,
+  icon,
+  disabled = false,
+  filled = false,
+  style,
+  textStyle,
+}: GhostButtonProps) {
   return (
-    <TouchableOpacity style={[s.ghost, style]} onPress={onPress} activeOpacity={0.7}>
-      {icon && <Feather name={icon as any} size={16} color={C.inkSoft} />}
-      <Text style={[s.ghostText, textStyle]}>{label}</Text>
+    <TouchableOpacity
+      style={[s.ghost, filled && s.ghostFilled, disabled && s.ghostDisabled, style]}
+      onPress={onPress}
+      disabled={disabled}
+      activeOpacity={0.75}
+    >
+      {icon && <Feather name={icon as any} size={16} color={filled ? C.ink : C.inkSoft} />}
+      <Text style={[s.ghostText, filled && s.ghostFilledText, textStyle]}>{label}</Text>
     </TouchableOpacity>
   );
 }
@@ -143,11 +187,16 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 17,
+    minHeight: 52,
+    paddingVertical: 16,
     borderRadius: spacing[4],
     backgroundColor: C.dark,
   },
-  darkText: { fontSize: fontSize.lg, fontFamily: fonts.bold, color: '#fff' },
+  darkSuccess: { backgroundColor: '#2D7A4F' },
+  darkDisabled: { backgroundColor: C.chipUrgent },
+  darkLoading: { opacity: 0.72 },
+  darkText: { fontSize: fontSize.lg, fontFamily: fonts.bold, color: '#fff', includeFontPadding: false },
+  darkTextDisabled: { color: C.inkFaint },
 
   // GhostButton
   ghost: {
@@ -155,12 +204,19 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
+    minHeight: 52,
     paddingVertical: 15,
-    borderRadius: radii.lg,
+    borderRadius: spacing[4],
     borderWidth: 1,
     borderColor: C.line,
   },
-  ghostText: { fontSize: fontSize['base+'], fontFamily: fonts.semibold, color: C.inkSoft },
+  ghostFilled: {
+    backgroundColor: C.chipUrgent,
+    borderWidth: 0,
+  },
+  ghostDisabled: { opacity: 0.45 },
+  ghostText: { fontSize: fontSize['base+'], fontFamily: fonts.semibold, color: C.inkSoft, includeFontPadding: false },
+  ghostFilledText: { fontSize: fontSize.lg, fontFamily: fonts.bold, color: C.ink },
 
   // ActionButton
   action: {

@@ -68,9 +68,9 @@ export default function GlobalHeader() {
         {/* Avatar */}
         <TouchableOpacity
           style={s.avatar}
-          onPress={() => router.push('/perfil' as any)}
+          onPress={() => router.push('/menu' as any)}
           activeOpacity={0.8}
-          accessibilityLabel="Abrir perfil"
+          accessibilityLabel="Abrir menu"
         >
           <Text style={s.avatarText}>{userInitial}</Text>
         </TouchableOpacity>

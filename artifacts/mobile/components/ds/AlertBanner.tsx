@@ -15,7 +15,7 @@ import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { palette as C, radii, fonts, fontSize } from '@/constants/theme';
 
-export type AlertBannerVariant = 'error' | 'warning';
+export type AlertBannerVariant = 'error' | 'warning' | 'info';
 
 type Props = {
   variant?: AlertBannerVariant;
@@ -44,6 +44,13 @@ const CONFIG: Record<AlertBannerVariant, {
     icon:      'alert-circle',
     iconColor: C.amber,
     textColor: C.amber,
+  },
+  info: {
+    bg:        C.chipMuted,
+    border:    C.line,
+    icon:      'info',
+    iconColor: C.inkFaint,
+    textColor: C.inkSoft,
   },
 };
 
