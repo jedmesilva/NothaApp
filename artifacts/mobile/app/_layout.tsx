@@ -16,6 +16,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { AreaProvider } from '@/contexts/AreaContext';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
+import { SettingsProvider } from '@/contexts/SettingsContext';
 import type { ToastState } from '@/contexts/ToastContext';
 import GlobalToast from '@/components/GlobalToast';
 import GlobalOfertaOverlay from '@/components/GlobalOfertaOverlay';
@@ -199,6 +200,7 @@ function RootLayoutNav({ fontsReady }: { fontsReady: boolean }) {
 
                     {/* Notificações e navegação interna: abrem pela direita */}
                     <Stack.Screen name="notificacoes"          options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="configuracoes"         options={{ headerShown: false, ...fromRightOptions }} />
                     <Stack.Screen name="perfil"                options={{ headerShown: false, ...fromRightOptions }} />
                     <Stack.Screen name="dados-pessoais"        options={{ headerShown: false, ...fromRightOptions }} />
                     <Stack.Screen name="editar-dados-pessoais" options={{ headerShown: false, ...fromRightOptions }} />
@@ -278,9 +280,11 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.bg }}>
             <KeyboardProvider>
-              <AuthProvider>
-                <RootLayoutNav fontsReady={fontsReady} />
-              </AuthProvider>
+              <SettingsProvider>
+                <AuthProvider>
+                  <RootLayoutNav fontsReady={fontsReady} />
+                </AuthProvider>
+              </SettingsProvider>
             </KeyboardProvider>
           </GestureHandlerRootView>
         </QueryClientProvider>

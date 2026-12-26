@@ -29,6 +29,7 @@ import OfertasView from '@/components/OfertasView';
 import MenuView from '@/components/MenuView';
 import NotificacoesView from '@/components/NotificacoesView';
 import { useArea, type Area, type InvestirTab, type SidePanel } from '@/contexts/AreaContext';
+import { useSettings } from '@/contexts/SettingsContext';
 import { palette as C } from '@/constants/theme';
 
 const PARALLAX_FACTOR = 0.3;
@@ -54,10 +55,12 @@ export default function TabLayout() {
     registerScrollTo,
     registerOpenPanel,
   } = useArea();
+  const { settings, lastArea, hydrated: settingsHydrated, saveLastArea } = useSettings();
 
   const [measuredWidth, setMeasuredWidth] = useState(0);
   const [openPanelState, setOpenPanelState] = useState<ActivePanel>('none');
   const [hasVisitedOfertas, setHasVisitedOfertas] = useState(false);
+  const appliedInitialAreaRef = useRef(false);
 
   const pageWidth = measuredWidth > 0 ? measuredWidth : Math.round(windowWidth);
 
@@ -225,6 +228,27 @@ export default function TabLayout() {
     });
     return () => sub.remove();
   }, [openPanelState, animateMenuTo, animateNotifTo]);
+
+  // Aplica a preferência de tela inicial uma única vez após carregar configurações do aparelho
+  useEffect(() => {
+    if (!settingsHydrated || appliedInitialAreaRef.current) return;
+    appliedInitialAreaRef.current = true;
+    if (pathname.endsWith('/ofertas') || pathname.endsWith('/carteira')) return;
+    const desired: Area =
+      settings.defaultStartArea === 'ultima'
+        ? lastArea
+        : settings.defaultStartArea;
+    if (desired !== areaRef.current) {
+      commitArea(desired);
+      scrollToPage(desired, false);
+    }
+  }, [settingsHydrated, pathname, settings.defaultStartArea, lastArea, commitArea, scrollToPage]);
+
+  // Persiste última área visitada para suportar "Última acessada"
+  useEffect(() => {
+    if (!appliedInitialAreaRef.current) return;
+    saveLastArea(area);
+  }, [area, saveLastArea]);
 
   // Suporta deep links / notificações que navegam para /(tabs)/ofertas ou /(tabs)/carteira
   useEffect(() => {

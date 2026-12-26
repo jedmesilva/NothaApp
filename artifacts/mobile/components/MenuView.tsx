@@ -80,7 +80,7 @@ export default function MenuView({ onBack }: MenuViewProps) {
 
   const appItems: MenuListItem[] = [
     { id: 'notificacoes', label: 'Notificações', icon: Bell, onPress: () => router.push('/notificacoes' as any) },
-    { id: 'configuracoes', label: 'Configurações', icon: Settings, onPress: () => soon('Configurações') },
+    { id: 'configuracoes', label: 'Configurações', icon: Settings, onPress: () => router.push('/configuracoes' as any) },
   ];
 
   const suporteItems: MenuListItem[] = [
