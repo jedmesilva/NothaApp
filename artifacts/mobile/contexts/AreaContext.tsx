@@ -30,7 +30,7 @@ export function useTabContentInsets() {
 
 export type Area = 'credito' | 'investir';
 export type CreditoTab = 'inicio' | 'emprestimos' | 'saldo';
-export type InvestirTab = 'carteira' | 'ofertas';
+export type InvestirTab = 'carteira' | 'ativos' | 'ofertas';
 export type SidePanel = 'menu' | 'notificacoes';
 
 interface AreaContextValue {
@@ -47,7 +47,7 @@ interface AreaContextValue {
   commitArea: (area: Area) => void;
   /** Alterna a aba ativa dentro da área Crédito (Início, Meus empréstimos ou Saldo) */
   setCreditoTab: (tab: CreditoTab) => void;
-  /** Alterna a aba ativa dentro da área Investir (Início/Carteira ou Ofertas) */
+  /** Alterna a aba ativa dentro da área Investir (Dashboard, Meus ativos ou Ofertas) */
   setInvestirTab: (tab: InvestirTab) => void;
   /** Registrado pelo (tabs)/_layout.tsx para animar o scroll ao trocar de área pelo toggle */
   registerScrollTo: (fn: (a: Area) => void) => void;

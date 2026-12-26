@@ -6,7 +6,7 @@ import Animated, {
   useAnimatedStyle,
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Home, HandCoins, Wallet, Tag } from 'lucide-react-native';
+import { Home, HandCoins, Wallet, TrendingUp, Briefcase, Compass } from 'lucide-react-native';
 import {
   TAB_CHROME_FADE,
   useArea,
@@ -65,9 +65,20 @@ const CREDITO_TABS: TabDef<CreditoTab>[] = [
 const INVESTIR_TABS: TabDef<InvestirTab>[] = [
   {
     id: 'carteira',
-    label: 'Início',
+    label: 'Dashboard',
     renderIcon: (active) => (
-      <Home
+      <TrendingUp
+        size={ICON_SIZE}
+        color={active ? C.ink : C.inkFaint}
+        strokeWidth={active ? 2.25 : 1.8}
+      />
+    ),
+  },
+  {
+    id: 'ativos',
+    label: 'Meus ativos',
+    renderIcon: (active) => (
+      <Briefcase
         size={ICON_SIZE}
         color={active ? C.ink : C.inkFaint}
         strokeWidth={active ? 2.25 : 1.8}
@@ -78,7 +89,7 @@ const INVESTIR_TABS: TabDef<InvestirTab>[] = [
     id: 'ofertas',
     label: 'Ofertas',
     renderIcon: (active) => (
-      <Tag
+      <Compass
         size={ICON_SIZE}
         color={active ? C.ink : C.inkFaint}
         strokeWidth={active ? 2.25 : 1.8}

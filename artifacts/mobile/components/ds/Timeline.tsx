@@ -13,7 +13,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Check, ChevronUp, ChevronDown } from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { formatDataComAno, formatBRL } from '@/data/loans';
+import { formatDataShort, formatBRL } from '@/data/loans';
 import { ScalePressable } from './ScalePressable';
 
 // ─── Tipos ───────────────────────────────────────────────────────────────────
@@ -144,7 +144,7 @@ export function Timeline({ events }: Props) {
                 </Text>
               ) : event.date ? (
                 <Text style={[s.sub, isPending && s.subFaint]}>
-                  {formatDataComAno(event.date)}
+                  {formatDataShort(event.date)}
                 </Text>
               ) : null}
 
@@ -156,10 +156,10 @@ export function Timeline({ events }: Props) {
                     const isOverdue = sub.status === 'overdue';
                     const amount    = sub.amountCents != null ? sub.amountCents / 100 : null;
                     const dateLabel = isPaid
-                      ? `Pago em ${formatDataComAno(sub.date)}`
+                      ? `Pago em ${formatDataShort(sub.date)}`
                       : isOverdue
-                      ? `Venceu em ${formatDataComAno(sub.date)}`
-                      : `Vence em ${formatDataComAno(sub.date)}`;
+                      ? `Venceu em ${formatDataShort(sub.date)}`
+                      : `Vence em ${formatDataShort(sub.date)}`;
 
                     return (
                       <View
@@ -302,7 +302,7 @@ const s = StyleSheet.create({
   },
   subNumPaid:     { backgroundColor: C.chipMuted },
   subNumOverdue:  { backgroundColor: C.red },
-  subNumText:     { fontSize: fontSize.xs, fontFamily: fonts.bold, color: C.inkSoft },
+  subNumText:     { fontSize: fontSize.xs, fontFamily: fonts.bold, color: C.inkSoft, includeFontPadding: false, textAlign: 'center', textAlignVertical: 'center', fontVariant: ['tabular-nums'] },
   subNumTextAlt:  { color: '#fff' },
 
   // Texto da parcela

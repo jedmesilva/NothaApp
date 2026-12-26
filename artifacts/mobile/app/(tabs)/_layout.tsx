@@ -23,6 +23,7 @@ import CreditoHome from '@/components/CreditoHome';
 import MeusEmprestimosView from '@/components/MeusEmprestimosView';
 import SaldoView from '@/components/SaldoView';
 import CarteiraView from '@/components/CarteiraView';
+import MeusAtivosView from '@/components/MeusAtivosView';
 import OfertasView from '@/components/OfertasView';
 import MenuView from '@/components/MenuView';
 import NotificacoesView from '@/components/NotificacoesView';
@@ -61,6 +62,7 @@ export default function TabLayout() {
   const [openPanelState, setOpenPanelState] = useState<ActivePanel>('none');
   const [hasVisitedEmprestimos, setHasVisitedEmprestimos] = useState(false);
   const [hasVisitedSaldo, setHasVisitedSaldo] = useState(false);
+  const [hasVisitedAtivos, setHasVisitedAtivos] = useState(false);
   const [hasVisitedOfertas, setHasVisitedOfertas] = useState(false);
   const appliedInitialAreaRef = useRef(false);
 
@@ -96,10 +98,13 @@ export default function TabLayout() {
   }, [creditoTab, hasVisitedEmprestimos, hasVisitedSaldo]);
 
   useEffect(() => {
+    if (investirTab === 'ativos' && !hasVisitedAtivos) {
+      setHasVisitedAtivos(true);
+    }
     if (investirTab === 'ofertas' && !hasVisitedOfertas) {
       setHasVisitedOfertas(true);
     }
-  }, [investirTab, hasVisitedOfertas]);
+  }, [investirTab, hasVisitedAtivos, hasVisitedOfertas]);
 
   const clearCloseSafetyTimer = useCallback(() => {
     if (closeSafetyTimerRef.current) {
@@ -261,6 +266,7 @@ export default function TabLayout() {
   const handleNavigateFromNotifications = useCallback((targetArea: Area, tab?: InvestirTab) => {
     if (tab) {
       setInvestirTab(tab);
+      if (tab === 'ativos') setHasVisitedAtivos(true);
       if (tab === 'ofertas') setHasVisitedOfertas(true);
     }
     goToArea(targetArea, false);
@@ -535,11 +541,16 @@ export default function TabLayout() {
                 )}
               </View>
 
-              {/* Página 2: Investimento (Início + Ofertas) */}
+              {/* Página 2: Investimento (Dashboard + Meus ativos + Ofertas) */}
               <View style={[s.page, { width: pageWidth }]}>
                 <View style={[s.tabPane, investirTab !== 'carteira' && s.hidden]}>
                   <CarteiraView />
                 </View>
+                {hasVisitedAtivos && (
+                  <View style={[s.tabPane, investirTab !== 'ativos' && s.hidden]}>
+                    <MeusAtivosView />
+                  </View>
+                )}
                 {hasVisitedOfertas && (
                   <View style={[s.tabPane, investirTab !== 'ofertas' && s.hidden]}>
                     <OfertasView />
