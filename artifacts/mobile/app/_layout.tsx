@@ -216,13 +216,13 @@ function RootLayoutNav({ fontsReady }: { fontsReady: boolean }) {
                     <Stack.Screen name="oferta-detalhe"        options={{ headerShown: false, ...fromRightOptions }} />
                     <Stack.Screen name="oferta-atividades"     options={{ headerShown: false, ...fromRightOptions }} />
                     <Stack.Screen name="conta"                 options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="novo-emprestimo"       options={{ headerShown: false, ...fromRightOptions }} />
                     <Stack.Screen name="aceite-contrato"       options={{ headerShown: false, ...fromRightOptions }} />
                     <Stack.Screen name="contrato-leitura"      options={{ headerShown: false, ...fromRightOptions }} />
                     <Stack.Screen name="saque-pix"             options={{ headerShown: false, ...fromRightOptions }} />
                     <Stack.Screen name="saque-confirmacao"     options={{ headerShown: false, ...fromRightOptions }} />
 
                     {/* Fluxos de ação/entrada: sobem de baixo */}
-                    <Stack.Screen name="novo-emprestimo"       options={{ headerShown: false, ...fromBottomOptions }} />
                     <Stack.Screen name="depositar"             options={{ headerShown: false, ...fromBottomOptions }} />
                     <Stack.Screen name="saque-valor"           options={{ headerShown: false, ...fromBottomOptions }} />
 

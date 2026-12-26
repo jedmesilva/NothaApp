@@ -8,6 +8,7 @@ import type {
   WalletTransactionDirection,
   WalletTransactionStatus,
   WalletTransactionType,
+  NotificationKind,
 } from "@workspace/db";
 
 export interface MemUser {
@@ -159,6 +160,17 @@ export interface MemPushToken {
   investorId: string;
   token: string;
   updatedAt: Date;
+}
+
+export interface MemNotification {
+  id: string;
+  userId: string;
+  kind: NotificationKind;
+  title: string;
+  description: string;
+  route: string | null;
+  readAt: Date | null;
+  createdAt: Date;
 }
 
 function isoDateOffset(daysOffset: number): string {
@@ -558,6 +570,89 @@ function createSeededStore() {
   const revokedTokens = new Set<string>();
   const pushTokens: MemPushToken[] = [];
 
+  const notifications: MemNotification[] = [
+    {
+      id: "notif-rafael-1",
+      userId: rafaelId,
+      kind: "oferta",
+      title: "Nova oferta de investimento",
+      description: "Oferta de até R$ 750,00 no contrato EMP-2026-70451 a 11,80%.",
+      route: "/(tabs)/ofertas",
+      readAt: null,
+      createdAt: new Date(),
+    },
+    {
+      id: "notif-rafael-2",
+      userId: rafaelId,
+      kind: "vencimento",
+      title: "Próxima parcela em aberto",
+      description: "Parcela nº 7 de R$ 275,70 do contrato EMP-2026-90214 vence em breve.",
+      route: "/emprestimos",
+      readAt: null,
+      createdAt: dateOffset(-1),
+    },
+    {
+      id: "notif-rafael-3",
+      userId: rafaelId,
+      kind: "deposito",
+      title: "Depósito recebido",
+      description: "R$ 3.000,00 foram creditados no seu saldo via Pix.",
+      route: "/conta",
+      readAt: dateOffset(-2),
+      createdAt: dateOffset(-2),
+    },
+    {
+      id: "notif-rafael-4",
+      userId: rafaelId,
+      kind: "transferencia",
+      title: "Saque realizado",
+      description: "R$ 1.500,00 enviados para rafael@notha.com.br via Pix.",
+      route: "/conta",
+      readAt: dateOffset(-14),
+      createdAt: dateOffset(-14),
+    },
+    {
+      id: "notif-marina-1",
+      userId: otherBorrowerUserId,
+      kind: "emprestimo",
+      title: "Empréstimo em captação",
+      description: "Seu pedido EMP-2026-70451 de R$ 1.500,00 está captando recursos.",
+      route: "/emprestimos",
+      readAt: null,
+      createdAt: new Date(),
+    },
+    {
+      id: "notif-marina-2",
+      userId: otherBorrowerUserId,
+      kind: "emprestimo",
+      title: "Empréstimo em captação",
+      description: "Seu pedido EMP-2026-70398 de R$ 2.500,00 está captando recursos.",
+      route: "/emprestimos",
+      readAt: null,
+      createdAt: dateOffset(-1),
+    },
+    {
+      id: "notif-marina-3",
+      userId: otherBorrowerUserId,
+      kind: "vencimento",
+      title: "Parcela paga com sucesso",
+      description: "Recebemos o pagamento da parcela nº 1 de R$ 1.553,33 do contrato EMP-2026-41002.",
+      route: "/emprestimos",
+      readAt: dateOffset(-2),
+      createdAt: dateOffset(-2),
+    },
+    {
+      id: "notif-lucas-1",
+      userId: otherInvestorUserId,
+      kind: "oferta",
+      title: "Investimento reservado",
+      description: "Sua participação de R$ 1.200,00 em EMP-2026-70398 foi reservada.",
+      route: "/(tabs)/carteira",
+      readAt: dateOffset(-1),
+      createdAt: dateOffset(-1),
+    },
+  ];
+
   return {
     users,
     userProfiles,
@@ -573,6 +668,7 @@ function createSeededStore() {
     distributions,
     revokedTokens,
     pushTokens,
+    notifications,
   };
 }
 

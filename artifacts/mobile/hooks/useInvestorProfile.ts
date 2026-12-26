@@ -25,6 +25,7 @@ export function useActivateInvestorProfile() {
       apiFetch<{ profile: InvestorProfile }>('/api/investor-profile', { method: 'POST' }),
     onSuccess: (data) => {
       queryClient.setQueryData(['investor-profile'], data);
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
     },
   });
 }

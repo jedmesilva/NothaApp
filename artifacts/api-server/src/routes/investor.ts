@@ -15,6 +15,7 @@ import {
 } from "@workspace/db";
 import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 import * as sseManager from "../lib/sse-manager.js";
+import { createNotification, formatCentsBRL } from "../lib/notifications.js";
 import { memoryStore } from "../lib/memory-store.js";
 
 const router = Router();
@@ -462,6 +463,15 @@ router.post("/offers/:id/respond", requireAuth, async (req, res) => {
         status: "reserved",
         createdAt: new Date(),
       });
+
+      const loan = memoryStore.loans.find((l) => l.id === offer.loanId);
+      await createNotification({
+        userId,
+        kind: "oferta",
+        title: "Investimento reservado",
+        description: `Sua participação de R$ ${formatCentsBRL(acceptedAmountCents)}${loan ? ` em ${loan.contractId}` : ""} foi confirmada.`,
+        route: "/(tabs)/carteira",
+      });
     }
 
     res.json({ ok: true, status: action });
@@ -523,6 +533,20 @@ router.post("/offers/:id/respond", requireAuth, async (req, res) => {
       totalReturnedCents:     0,
       ratePct:                offer.ratePct,
       status:                 "reserved",
+    });
+
+    const [loan] = await db
+      .select({ contractId: loansTable.contractId })
+      .from(loansTable)
+      .where(eq(loansTable.id, offer.loanId))
+      .limit(1);
+
+    await createNotification({
+      userId,
+      kind: "oferta",
+      title: "Investimento reservado",
+      description: `Sua participação de R$ ${formatCentsBRL(acceptedAmountCents)}${loan ? ` em ${loan.contractId}` : ""} foi confirmada.`,
+      route: "/(tabs)/carteira",
     });
   }
 

@@ -6,6 +6,7 @@ import { db, hasDatabase, usersTable, revokedTokensTable } from "@workspace/db";
 import { signToken, setAuthCookie, extractRawToken, verifyToken, COOKIE_NAME } from "../lib/auth.js";
 import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 import { ensureWallet } from "../lib/wallet.js";
+import { createNotification } from "../lib/notifications.js";
 import { memoryStore } from "../lib/memory-store.js";
 
 const router = Router();
@@ -103,6 +104,14 @@ router.post("/register", async (req, res) => {
       updatedAt: now,
     });
 
+    await createNotification({
+      userId: user.id,
+      kind: "conta",
+      title: "Bem-vindo à Notha",
+      description: "Sua conta foi criada. Confira seu limite de crédito ou ative seu perfil de investidor.",
+      route: "/(tabs)",
+    });
+
     const token = signToken({ userId: user.id, email: user.email });
     setAuthCookie(res, token);
     res.status(201).json({ user: { id: user.id, name: user.name, email: user.email }, token });
@@ -127,6 +136,13 @@ router.post("/register", async (req, res) => {
     .returning({ id: usersTable.id, name: usersTable.name, email: usersTable.email });
 
   await ensureWallet(user.id);
+  await createNotification({
+    userId: user.id,
+    kind: "conta",
+    title: "Bem-vindo à Notha",
+    description: "Sua conta foi criada. Confira seu limite de crédito ou ative seu perfil de investidor.",
+    route: "/(tabs)",
+  });
 
   const token = signToken({ userId: user.id, email: user.email });
   setAuthCookie(res, token);

@@ -50,6 +50,7 @@ export function useWithdraw() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['wallet'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
     },
   });
 }

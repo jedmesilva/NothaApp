@@ -9,6 +9,7 @@ import investorRouter from "./investor.js";
 import loansRouter from "./loans.js";
 import marketRateRouter from "./market-rate.js";
 import adminRouter from "./admin.js";
+import notificationsRouter from "./notifications.js";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use("/investor", investorRouter);
 router.use("/loans", loansRouter);
 router.use("/market-rate", marketRateRouter);
 router.use("/admin", adminRouter);
+router.use("/notifications", notificationsRouter);
 
 export default router;

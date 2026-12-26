@@ -114,6 +114,7 @@ export function useCreateLoan() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['loans'] });
       queryClient.invalidateQueries({ queryKey: ['borrower-profile'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
     },
   });
 }
@@ -129,6 +130,7 @@ export function useCancelLoan() {
       queryClient.invalidateQueries({ queryKey: ['loans'] });
       queryClient.invalidateQueries({ queryKey: ['loans', loanId] });
       queryClient.invalidateQueries({ queryKey: ['borrower-profile'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
     },
   });
 }

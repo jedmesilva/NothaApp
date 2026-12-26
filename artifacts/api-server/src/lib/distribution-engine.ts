@@ -6,6 +6,7 @@ import {
   db,
   hasDatabase,
   loansTable,
+  borrowerProfilesTable,
   investorProfilesTable,
   walletsTable,
   fundingOrderOffersTable,
@@ -14,6 +15,7 @@ import {
 } from "@workspace/db";
 import * as sseManager from "./sse-manager.js";
 import { sendExpoPush } from "./expo-push.js";
+import { createNotification, formatCentsBRL } from "./notifications.js";
 import { memoryStore } from "./memory-store.js";
 
 export interface DistributionResult {
@@ -53,15 +55,25 @@ export async function runDistribution(loanId: string): Promise<DistributionResul
           occurredAt: new Date(),
         },
       );
+      const borrower = memoryStore.borrowerProfiles.find((b) => b.id === loan.borrowerId);
+      if (borrower) {
+        await createNotification({
+          userId: borrower.userId,
+          kind: "emprestimo",
+          title: "Empréstimo em captação",
+          description: `Seu pedido ${loan.contractId} de R$ ${formatCentsBRL(loan.amountCents)} foi aprovado e entrou em captação.`,
+          route: "/emprestimos",
+        });
+      }
     }
 
     const investors = memoryStore.investorProfiles
       .filter((inv) => inv.status === "active")
       .map((inv) => {
         const w = memoryStore.wallets.find((wal) => wal.userId === inv.userId && wal.type === "main");
-        return w && w.balanceCents > 0 ? { investorId: inv.id, balanceCents: w.balanceCents } : null;
+        return w && w.balanceCents > 0 ? { investorId: inv.id, userId: inv.userId, balanceCents: w.balanceCents } : null;
       })
-      .filter((x): x is { investorId: string; balanceCents: number } => x !== null);
+      .filter((x): x is { investorId: string; userId: string; balanceCents: number } => x !== null);
 
     if (investors.length === 0) {
       return {
@@ -102,7 +114,18 @@ export async function runDistribution(loanId: string): Promise<DistributionResul
       .filter((o) => o.maxAmountCents > 0);
 
     memoryStore.offers.push(...createdOffers);
+    const investorUserById = new Map(investors.map((i) => [i.investorId, i.userId]));
     for (const offer of createdOffers) {
+      const investorUserId = investorUserById.get(offer.investorId);
+      if (investorUserId) {
+        await createNotification({
+          userId: investorUserId,
+          kind: "oferta",
+          title: "Nova oferta de investimento",
+          description: `Oferta de até R$ ${formatCentsBRL(offer.maxAmountCents)} no contrato ${loan.contractId} a ${(offer.ratePct / 100).toFixed(2).replace(".", ",")}%.`,
+          route: "/(tabs)/ofertas",
+        });
+      }
       sseManager.emit(offer.investorId, "offer_created", {
         offerId: offer.id,
         loanContractId: loan.contractId,
@@ -157,12 +180,29 @@ export async function runDistribution(loanId: string): Promise<DistributionResul
         payload: { engine: "simple-distribution-v1" },
       },
     ]);
+
+    const [borrower] = await db
+      .select({ userId: borrowerProfilesTable.userId })
+      .from(borrowerProfilesTable)
+      .where(eq(borrowerProfilesTable.id, loan.borrowerId))
+      .limit(1);
+
+    if (borrower) {
+      await createNotification({
+        userId: borrower.userId,
+        kind: "emprestimo",
+        title: "Empréstimo em captação",
+        description: `Seu pedido ${loan.contractId} de R$ ${formatCentsBRL(loan.amountCents)} foi aprovado e entrou em captação.`,
+        route: "/emprestimos",
+      });
+    }
   }
 
   // ── 3. Lista todos os credores ativos com saldo > 0 ──────────────────────
   const investors = await db
     .select({
       investorId: investorProfilesTable.id,
+      userId: investorProfilesTable.userId,
       balanceCents: walletsTable.balanceCents,
     })
     .from(investorProfilesTable)
@@ -234,8 +274,19 @@ export async function runDistribution(loanId: string): Promise<DistributionResul
 
   // ── 6. Notifica os credores em tempo real ─────────────────────────────────
   const offlineInvestorIds: string[] = [];
+  const investorUserById = new Map(investors.map((i) => [i.investorId, i.userId]));
 
   for (const offer of insertedOffers) {
+    const investorUserId = investorUserById.get(offer.investorId);
+    if (investorUserId) {
+      await createNotification({
+        userId: investorUserId,
+        kind: "oferta",
+        title: "Nova oferta de investimento",
+        description: `Oferta de até R$ ${formatCentsBRL(offer.maxAmountCents)} no contrato ${loan.contractId} a ${(offer.ratePct / 100).toFixed(2).replace(".", ",")}%.`,
+        route: "/(tabs)/ofertas",
+      });
+    }
     const delivered = sseManager.emit(offer.investorId, "offer_created", {
       offerId:        offer.id,
       loanContractId: loan.contractId,

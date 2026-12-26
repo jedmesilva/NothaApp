@@ -3,6 +3,7 @@ import app from "./app";
 import { logger } from "./lib/logger";
 import { ensureSchema } from "./lib/ensure-schema.js";
 import { ensureSeedData } from "./lib/seed-db.js";
+import { seedNotificationsFromExistingDb } from "./lib/notifications.js";
 
 const rawPort = process.env["PORT"] ?? "3000";
 const port = Number(rawPort);
@@ -21,6 +22,7 @@ async function bootstrapDatabase() {
     try {
       await ensureSchema();
       await ensureSeedData();
+      await seedNotificationsFromExistingDb();
       return;
     } catch (err) {
       logger.error({ err, attempt }, "Database bootstrap failed");

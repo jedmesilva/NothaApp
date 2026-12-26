@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
+  ActivityIndicator,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,113 +25,83 @@ import {
   ScalePressable,
 } from '@/components/ds';
 import { useToast } from '@/contexts/ToastContext';
+import {
+  useNotifications,
+  useMarkNotificationRead,
+  useMarkAllNotificationsRead,
+  type NotificationAPI,
+  type NotificationKind,
+} from '@/hooks/useNotifications';
 
-type NotifKind = 'vencimento' | 'transferencia' | 'deposito' | 'oferta' | 'emprestimo' | 'conta';
 type Filtro = 'todas' | 'nao_lidas';
 
-interface Notificacao {
+interface NotificacaoItem {
   id: string;
-  kind: NotifKind;
+  kind: NotificationKind;
   titulo: string;
   descricao: string;
   hora: string;
   lida: boolean;
-  rota?: string;
+  rota: string | null;
 }
 
 interface Secao {
   titulo: string;
-  data: Notificacao[];
+  data: NotificacaoItem[];
 }
 
-const NOTIFICACOES_MOCK: Secao[] = [
-  {
-    titulo: 'Hoje',
-    data: [
-      {
-        id: '1',
-        kind: 'vencimento',
-        titulo: 'Vencimento em 2 dias',
-        descricao: 'Sua parcela de R$ 276 vence na quinta-feira. Evite juros pagando antes do prazo.',
-        hora: '09:14',
-        lida: false,
-        rota: '/(tabs)',
-      },
-      {
-        id: '2',
-        kind: 'transferencia',
-        titulo: 'Saque realizado',
-        descricao: 'R$ 1.500 enviados para rafael@notha.com.br via Pix com sucesso.',
-        hora: '08:41',
-        lida: false,
-        rota: '/saque-comprovante',
-      },
-    ],
-  },
-  {
-    titulo: 'Esta semana',
-    data: [
-      {
-        id: '3',
-        kind: 'oferta',
-        titulo: 'Nova oferta disponível',
-        descricao: 'Fundo Notha Renda Fixa II está captando. Taxa de 14,2% a.a. com liquidez diária.',
-        hora: 'Ter 10:30',
-        lida: false,
-        rota: '/(tabs)/ofertas',
-      },
-      {
-        id: '4',
-        kind: 'deposito',
-        titulo: 'Depósito recebido',
-        descricao: 'R$ 3.000 foram creditados no seu saldo via Pix.',
-        hora: 'Seg 16:05',
-        lida: true,
-      },
-      {
-        id: '5',
-        kind: 'emprestimo',
-        titulo: 'Empréstimo aprovado',
-        descricao: 'Seu empréstimo de R$ 8.500 foi aprovado e está disponível para saque.',
-        hora: 'Seg 09:22',
-        lida: true,
-        rota: '/(tabs)',
-      },
-    ],
-  },
-  {
-    titulo: 'Anteriores',
-    data: [
-      {
-        id: '6',
-        kind: 'vencimento',
-        titulo: 'Parcela paga com sucesso',
-        descricao: 'Recebemos o pagamento de R$ 276 referente ao empréstimo Pessoal.',
-        hora: '14 jul',
-        lida: true,
-      },
-      {
-        id: '7',
-        kind: 'conta',
-        titulo: 'Documento solicitado',
-        descricao: 'Para continuar usando a conta, envie um comprovante de residência atualizado.',
-        hora: '10 jul',
-        lida: true,
-        rota: '/conta',
-      },
-      {
-        id: '8',
-        kind: 'oferta',
-        titulo: 'Oferta encerrada',
-        descricao: 'Fundo Notha Crédito I atingiu a meta de captação e foi encerrado.',
-        hora: '7 jul',
-        lida: true,
-      },
-    ],
-  },
-];
+const WEEKDAYS_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const MONTHS_PT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
-const KIND_META: Record<NotifKind, { Icon: LucideIcon; bg: string; color: string }> = {
+function startOfDay(d: Date): Date {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+function formatNotifTime(date: Date, now: Date): { bucket: string; hora: string } {
+  const diffDays = Math.round(
+    (startOfDay(now).getTime() - startOfDay(date).getTime()) / (1000 * 60 * 60 * 24),
+  );
+  const hhmm = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+  if (diffDays <= 0) {
+    return { bucket: 'Hoje', hora: hhmm };
+  }
+  if (diffDays === 1) {
+    return { bucket: 'Ontem', hora: hhmm };
+  }
+  if (diffDays < 7) {
+    return { bucket: 'Esta semana', hora: `${WEEKDAYS_PT[date.getDay()]} ${hhmm}` };
+  }
+  return { bucket: 'Anteriores', hora: `${date.getDate()} ${MONTHS_PT[date.getMonth()]}` };
+}
+
+function groupNotifications(items: NotificationAPI[]): Secao[] {
+  const now = new Date();
+  const buckets = new Map<string, NotificacaoItem[]>();
+
+  for (const item of items) {
+    const createdAt = new Date(item.createdAt);
+    const { bucket, hora } = formatNotifTime(createdAt, now);
+    const list = buckets.get(bucket) ?? [];
+    list.push({
+      id: item.id,
+      kind: item.kind,
+      titulo: item.title,
+      descricao: item.description,
+      hora,
+      lida: item.readAt !== null,
+      rota: item.route,
+    });
+    buckets.set(bucket, list);
+  }
+
+  const order = ['Hoje', 'Ontem', 'Esta semana', 'Anteriores'];
+  return order
+    .filter((titulo) => (buckets.get(titulo)?.length ?? 0) > 0)
+    .map((titulo) => ({ titulo, data: buckets.get(titulo)! }));
+}
+
+const KIND_META: Record<NotificationKind, { Icon: LucideIcon; bg: string; color: string }> = {
   vencimento:    { Icon: Clock,         bg: C.amberBg, color: C.amber },
   transferencia: { Icon: ArrowUpRight,  bg: C.blue,    color: C.ink   },
   deposito:      { Icon: ArrowDownLeft, bg: C.greenBg, color: C.green },
@@ -143,10 +114,10 @@ function NotifItem({
   item,
   onPress,
 }: {
-  item: Notificacao;
+  item: NotificacaoItem;
   onPress: () => void;
 }) {
-  const meta = KIND_META[item.kind];
+  const meta = KIND_META[item.kind] ?? KIND_META.conta;
   const isUnread = !item.lida;
 
   return (
@@ -203,23 +174,21 @@ export default function NotificacoesView({ onBack, onNavigateTab }: Notificacoes
   const insets = useSafeAreaInsets();
   const { showToast } = useToast();
 
-  const [secoes, setSecoes] = useState<Secao[]>(NOTIFICACOES_MOCK);
+  const { data, isLoading, isError, refetch } = useNotifications();
+  const markRead = useMarkNotificationRead();
+  const markAllRead = useMarkAllNotificationsRead();
+
   const [filtro, setFiltro] = useState<Filtro>('todas');
 
-  const totalNaoLidas = useMemo(
-    () => secoes.reduce((sum, sec) => sum + sec.data.filter((n) => !n.lida).length, 0),
-    [secoes],
-  );
+  const notifications = useMemo(() => data?.notifications ?? [], [data]);
+  const totalNaoLidas = data?.unreadCount ?? 0;
 
   const secoesVisiveis = useMemo(() => {
-    if (filtro === 'todas') return secoes;
-    return secoes
-      .map((sec) => ({
-        ...sec,
-        data: sec.data.filter((n) => !n.lida),
-      }))
-      .filter((sec) => sec.data.length > 0);
-  }, [secoes, filtro]);
+    const filtered = filtro === 'nao_lidas'
+      ? notifications.filter((n) => n.readAt === null)
+      : notifications;
+    return groupNotifications(filtered);
+  }, [notifications, filtro]);
 
   const handleBack = () => {
     if (onBack) {
@@ -230,27 +199,18 @@ export default function NotificacoesView({ onBack, onNavigateTab }: Notificacoes
   };
 
   const marcarTodasLidas = () => {
-    if (totalNaoLidas === 0) return;
-    setSecoes((prev) =>
-      prev.map((sec) => ({
-        ...sec,
-        data: sec.data.map((n) => ({ ...n, lida: true })),
-      })),
-    );
-    showToast({ title: 'Todas marcadas como lidas', duration: 2200 });
+    if (totalNaoLidas === 0 || markAllRead.isPending) return;
+    markAllRead.mutate(undefined, {
+      onSuccess: () => {
+        showToast({ title: 'Todas marcadas como lidas', duration: 2200 });
+      },
+    });
   };
 
-  const marcarLida = (id: string) => {
-    setSecoes((prev) =>
-      prev.map((sec) => ({
-        ...sec,
-        data: sec.data.map((n) => (n.id === id ? { ...n, lida: true } : n)),
-      })),
-    );
-  };
-
-  const handlePress = (item: Notificacao) => {
-    marcarLida(item.id);
+  const handlePress = (item: NotificacaoItem) => {
+    if (!item.lida) {
+      markRead.mutate(item.id);
+    }
     if (!item.rota) return;
     if (onNavigateTab) {
       if (item.rota === '/(tabs)') {
@@ -278,75 +238,95 @@ export default function NotificacoesView({ onBack, onNavigateTab }: Notificacoes
     >
       <View style={s.body}>
         {/* Linha de controles no topo do conteúdo (filtros + ação limpa) */}
-          <View style={s.toolbar}>
-            <View style={s.chipsRow}>
-              <Chip
-                label="Todas"
-                variant="outlined"
-                active={filtro === 'todas'}
-                onPress={() => setFiltro('todas')}
-              />
-              <Chip
-                label={totalNaoLidas > 0 ? `Não lidas (${totalNaoLidas})` : 'Não lidas'}
-                variant="outlined"
-                active={filtro === 'nao_lidas'}
-                onPress={() => setFiltro('nao_lidas')}
-              />
-            </View>
+        <View style={s.toolbar}>
+          <View style={s.chipsRow}>
+            <Chip
+              label="Todas"
+              variant="outlined"
+              active={filtro === 'todas'}
+              onPress={() => setFiltro('todas')}
+            />
+            <Chip
+              label={totalNaoLidas > 0 ? `Não lidas (${totalNaoLidas})` : 'Não lidas'}
+              variant="outlined"
+              active={filtro === 'nao_lidas'}
+              onPress={() => setFiltro('nao_lidas')}
+            />
+          </View>
 
-            {totalNaoLidas > 0 && (
+          {totalNaoLidas > 0 && (
+            <ScalePressable
+              style={s.markAllBtn}
+              onPress={marcarTodasLidas}
+              accessibilityRole="button"
+              accessibilityLabel="Marcar todas como lidas"
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <CheckCheck size={16} color={C.ink} strokeWidth={2} />
+              <Text style={s.markAllText}>Ler todas</Text>
+            </ScalePressable>
+          )}
+        </View>
+
+        {isLoading ? (
+          <View style={s.empty}>
+            <ActivityIndicator color={C.ink} />
+          </View>
+        ) : isError ? (
+          <View style={s.empty}>
+            <View style={s.emptyIcon}>
+              <BellOff size={24} color={C.inkFaint} strokeWidth={1.8} />
+            </View>
+            <Text style={s.emptyTitle}>Erro ao carregar</Text>
+            <Text style={s.emptyDesc}>
+              Não foi possível buscar suas notificações agora.
+            </Text>
+            <ScalePressable
+              style={s.emptyLinkBtn}
+              onPress={() => refetch()}
+              accessibilityRole="button"
+            >
+              <Text style={s.emptyLinkText}>Tentar novamente</Text>
+            </ScalePressable>
+          </View>
+        ) : secoesVisiveis.length > 0 ? (
+          secoesVisiveis.map((secao) => (
+            <View key={secao.titulo} style={s.group}>
+              <Text style={s.groupTitle}>{secao.titulo}</Text>
+              <View style={s.card}>
+                {secao.data.map((item, idx) => (
+                  <React.Fragment key={item.id}>
+                    {idx > 0 && <View style={s.divider} />}
+                    <NotifItem item={item} onPress={() => handlePress(item)} />
+                  </React.Fragment>
+                ))}
+              </View>
+            </View>
+          ))
+        ) : (
+          <View style={s.empty}>
+            <View style={s.emptyIcon}>
+              <BellOff size={24} color={C.inkFaint} strokeWidth={1.8} />
+            </View>
+            <Text style={s.emptyTitle}>
+              {filtro === 'nao_lidas' ? 'Tudo lido por aqui' : 'Tudo em dia'}
+            </Text>
+            <Text style={s.emptyDesc}>
+              {filtro === 'nao_lidas'
+                ? 'Você não tem notificações pendentes no momento.'
+                : 'Nenhuma notificação por aqui ainda.'}
+            </Text>
+            {filtro === 'nao_lidas' && (
               <ScalePressable
-                style={s.markAllBtn}
-                onPress={marcarTodasLidas}
+                style={s.emptyLinkBtn}
+                onPress={() => setFiltro('todas')}
                 accessibilityRole="button"
-                accessibilityLabel="Marcar todas como lidas"
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
-                <CheckCheck size={16} color={C.ink} strokeWidth={2} />
-                <Text style={s.markAllText}>Ler todas</Text>
+                <Text style={s.emptyLinkText}>Ver todas as notificações</Text>
               </ScalePressable>
             )}
           </View>
-
-          {/* Seções agrupadas em cards planos (mesmo padrão do Menu) */}
-          {secoesVisiveis.length > 0 ? (
-            secoesVisiveis.map((secao) => (
-              <View key={secao.titulo} style={s.group}>
-                <Text style={s.groupTitle}>{secao.titulo}</Text>
-                <View style={s.card}>
-                  {secao.data.map((item, idx) => (
-                    <React.Fragment key={item.id}>
-                      {idx > 0 && <View style={s.divider} />}
-                      <NotifItem item={item} onPress={() => handlePress(item)} />
-                    </React.Fragment>
-                  ))}
-                </View>
-              </View>
-            ))
-          ) : (
-            <View style={s.empty}>
-              <View style={s.emptyIcon}>
-                <BellOff size={24} color={C.inkFaint} strokeWidth={1.8} />
-              </View>
-              <Text style={s.emptyTitle}>
-                {filtro === 'nao_lidas' ? 'Tudo lido por aqui' : 'Tudo em dia'}
-              </Text>
-              <Text style={s.emptyDesc}>
-                {filtro === 'nao_lidas'
-                  ? 'Você não tem notificações pendentes no momento.'
-                  : 'Nenhuma notificação por aqui ainda.'}
-              </Text>
-              {filtro === 'nao_lidas' && (
-                <ScalePressable
-                  style={s.emptyLinkBtn}
-                  onPress={() => setFiltro('todas')}
-                  accessibilityRole="button"
-                >
-                  <Text style={s.emptyLinkText}>Ver todas as notificações</Text>
-                </ScalePressable>
-              )}
-            </View>
-          )}
+        )}
       </View>
     </CollapsingScreen>
   );

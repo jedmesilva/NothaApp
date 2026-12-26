@@ -13,6 +13,7 @@ import {
 import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 import { z } from "zod";
 import { runDistribution } from "../lib/distribution-engine.js";
+import { createNotification, formatCentsBRL } from "../lib/notifications.js";
 import { memoryStore } from "../lib/memory-store.js";
 
 const createLoanSchema = z.object({
@@ -96,6 +97,15 @@ router.post("/", requireAuth, async (req, res) => {
       occurredAt: now,
     });
 
+    await createNotification({
+      userId,
+      kind: "emprestimo",
+      title: "Solicitação enviada",
+      description: `Seu pedido ${loan.contractId} de R$ ${formatCentsBRL(amountCents)} foi recebido e está em análise.`,
+      route: "/emprestimos",
+      createdAt: now,
+    });
+
     setImmediate(() => {
       runDistribution(loan.id).catch((err) => {
         console.error("[distribution-engine] Falha ao distribuir empréstimo", loan.id, err);
@@ -160,6 +170,17 @@ router.post("/", requireAuth, async (req, res) => {
         actorType: "user",
         payload:   { amountCents, cicloKey, numPeriodos, prazoDias, taxaTotal },
       });
+
+      await createNotification(
+        {
+          userId,
+          kind: "emprestimo",
+          title: "Solicitação enviada",
+          description: `Seu pedido ${loan.contractId} de R$ ${formatCentsBRL(amountCents)} foi recebido e está em análise.`,
+          route: "/emprestimos",
+        },
+        tx,
+      );
 
       return loan;
     });
@@ -434,6 +455,13 @@ router.patch("/:id/cancel", requireAuth, async (req, res) => {
       actorType: "user",
       occurredAt: new Date(),
     });
+    await createNotification({
+      userId,
+      kind: "emprestimo",
+      title: "Empréstimo cancelado",
+      description: `A solicitação ${loan.contractId} foi cancelada e seu limite foi liberado.`,
+      route: "/(tabs)",
+    });
     res.json({ loan });
     return;
   }
@@ -486,6 +514,17 @@ router.patch("/:id/cancel", requireAuth, async (req, res) => {
       actorId:   userId,
       actorType: "user",
     });
+
+    await createNotification(
+      {
+        userId,
+        kind: "emprestimo",
+        title: "Empréstimo cancelado",
+        description: `A solicitação ${loan.contractId} foi cancelada e seu limite foi liberado.`,
+        route: "/(tabs)",
+      },
+      tx,
+    );
 
     return updatedLoan;
   });

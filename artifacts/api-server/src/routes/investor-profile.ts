@@ -2,6 +2,7 @@ import { Router } from "express";
 import { eq } from "drizzle-orm";
 import { db, hasDatabase, investorProfilesTable } from "@workspace/db";
 import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
+import { createNotification } from "../lib/notifications.js";
 import { memoryStore } from "../lib/memory-store.js";
 
 const router = Router();
@@ -44,6 +45,13 @@ router.post("/", requireAuth, async (req, res) => {
       updatedAt: now,
     };
     memoryStore.investorProfiles.push(profile);
+    await createNotification({
+      userId,
+      kind: "conta",
+      title: "Perfil de investidor ativo",
+      description: "Agora você pode receber ofertas e investir em contratos pela sua carteira.",
+      route: "/(tabs)/carteira",
+    });
     res.status(201).json({ profile });
     return;
   }
@@ -63,6 +71,14 @@ router.post("/", requireAuth, async (req, res) => {
     .insert(investorProfilesTable)
     .values({ userId, status: "active" })
     .returning();
+
+  await createNotification({
+    userId,
+    kind: "conta",
+    title: "Perfil de investidor ativo",
+    description: "Agora você pode receber ofertas e investir em contratos pela sua carteira.",
+    route: "/(tabs)/carteira",
+  });
 
   res.status(201).json({ profile });
 });

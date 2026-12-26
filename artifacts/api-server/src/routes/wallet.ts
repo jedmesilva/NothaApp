@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db, hasDatabase, walletsTable, walletTransactionsTable } from "@workspace/db";
 import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 import { ensureWallet } from "../lib/wallet.js";
+import { createNotification, formatCentsBRL } from "../lib/notifications.js";
 import { memoryStore } from "../lib/memory-store.js";
 
 const router = Router();
@@ -76,6 +77,16 @@ router.post("/withdraw", requireAuth, async (req, res) => {
     };
     memoryStore.walletTransactions.push(transaction);
 
+    await createNotification({
+      userId,
+      kind: "transferencia",
+      title: "Saque realizado",
+      description: `R$ ${formatCentsBRL(amountCents)} enviados para ${pixKey} via Pix.`,
+      route: "/conta",
+      readAt: null,
+      createdAt: now,
+    });
+
     res.json({ wallet, transaction });
     return;
   }
@@ -106,6 +117,17 @@ router.post("/withdraw", requireAuth, async (req, res) => {
         description: "Saque via Pix",
       })
       .returning();
+
+    await createNotification(
+      {
+        userId,
+        kind: "transferencia",
+        title: "Saque realizado",
+        description: `R$ ${formatCentsBRL(amountCents)} enviados para ${pixKey} via Pix.`,
+        route: "/conta",
+      },
+      tx,
+    );
 
     return { wallet: updatedWallet, transaction };
   });

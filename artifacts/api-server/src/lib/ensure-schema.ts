@@ -234,6 +234,18 @@ CREATE TABLE IF NOT EXISTS "push_tokens" (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS "push_tokens_token_idx" ON "push_tokens" ("token");
 CREATE INDEX IF NOT EXISTS "push_tokens_investor_id_idx" ON "push_tokens" ("investor_id");
+
+CREATE TABLE IF NOT EXISTS "notifications" (
+  "id" text PRIMARY KEY NOT NULL,
+  "user_id" text NOT NULL REFERENCES "users"("id") ON DELETE cascade,
+  "kind" text NOT NULL,
+  "title" text NOT NULL,
+  "description" text NOT NULL,
+  "route" text,
+  "read_at" timestamp,
+  "created_at" timestamp DEFAULT now() NOT NULL
+);
+CREATE INDEX IF NOT EXISTS "notifications_user_id_created_at_idx" ON "notifications" ("user_id", "created_at");
 `;
 
 export async function ensureSchema(): Promise<boolean> {

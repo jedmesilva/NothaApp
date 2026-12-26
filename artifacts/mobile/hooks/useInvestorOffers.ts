@@ -60,6 +60,7 @@ export function useRespondToOffer() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['investor-offers'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
     },
   });
 }

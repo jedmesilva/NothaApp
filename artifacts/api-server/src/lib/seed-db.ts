@@ -15,6 +15,7 @@ import {
   positionsTable,
   installmentPaymentsTable,
   installmentPaymentDistributionsTable,
+  notificationsTable,
 } from "@workspace/db";
 import { memoryStore } from "./memory-store.js";
 import { logger } from "./logger.js";
@@ -247,6 +248,22 @@ export async function ensureSeedData(): Promise<boolean> {
         )
         .onConflictDoNothing();
     }
+
+    await tx
+      .insert(notificationsTable)
+      .values(
+        memoryStore.notifications.map((n) => ({
+          id: n.id,
+          userId: n.userId,
+          kind: n.kind,
+          title: n.title,
+          description: n.description,
+          route: n.route,
+          readAt: n.readAt,
+          createdAt: n.createdAt,
+        })),
+      )
+      .onConflictDoNothing();
 
     await tx.execute(sql`SELECT 1`);
   });

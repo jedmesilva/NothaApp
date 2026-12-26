@@ -20,6 +20,7 @@ import {
   useTabContentInsets,
 } from '@/contexts/AreaContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { useNotifications } from '@/hooks/useNotifications';
 import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
 import { ScalePressable } from '@/components/ds';
 
@@ -31,6 +32,8 @@ export default function GlobalHeader() {
   const { width: windowWidth } = useWindowDimensions();
   const { area, scrollProgress, scrollToArea, openPanel } = useArea();
   const { user } = useAuth();
+  const { data: notifData } = useNotifications(Boolean(user));
+  const hasUnreadNotifs = (notifData?.unreadCount ?? 0) > 0;
 
   // Estimativa inicial imediata para o pill aparecer já no primeiro frame
   const initialTabW = Math.max(60, (Math.min(TOGGLE_MAX_W, Math.max(140, windowWidth - 136)) - TOGGLE_PADDING * 2) / 2);
@@ -120,6 +123,7 @@ export default function GlobalHeader() {
           accessibilityLabel="Notificações"
         >
           <Bell size={21} color={C.ink} strokeWidth={2} />
+          {hasUnreadNotifs && <View style={s.bellDot} />}
         </ScalePressable>
       </View>
       </View>
@@ -232,5 +236,16 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
+  },
+  bellDot: {
+    position: 'absolute',
+    top: 10,
+    right: 11,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: C.focus,
+    borderWidth: 1.5,
+    borderColor: C.card,
   },
 });

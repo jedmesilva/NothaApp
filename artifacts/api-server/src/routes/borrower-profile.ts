@@ -2,6 +2,7 @@ import { Router } from "express";
 import { eq } from "drizzle-orm";
 import { db, hasDatabase, borrowerProfilesTable } from "@workspace/db";
 import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
+import { createNotification } from "../lib/notifications.js";
 import { memoryStore } from "../lib/memory-store.js";
 
 const router = Router();
@@ -49,6 +50,13 @@ router.post("/", requireAuth, async (req, res) => {
       updatedAt: now,
     };
     memoryStore.borrowerProfiles.push(profile);
+    await createNotification({
+      userId,
+      kind: "conta",
+      title: "Perfil de crédito ativado",
+      description: "Seu perfil de tomador está ativo para simular e solicitar empréstimos.",
+      route: "/(tabs)",
+    });
     res.status(201).json({ profile });
     return;
   }
@@ -68,6 +76,14 @@ router.post("/", requireAuth, async (req, res) => {
     .insert(borrowerProfilesTable)
     .values({ userId })
     .returning();
+
+  await createNotification({
+    userId,
+    kind: "conta",
+    title: "Perfil de crédito ativado",
+    description: "Seu perfil de tomador está ativo para simular e solicitar empréstimos.",
+    route: "/(tabs)",
+  });
 
   res.status(201).json({ profile });
 });
