@@ -106,7 +106,7 @@ export default function AtivoDetalheScreen() {
         proposito:             '—',
         installments:          pos.installments,
         jaInvestiu:            true,
-        loanCreatedAt:         pos.loan.fundingStartedAt,
+        loanCreatedAt:         pos.loan.fundingStartedAt ?? undefined,
       };
     }
   }

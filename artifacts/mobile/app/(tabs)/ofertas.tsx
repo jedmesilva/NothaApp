@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet,
-  TextInput,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { formatBRL } from '@/data/loans';
 import type { Oferta } from '@/data/ofertas';
 import { useInvestorOffers, useRespondToOffer } from '@/hooks/useInvestorOffers';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { PoolBar, PoolLegend, Chip, ModalSheet, PageTitle, BodyText, DarkButton, GhostButton, Eyebrow, DetailLabel, StatusBadge } from '@/components/ds';
+import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
+import { PoolBar, PoolLegend, Chip, ModalSheet, DarkButton, GhostButton, Eyebrow, DetailLabel, StatusBadge } from '@/components/ds';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { SearchBar } from '@/components/SearchBar';
 import { useToast } from '@/contexts/ToastContext';
 import { useAdjustedAmounts } from '@/contexts/AdjustedAmountsContext';
 import { OfferMetricsBlock } from '@/components/OfferMetricsBlock';
@@ -37,6 +39,8 @@ const CICLO_KEY: Record<string, string> = {
 
 export default function OfertasScreen() {
   const { showToast } = useToast();
+  const insets = useSafeAreaInsets();
+  const bottomPad = Math.max(insets.bottom, 12) + layout.bottomNavHeight + spacing[8];
 
   const [classificacaoFilter, setClassificacaoFilter] = useState('todos');
   const [cicloFilter,         setCicloFilter]         = useState('todos');
@@ -121,40 +125,35 @@ export default function OfertasScreen() {
   return (
     <View style={s.screen}>
       {/* Lista — header e busca rolam junto com o conteúdo */}
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.list}>
-        {/* Header */}
-        <View style={s.header}>
-          <PageTitle size={fontSize['3xl']}>Ofertas</PageTitle>
-          <BodyText size={fontSize['sm+']}>{offersLoading ? '…' : `${apiOfertas.length} ofertas disponíveis`}</BodyText>
-        </View>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[s.list, { paddingBottom: bottomPad }]}>
+        <View style={s.innerContainer}>
+          <ScreenHeader
+            title="Ofertas"
+            subtitle={offersLoading ? '…' : `${apiOfertas.length} ${apiOfertas.length === 1 ? 'oferta disponível' : 'ofertas disponíveis'}`}
+          />
 
-        {/* Busca + filtro */}
-        <View style={s.searchRow}>
-          <View style={s.searchWrap}>
-            <Feather name="search" size={17} color={C.inkFaint} />
-            <TextInput
-              style={s.searchInput}
-              placeholder="Buscar por número da oferta"
-              placeholderTextColor={C.inkFaint}
+          {/* Busca + filtro */}
+          <View style={s.searchRow}>
+            <SearchBar
               value={busca}
               onChangeText={setBusca}
-              autoCorrect={false}
-              autoCapitalize="none"
+              placeholder="Buscar por número da oferta"
+              style={s.searchField}
             />
+            <TouchableOpacity
+              style={[s.filterBtn, filtersActive && s.filterBtnActive]}
+              onPress={openModal}
+              activeOpacity={0.85}
+              accessibilityLabel="Filtrar ofertas"
+            >
+              <Feather name="sliders" size={18} color={filtersActive ? '#fff' : C.ink} />
+              {filtersActive && <View style={s.filterBadge} />}
+            </TouchableOpacity>
           </View>
-          <TouchableOpacity
-            style={[s.filterBtn, filtersActive && s.filterBtnActive]}
-            onPress={openModal}
-            activeOpacity={0.85}
-          >
-            <Feather name="sliders" size={18} color={filtersActive ? '#fff' : C.ink} />
-            {filtersActive && <View style={s.filterBadge} />}
-          </TouchableOpacity>
-        </View>
-        <View style={s.cardsList}>
-        {filtered.length === 0 && (
-          <Text style={s.emptyState}>Nenhuma oferta encontrada.</Text>
-        )}
+          <View style={s.cardsList}>
+          {filtered.length === 0 && (
+            <Text style={s.emptyState}>Nenhuma oferta encontrada.</Text>
+          )}
 
         {filtered.map((o) => {
           const maxCents         = Math.round(o.valor * 100);
@@ -233,6 +232,7 @@ export default function OfertasScreen() {
           );
         })}
         </View>{/* /cardsList */}
+        </View>{/* /innerContainer */}
       </ScrollView>
 
       {/* Modal: Filtros */}
@@ -288,20 +288,18 @@ export default function OfertasScreen() {
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const s = StyleSheet.create({
-  screen:    { flex: 1, backgroundColor: C.bg },
-
-  header:   { paddingHorizontal: spacing[5], paddingTop: spacing[4], paddingBottom: spacing[3] },
+  screen:    { flex: 1, width: '100%', backgroundColor: C.bg, overflow: 'hidden' },
+  innerContainer: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
 
   // Search + filter
   searchRow:      { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: spacing[4], marginBottom: spacing[4] },
-  searchWrap:     { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: spacing[4], paddingVertical: 13, borderRadius: radii.lg, backgroundColor: C.card },
-  searchInput:    { flex: 1, fontSize: fontSize.base, color: C.ink, fontFamily: fonts.regular, padding: 0 },
-  filterBtn:      { width: 46, height: 46, borderRadius: radii.lg, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
+  searchField:    { flex: 1, minWidth: 0 },
+  filterBtn:      { width: 46, height: 46, borderRadius: radii.lg, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   filterBtnActive:{ backgroundColor: C.dark },
   filterBadge:    { position: 'absolute', top: 7, right: 7, width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff', borderWidth: 1.5, borderColor: C.card },
 
   // List
-  list:      { paddingBottom: 120 },
+  list:      { flexGrow: 1 },
   cardsList: { gap: 12, paddingHorizontal: spacing[4] },
   emptyState:{ textAlign: 'center', paddingVertical: 60, color: C.inkFaint, fontFamily: fonts.regular, fontSize: fontSize.base },
 

@@ -41,14 +41,14 @@ export function ContaCard({ variant, valor, onPress, style }: ContaCardProps) {
     <LightCard style={[s.card, style ?? {}]}>
       <TouchableOpacity style={s.row} onPress={onPress} activeOpacity={0.7}>
         <View style={s.left}>
-          <Text style={s.value}>
+          <Text style={s.value} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
             {showPlus ? '+' : ''}R$ {formatted}
           </Text>
-          <Text style={s.sub}>{sub}</Text>
+          <Text style={s.sub} numberOfLines={1}>{sub}</Text>
         </View>
         <View style={s.ctaWrap}>
-          <Text style={s.ctaText}>{cta}</Text>
-          <Feather name="chevron-right" size={13} color={C.inkSoft} />
+          <Text style={s.ctaText} numberOfLines={1}>{cta}</Text>
+          <Feather name="chevron-right" size={14} color={C.inkSoft} />
         </View>
       </TouchableOpacity>
     </LightCard>
@@ -64,9 +64,11 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 12,
   },
   left: {
     flex: 1,
+    minWidth: 0,
     gap: 3,
   },
   value: {
@@ -74,21 +76,24 @@ const s = StyleSheet.create({
     fontSize: fontSize['4xl'], // 20px
     color: C.ink,
     letterSpacing: -0.3,
+    includeFontPadding: false,
   },
   sub: {
     fontSize: fontSize['sm+'],
     fontFamily: fonts.regular,
     color: C.inkFaint,
+    includeFontPadding: false,
   },
   ctaWrap: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
-    marginLeft: 12,
+    flexShrink: 0,
   },
   ctaText: {
     fontSize: fontSize['sm+'],
     fontFamily: fonts.semibold,
     color: C.inkSoft,
+    includeFontPadding: false,
   },
 });

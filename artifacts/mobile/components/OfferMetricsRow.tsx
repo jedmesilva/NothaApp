@@ -34,17 +34,23 @@ export function OfferMetricsRow({ investimento, retorno, prazo, context = 'light
 
   return (
     <View style={[s.row, style]}>
-      <View>
-        <DetailLabel style={{ color: labelColor, marginBottom: 4 }}>Investimento</DetailLabel>
-        <Text style={[s.value, { color: valueColor }]}>{investimento}</Text>
+      <View style={s.colLeft}>
+        <DetailLabel style={{ color: labelColor, marginBottom: 4 }} numberOfLines={1}>Investimento</DetailLabel>
+        <Text style={[s.value, { color: valueColor }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>
+          {investimento}
+        </Text>
       </View>
-      <View style={{ alignItems: 'center' }}>
-        <DetailLabel style={{ color: labelColor, marginBottom: 4 }}>Retorno</DetailLabel>
-        <Text style={[s.value, { color: valueColor }]}>{retorno}</Text>
+      <View style={s.colCenter}>
+        <DetailLabel style={{ color: labelColor, marginBottom: 4 }} numberOfLines={1}>Retorno</DetailLabel>
+        <Text style={[s.value, { color: valueColor }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>
+          {retorno}
+        </Text>
       </View>
-      <View style={{ alignItems: 'flex-end' }}>
-        <DetailLabel style={{ color: labelColor, marginBottom: 4 }}>Prazo</DetailLabel>
-        <Text style={[s.value, { color: valueColor }]}>{prazo}</Text>
+      <View style={s.colRight}>
+        <DetailLabel style={{ color: labelColor, marginBottom: 4 }} numberOfLines={1}>Prazo</DetailLabel>
+        <Text style={[s.value, { color: valueColor }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>
+          {prazo}
+        </Text>
       </View>
     </View>
   );
@@ -54,11 +60,16 @@ const s = StyleSheet.create({
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    gap: 8,
     marginBottom: 22,
   },
+  colLeft:   { flex: 1.15, minWidth: 0, alignItems: 'flex-start' },
+  colCenter: { flex: 1.15, minWidth: 0, alignItems: 'center' },
+  colRight:  { flex: 0.75, minWidth: 0, alignItems: 'flex-end' },
   value: {
     fontFamily: fonts.display,
     fontSize: fontSize['2xl'],
     letterSpacing: -0.3,
+    includeFontPadding: false,
   },
 });

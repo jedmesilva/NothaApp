@@ -93,7 +93,7 @@ export default function EmprestimosScreen() {
         <BackButton onPress={() => router.back()} />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={st.scroll}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[st.scroll, { paddingBottom: Math.max(insets.bottom, 16) + 28 }]}>
         {/* Cabeçalho padronizado */}
         <ScreenHeader title="Empréstimos" />
 

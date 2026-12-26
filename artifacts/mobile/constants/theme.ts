@@ -109,6 +109,13 @@ export const fonts = {
 // Shadow presets
 // ---------------------------------------------------------------------------
 export const shadows = {
+  subtle: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
+  },
   card: {
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
@@ -125,5 +132,18 @@ export const shadows = {
   },
 } as const;
 
-const theme = { palette, spacing, radii, fontSize, fonts, shadows };
+// ---------------------------------------------------------------------------
+// Layout constants
+// ---------------------------------------------------------------------------
+export const layout = {
+  gutter: spacing[4],
+  screenPadX: spacing[5],
+  minTouchTarget: 44,
+  bottomNavHeight: 64,
+  bottomScrollPad: 112,
+  headerButtonSize: 40,
+  maxContentWidth: 640,
+} as const;
+
+const theme = { palette, spacing, radii, fontSize, fonts, shadows, layout };
 export default theme;

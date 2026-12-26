@@ -96,7 +96,7 @@ export default function OfertaDetalheScreen() {
         proposito:             '—',
         installments:          [],
         jaInvestiu:            false,
-        loanCreatedAt:         offer.loan.fundingStartedAt,
+        loanCreatedAt:         offer.loan.fundingStartedAt ?? undefined,
       };
     }
   }

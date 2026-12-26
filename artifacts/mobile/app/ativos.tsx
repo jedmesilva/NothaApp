@@ -20,6 +20,7 @@ import { SearchBar } from '@/components/SearchBar';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { PaymentProgress } from '@/components/PaymentProgress';
 import { OfferPaymentHint } from '@/components/OfferPaymentHint';
+import { OfferMetricsRow } from '@/components/OfferMetricsRow';
 import type { LoanStatus } from '@/components/ds';
 
 const FILTERS = [
@@ -97,7 +98,7 @@ export default function AtivosScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 40 }}
+        contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 28 }}
       >
         {/* Cabeçalho padronizado */}
         <ScreenHeader title="Ativos" />
@@ -175,20 +176,11 @@ export default function AtivosScreen() {
 
               <View style={s.divider} />
 
-              <View style={s.metricRow}>
-                <View>
-                  <DetailLabel style={{ marginBottom: 4 }}>Investimento</DetailLabel>
-                  <Text style={s.metricValue}>R$ {formatBRL(investido)}</Text>
-                </View>
-                <View style={{ alignItems: 'center' }}>
-                  <DetailLabel style={{ marginBottom: 4 }}>Retorno</DetailLabel>
-                  <Text style={s.metricValue}>R$ {formatBRL(Math.round(totalComRetorno))}</Text>
-                </View>
-                <View style={{ alignItems: 'flex-end' }}>
-                  <DetailLabel style={{ marginBottom: 4 }}>Prazo</DetailLabel>
-                  <Text style={s.metricValue}>{prazoDias} dias</Text>
-                </View>
-              </View>
+              <OfferMetricsRow
+                investimento={`R$ ${formatBRL(investido)}`}
+                retorno={`R$ ${formatBRL(Math.round(totalComRetorno))}`}
+                prazo={`${prazoDias} dias`}
+              />
 
               {isCaptacao && <View style={s.divider} />}
 
@@ -294,8 +286,6 @@ const s = StyleSheet.create({
   filterBadge:     { position: 'absolute', top: 7, right: 7, width: 8, height: 8, borderRadius: 4, backgroundColor: C.ink, borderWidth: 2, borderColor: C.card },
   emptyState: { textAlign: 'center', paddingVertical: 60, color: C.inkFaint, fontSize: fontSize.md, fontFamily: fonts.regular },
   posCard:         { borderRadius: radii.card, backgroundColor: C.card, padding: 22 },
-  metricRow:   { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 22 },
-  metricValue: { fontFamily: fonts.display, fontSize: fontSize['2xl'], color: C.ink, letterSpacing: -0.3 },
   posCardAtrasado: { borderWidth: 1.5, borderColor: C.red },
   posCardCaptacao: { borderWidth: 1.5, borderColor: C.inkFaint, borderStyle: 'dashed' },
   posTopRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 6 },

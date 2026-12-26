@@ -34,7 +34,7 @@ type Props = {
   label?: string;
   /** ISO string — quando fornecido, status analise/captacao exibem
    *  "Em captação há 3 dias" em vez do label estático */
-  createdAt?: string;
+  createdAt?: string | null;
 };
 
 type BadgeStyle = { bg: string; color: string; border?: string };

@@ -152,9 +152,16 @@ export function ThinBar({
 }
 
 const s = StyleSheet.create({
-  head: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
-  headLeft: { fontFamily: fonts.display, fontSize: fontSize.lg },
-  headRight: { fontFamily: fonts.display, fontSize: fontSize.base },
+  head: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginBottom: 8,
+  },
+  headLeft: { fontFamily: fonts.display, fontSize: fontSize.lg, flexShrink: 0, includeFontPadding: false },
+  headRight: { fontFamily: fonts.display, fontSize: fontSize.base, flexShrink: 1, textAlign: 'right', includeFontPadding: false },
   track: {
     height: 14,
     borderRadius: radii.full,

@@ -30,7 +30,7 @@ const SELOS_BLOQUEADOS = [
 export default function PerfilScreen() {
   const { user, logout } = useAuth();
   const insets = useSafeAreaInsets();
-  const topPad = Platform.OS === 'web' ? 20 : insets.top;
+  const topPad = Platform.OS === 'web' ? 16 : Math.max(insets.top, 8) + 6;
   const [loggingOut, setLoggingOut] = useState(false);
 
   const { data: profileData } = useProfile();
@@ -195,8 +195,8 @@ const s = StyleSheet.create({
     fontFamily: fonts.semibold, fontSize: fontSize['sm+'], color: C.inkFaint,
     marginBottom: spacing[4], textTransform: 'uppercase', letterSpacing: 0.4,
   },
-  selosGrid:             { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  seloItem:              { width: 80, alignItems: 'center', gap: 8 },
+  selosGrid:             { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'flex-start' },
+  seloItem:              { width: '30%', minWidth: 80, alignItems: 'center', gap: 8 },
   seloItemBloqueado:     { opacity: 0.5 },
   seloIconWrap:          { width: 56, height: 56, borderRadius: radii.xl, backgroundColor: C.chipUrgent, alignItems: 'center', justifyContent: 'center' },
   seloIconWrapBloqueado: { backgroundColor: C.chipMuted },

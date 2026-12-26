@@ -131,7 +131,8 @@ export default function GlobalOfertaOverlay() {
   const ciclo         = activeOffer.loan.cycle;
   const isUrgent      = secondsLeft <= 10;
 
-  const bottomPad = (Platform.OS === 'ios' ? insets.bottom : 0) + spacing[5];
+  const bottomPad = Math.max(insets.bottom, 12) + spacing[4];
+  const dismissTop = Math.max(insets.top, 20) + 12;
 
   return (
     <Animated.View
@@ -143,7 +144,7 @@ export default function GlobalOfertaOverlay() {
 
       {/* Dismiss button — top-right, outside the sheet */}
       <TouchableOpacity
-        style={s.dismissBtn}
+        style={[s.dismissBtn, { top: dismissTop }]}
         onPress={handleDecline}
         activeOpacity={0.8}
         hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}

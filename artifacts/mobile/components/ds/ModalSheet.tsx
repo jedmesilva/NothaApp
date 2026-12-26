@@ -9,13 +9,13 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Dimensions,
   Modal,
   Platform,
   StyleSheet,
   TouchableWithoutFeedback,
   View,
   ViewStyle,
+  useWindowDimensions,
 } from 'react-native';
 import Animated, {
   runOnJS,
@@ -27,8 +27,6 @@ import Animated, {
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { palette as C, radii, shadows } from '@/constants/theme';
-
-const { height: SCREEN_H } = Dimensions.get('window');
 
 const SPRING: Parameters<typeof withSpring>[1] = {
   damping: 50,
@@ -59,6 +57,7 @@ export function ModalSheet({
   style,
   grabber = true,
 }: Props) {
+  const { height: screenH } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const botPad =
     bottomPad ??
@@ -67,12 +66,12 @@ export function ModalSheet({
   const [mounted, setMounted] = useState(visible);
 
   // translateY controla a posição vertical do sheet
-  const translateY      = useSharedValue(SCREEN_H);
+  const translateY      = useSharedValue(screenH || 800);
   // backdropOpacity é um shared value dedicado — sem depender de refs em worklets
   const backdropOpacity = useSharedValue(0);
 
   // Altura real do sheet (medida no onLayout), usada apenas em código JS
-  const sheetH  = useRef(SCREEN_H);
+  const sheetH  = useRef(screenH || 800);
   // Evita double-dismiss quando o parent reage ao onClose setando visible=false
   const closing = useRef(false);
 
@@ -134,7 +133,7 @@ export function ModalSheet({
         // Dimmer o backdrop proporcionalmente enquanto arrasta
         backdropOpacity.value = Math.max(
           0,
-          1 - e.translationY / (sheetH.current || SCREEN_H),
+          1 - e.translationY / (sheetH.current || screenH || 800),
         );
       }
     })

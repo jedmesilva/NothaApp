@@ -45,9 +45,11 @@ export function DetailGrid({ items, context = 'light', style }: Props) {
       {items.map((item, i) => (
         <View key={i} style={s.block}>
           <Text style={[s.label, { color: labelColor }]}>{item.label}</Text>
-          <Text style={[s.value, { color: valueColor }]}>{item.value}</Text>
+          <Text style={[s.value, { color: valueColor }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            {item.value}
+          </Text>
           {item.sub != null && (
-            <Text style={[s.sub, { color: subColor }]}>{item.sub}</Text>
+            <Text style={[s.sub, { color: subColor }]} numberOfLines={1}>{item.sub}</Text>
           )}
         </View>
       ))}
@@ -64,22 +66,25 @@ const s = StyleSheet.create({
     rowGap: 16,
     columnGap: 12,
   },
-  block: { width: '46%' },
+  block: { flexBasis: '44%', flexGrow: 1, minWidth: 118 },
   label: {
     fontSize: fontSize.xs,
     fontFamily: fonts.semibold,
     letterSpacing: 0.2,
     textTransform: 'uppercase',
     marginBottom: 3,
+    includeFontPadding: false,
   },
   value: {
     fontFamily: fonts.display,
     fontSize: fontSize.xl,
     letterSpacing: -0.1,
+    includeFontPadding: false,
   },
   sub: {
     fontSize: fontSize.xs,
     fontFamily: fonts.regular,
     marginTop: 2,
+    includeFontPadding: false,
   },
 });

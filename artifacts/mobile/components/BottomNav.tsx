@@ -69,13 +69,14 @@ export default function BottomNav({ state, navigation }: BottomTabBarProps) {
 
   if (tabs.length === 0) return null;
 
+  const bottomPad = Platform.OS === 'web'
+    ? 20
+    : insets.bottom > 0
+      ? insets.bottom + 8
+      : 14;
+
   return (
-    <View
-      style={[
-        s.container,
-        { paddingBottom: Platform.OS === 'web' ? 34 : insets.bottom > 0 ? insets.bottom - 4 : 8 },
-      ]}
-    >
+    <View style={[s.container, { paddingBottom: bottomPad }]} pointerEvents="box-none">
       <View style={s.pill}>
         {tabs.map((tab) => {
           const isActive = isTabActive(tab);
@@ -85,9 +86,11 @@ export default function BottomNav({ state, navigation }: BottomTabBarProps) {
               style={[s.navItem, isActive && s.navItemActive]}
               onPress={() => onPress(tab)}
               activeOpacity={0.8}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isActive }}
             >
               {tab.icon(isActive)}
-              <Text style={[s.navLabel, { color: isActive ? WHITE : WHITE_MID }]}>
+              <Text style={[s.navLabel, { color: isActive ? WHITE : WHITE_MID }]} numberOfLines={1}>
                 {tab.label}
               </Text>
             </TouchableOpacity>
@@ -101,7 +104,9 @@ export default function BottomNav({ state, navigation }: BottomTabBarProps) {
 const s = StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: 0, left: 0, right: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
     alignItems: 'center',
     backgroundColor: 'transparent',
     paddingHorizontal: 16,
@@ -112,19 +117,27 @@ const s = StyleSheet.create({
     backgroundColor: C.dark,
     borderRadius: radii['2xl'],
     paddingHorizontal: 8,
-    paddingVertical: 10,
+    paddingVertical: 8,
     width: '100%',
-    justifyContent: 'space-around',
+    maxWidth: 420,
+    gap: 8,
     ...shadows.card,
   },
   navItem: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    justifyContent: 'center',
+    gap: 8,
+    minHeight: 44,
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: radii.full,
   },
   navItemActive: { backgroundColor: WHITE_SOFT },
-  navLabel: { fontSize: fontSize.base, fontFamily: fonts.semibold },
+  navLabel: {
+    fontSize: fontSize.base,
+    fontFamily: fonts.semibold,
+    includeFontPadding: false,
+  },
 });

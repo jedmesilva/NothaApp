@@ -10,14 +10,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useArea } from '@/contexts/AreaContext';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { useAuth } from '@/contexts/AuthContext';
+import { palette as C, fonts, fontSize, radii, spacing, layout, shadows } from '@/constants/theme';
 
 export default function GlobalHeader() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { area, setArea, scrollToArea } = useArea();
+  const { area, scrollToArea } = useArea();
+  const { user } = useAuth();
 
-  const topPad = Platform.OS === 'web' ? 20 : insets.top;
+  const topPad = Platform.OS === 'web' ? 16 : Math.max(insets.top, 8) + 6;
+  const userInitial = (user?.name?.trim()?.[0] ?? '?').toUpperCase();
 
   const switchArea = (tab: 'credito' | 'investir') => {
     scrollToArea(tab);
@@ -25,32 +28,50 @@ export default function GlobalHeader() {
   };
 
   return (
-    <View style={[s.header, { paddingTop: topPad }]}>
+    <View style={[s.outer, { paddingTop: topPad }]}>
+      <View style={s.header}>
         {/* Avatar */}
-        <TouchableOpacity style={s.avatar} onPress={() => router.push('/perfil' as any)} activeOpacity={0.8}>
-          <Text style={s.avatarText}>R</Text>
+        <TouchableOpacity
+          style={s.avatar}
+          onPress={() => router.push('/perfil' as any)}
+          activeOpacity={0.8}
+          accessibilityLabel="Abrir perfil"
+        >
+          <Text style={s.avatarText}>{userInitial}</Text>
         </TouchableOpacity>
 
-        {/* Crédito / Investir toggle */}
-        <View style={s.tabWrap}>
-          <TouchableOpacity
-            style={[s.tabBtn, area === 'credito' && s.tabBtnActive]}
-            onPress={() => switchArea('credito')}
-            activeOpacity={0.8}
-          >
-            <Text style={[s.tabLabel, { color: area === 'credito' ? '#fff' : C.inkSoft }]}>
-              Crédito
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[s.tabBtn, area === 'investir' && s.tabBtnActive]}
-            onPress={() => switchArea('investir')}
-            activeOpacity={0.8}
-          >
-            <Text style={[s.tabLabel, { color: area === 'investir' ? '#fff' : C.inkSoft }]}>
-              Investir
-            </Text>
-          </TouchableOpacity>
+        {/* Centered Crédito / Investir toggle */}
+        <View style={s.tabSlot}>
+          <View style={s.tabWrap}>
+            <TouchableOpacity
+              style={[s.tabBtn, area === 'credito' && s.tabBtnActive]}
+              onPress={() => switchArea('credito')}
+              activeOpacity={0.8}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: area === 'credito' }}
+            >
+              <Text
+                style={[s.tabLabel, { color: area === 'credito' ? '#fff' : C.inkSoft }]}
+                numberOfLines={1}
+              >
+                Crédito
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[s.tabBtn, area === 'investir' && s.tabBtnActive]}
+              onPress={() => switchArea('investir')}
+              activeOpacity={0.8}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: area === 'investir' }}
+            >
+              <Text
+                style={[s.tabLabel, { color: area === 'investir' ? '#fff' : C.inkSoft }]}
+                numberOfLines={1}
+              >
+                Investir
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Bell */}
@@ -58,55 +79,83 @@ export default function GlobalHeader() {
           style={s.bellWrap}
           onPress={() => router.push('/notificacoes' as any)}
           activeOpacity={0.75}
+          accessibilityLabel="Notificações"
         >
           <Ionicons name="notifications-outline" size={19} color={C.ink} />
-          <View style={s.notifDot} />
         </TouchableOpacity>
       </View>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
+  outer: {
+    width: '100%',
+    backgroundColor: C.bg,
+    paddingBottom: spacing[2],
+  },
   header: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing[5],
-    paddingBottom: spacing[2],
-    backgroundColor: C.bg,
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing[4],
+    gap: spacing[3],
   },
   avatar: {
-    width: 40, height: 40,
-    borderRadius: 20,
+    width: layout.headerButtonSize,
+    height: layout.headerButtonSize,
+    borderRadius: layout.headerButtonSize / 2,
     backgroundColor: C.dark,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
-  avatarText: { color: '#fff', fontFamily: fonts.display, fontSize: fontSize.xl },
-  tabWrap: {
+  avatarText: {
+    color: '#fff',
+    fontFamily: fonts.display,
+    fontSize: fontSize.lg,
+    includeFontPadding: false,
+  },
+  tabSlot: {
     flex: 1,
+    minWidth: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tabWrap: {
+    width: '100%',
+    maxWidth: 236,
     flexDirection: 'row',
     backgroundColor: C.card,
     borderRadius: radii.full,
     padding: 4,
-    marginHorizontal: 14,
-    maxWidth: 240,
+    ...shadows.subtle,
   },
-  tabBtn: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: radii.full },
+  tabBtn: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 9,
+    paddingHorizontal: 8,
+    borderRadius: radii.full,
+  },
   tabBtnActive: { backgroundColor: C.dark },
-  tabLabel: { fontSize: fontSize['base+'], fontFamily: fonts.semibold },
+  tabLabel: {
+    fontSize: fontSize['base+'],
+    fontFamily: fonts.semibold,
+    includeFontPadding: false,
+  },
   bellWrap: {
-    width: 40, height: 40,
-    borderRadius: radii.xl,
+    width: layout.headerButtonSize,
+    height: layout.headerButtonSize,
+    borderRadius: layout.headerButtonSize / 2,
     backgroundColor: C.card,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  notifDot: {
-    position: 'absolute',
-    top: 8, right: 9,
-    width: 7, height: 7,
-    borderRadius: 4,
-    backgroundColor: C.ink,
-    borderWidth: 1.5, borderColor: C.card,
+    flexShrink: 0,
+    ...shadows.subtle,
   },
 });

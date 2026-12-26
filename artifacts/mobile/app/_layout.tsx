@@ -26,7 +26,9 @@ import {
   SpaceGrotesk_700Bold,
 } from '@expo-google-fonts/space-grotesk';
 import { Stack, router, useSegments } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
+import { palette as C } from '@/constants/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -56,8 +58,14 @@ function RootLayoutNav() {
       <AdjustedAmountsProvider>
       <OfertaOverlayProvider>
         <AreaProvider>
-          <View style={{ flex: 1 }}>
-            <Stack screenOptions={{ headerBackTitle: 'Back' }}>
+          <View style={{ flex: 1, backgroundColor: C.bg }}>
+            <StatusBar style="dark" />
+            <Stack
+              screenOptions={{
+                headerBackTitle: 'Back',
+                contentStyle: { backgroundColor: C.bg },
+              }}
+            >
               <Stack.Screen name="(auth)"              options={{ headerShown: false }} />
               <Stack.Screen name="(tabs)"              options={{ headerShown: false }} />
               <Stack.Screen name="emprestimos"         options={{ headerShown: false }} />
@@ -115,7 +123,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
-          <GestureHandlerRootView>
+          <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.bg }}>
             <KeyboardProvider>
               <AuthProvider>
                 <RootLayoutNav />

@@ -28,7 +28,7 @@ function txLabel(tx: WalletTransaction): string {
 
 export default function ContaScreen() {
   const insets = useSafeAreaInsets();
-  const topPad = Platform.OS === 'web' ? 20 : insets.top;
+  const topPad = Platform.OS === 'web' ? 16 : Math.max(insets.top, 8) + 6;
   const { data, isLoading, isError } = useWallet();
 
   const balanceCents   = data?.wallet.balanceCents ?? 0;
@@ -41,13 +41,13 @@ export default function ContaScreen() {
         <Text style={s.title}>Minha Conta</Text>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 28 }}>
         {/* Saldo hero */}
         <View style={s.heroCard}>
           <Eyebrow context="dark">Saldo em conta</Eyebrow>
           {isLoading
             ? <ActivityIndicator color="#fff" style={{ marginVertical: 12 }} />
-            : <Text style={s.bigValue}>R$ {formatBRL(balanceCents)}</Text>
+            : <Text style={s.bigValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>R$ {formatBRL(balanceCents)}</Text>
           }
           <ActionRow
             left={{  icon: 'arrow-down', label: 'Sacar',     context: 'dark', onPress: () => router.push('/saque-valor' as any) }}
@@ -87,11 +87,11 @@ export default function ContaScreen() {
                   color={C.ink}
                 />
               </View>
-              <View style={{ flex: 1 }}>
-                <Text style={s.extratoDesc}>{txLabel(tx)}</Text>
-                <Text style={s.extratoData}>{formatDate(tx.createdAt)}</Text>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={s.extratoDesc} numberOfLines={1}>{txLabel(tx)}</Text>
+                <Text style={s.extratoData} numberOfLines={1}>{formatDate(tx.createdAt)}</Text>
               </View>
-              <Text style={[s.extratoValor, { color: tx.direction === 'credit' ? C.ink : C.inkSoft }]}>
+              <Text style={[s.extratoValor, { color: tx.direction === 'credit' ? C.ink : C.inkSoft }]} numberOfLines={1}>
                 {tx.direction === 'credit' ? '+' : '−'} R$ {formatBRL(tx.amountCents)}
               </Text>
             </View>
