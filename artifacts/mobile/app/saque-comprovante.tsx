@@ -139,7 +139,7 @@ export default function SaqueComprovanteScreen() {
             message={
               status === 'recusada'
                 ? 'Seu saldo não foi debitado. Tente novamente com outra chave Pix.'
-                : 'Seu saldo foi estornado e já está disponível na conta.'
+                : 'Seu saldo foi estornado e já está disponível.'
             }
             style={s.avisoBanner}
           />

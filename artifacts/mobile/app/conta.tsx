@@ -3,6 +3,7 @@ import {
   View,
   Text,
   ScrollView,
+  TouchableOpacity,
   StyleSheet,
   Platform,
   ActivityIndicator,
@@ -12,6 +13,7 @@ import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import { BackButton, ActionRow, SectionTitle, Eyebrow } from '@/components/ds';
+import { useToast } from '@/contexts/ToastContext';
 import { useWallet, TRANSACTION_LABELS, type WalletTransaction } from '@/hooks/useWallet';
 
 function formatBRL(cents: number): string {
@@ -30,6 +32,7 @@ export default function ContaScreen() {
   const insets = useSafeAreaInsets();
   const topPad = Platform.OS === 'web' ? 16 : Math.max(insets.top, 8) + 6;
   const { data, isLoading, isError } = useWallet();
+  const { showToast } = useToast();
 
   const balanceCents   = data?.wallet.balanceCents ?? 0;
   const transactions   = data?.transactions ?? [];
@@ -38,13 +41,23 @@ export default function ContaScreen() {
     <View style={[s.screen, { paddingTop: topPad }]}>
       <View style={s.header}>
         <BackButton onPress={() => router.back()} />
-        <Text style={s.title}>Minha Conta</Text>
+        <Text style={s.title}>Saldo</Text>
+        <TouchableOpacity
+          style={s.moreBtn}
+          onPress={() => showToast({ title: 'Mais opções em breve', duration: 2200 })}
+          activeOpacity={0.65}
+          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+          accessibilityRole="button"
+          accessibilityLabel="Mais opções"
+        >
+          <Feather name="more-vertical" size={22} color={C.ink} />
+        </TouchableOpacity>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 28 }}>
         {/* Saldo hero */}
         <View style={s.heroCard}>
-          <Eyebrow context="dark">Saldo em conta</Eyebrow>
+          <Eyebrow context="dark">Disponível</Eyebrow>
           {isLoading
             ? <ActivityIndicator color="#fff" style={{ marginVertical: 12 }} />
             : <Text style={s.bigValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>R$ {formatBRL(balanceCents)}</Text>
@@ -108,7 +121,14 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: spacing[3],
     paddingHorizontal: spacing[5], paddingBottom: spacing[3],
   },
-  title: { fontFamily: fonts.display, fontSize: fontSize['3xl'], color: C.ink, letterSpacing: -0.2 },
+  title: { flex: 1, fontFamily: fonts.display, fontSize: fontSize['3xl'], color: C.ink, letterSpacing: -0.2 },
+  moreBtn: {
+    width: 44,
+    height: 44,
+    marginRight: -10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 
   heroCard: {
     borderRadius: radii.hero, marginHorizontal: spacing[4], marginBottom: 14,

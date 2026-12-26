@@ -25,9 +25,9 @@ export type ContaCardProps = {
 };
 
 const CONFIG: Record<ContaCardVariant, { sub: string; showPlus?: boolean; cta: string }> = {
-  deposito:   { sub: 'disponível em conta',  showPlus: true,  cta: 'Ver conta' },
-  rendimento: { sub: 'creditado em conta',   showPlus: true,  cta: 'Ver carteira' },
-  saldo:      { sub: 'disponível em conta',  showPlus: false, cta: 'Ver saldo' },
+  deposito:   { sub: 'disponível no saldo',  showPlus: true,  cta: 'Ver saldo' },
+  rendimento: { sub: 'creditado no saldo',   showPlus: true,  cta: 'Ver saldo' },
+  saldo:      { sub: 'saldo disponível',     showPlus: false, cta: 'Ver saldo' },
 };
 
 export function ContaCard({ variant, valor, onPress, style }: ContaCardProps) {

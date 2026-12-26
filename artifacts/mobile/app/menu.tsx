@@ -53,7 +53,7 @@ export default function MenuScreen() {
   };
 
   const contaItems: MenuListItem[] = [
-    { id: 'pagamentos', label: 'Pagamentos', icon: 'credit-card', onPress: () => router.push('/conta' as any) },
+    { id: 'saldo', label: 'Saldo e extrato', icon: 'dollar-sign', onPress: () => router.push('/conta' as any) },
     { id: 'seguranca', label: 'Segurança', icon: 'shield', onPress: () => router.push('/seguranca' as any) },
   ];
 

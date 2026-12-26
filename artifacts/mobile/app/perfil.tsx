@@ -37,7 +37,22 @@ export default function PerfilScreen() {
 
   return (
     <ScreenContainer>
-      <ScreenTopBar title="Perfil" onBack={() => router.back()} />
+      <ScreenTopBar
+        title="Perfil"
+        onBack={() => router.back()}
+        right={
+          <TouchableOpacity
+            style={s.headerEditBtn}
+            onPress={() => router.push('/dados-pessoais' as any)}
+            activeOpacity={0.65}
+            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+            accessibilityRole="button"
+            accessibilityLabel="Editar dados"
+          >
+            <Feather name="edit-2" size={20} color={C.ink} />
+          </TouchableOpacity>
+        }
+      />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -54,14 +69,6 @@ export default function PerfilScreen() {
                 <Text style={s.name} numberOfLines={1}>{displayName}</Text>
                 <Text style={s.email} numberOfLines={1}>{displayEmail}</Text>
               </View>
-              <TouchableOpacity
-                style={s.editBtn}
-                onPress={() => router.push('/dados-pessoais' as any)}
-                activeOpacity={0.8}
-                accessibilityLabel="Editar dados"
-              >
-                <Feather name="edit-2" size={18} color="#FFFFFF" />
-              </TouchableOpacity>
             </View>
 
             <View style={s.progressSection}>
@@ -185,11 +192,10 @@ const s = StyleSheet.create({
     marginTop: 2,
     includeFontPadding: false,
   },
-  editBtn: {
+  headerEditBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
-    backgroundColor: C.onDarkSubtle,
+    marginRight: -10,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,

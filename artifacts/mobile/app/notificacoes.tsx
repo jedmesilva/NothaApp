@@ -71,7 +71,7 @@ const NOTIFICACOES_MOCK: Secao[] = [
         id: '4',
         kind: 'deposito',
         titulo: 'Depósito recebido',
-        descricao: 'R$ 3.000 foram creditados na sua conta via Pix.',
+        descricao: 'R$ 3.000 foram creditados no seu saldo via Pix.',
         hora: 'Seg 16:05',
         lida: true,
       },
