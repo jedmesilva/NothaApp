@@ -1,0 +1,25 @@
+FROM node:22-alpine
+
+WORKDIR /app
+
+COPY package.json .npmrc tsconfig.base.json tsconfig.json ./
+COPY lib/api-client-react/package.json ./lib/api-client-react/package.json
+COPY artifacts/mobile/package.json ./artifacts/mobile/package.json
+
+RUN node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.workspaces=['artifacts/mobile','lib/api-client-react'];fs.writeFileSync('package.json',JSON.stringify(p,null,2));" \
+  && npm install --legacy-peer-deps
+
+COPY lib/api-client-react ./lib/api-client-react
+COPY artifacts/mobile ./artifacts/mobile
+
+ARG EXPO_PUBLIC_API_URL=https://nothaapp-production.up.railway.app
+ENV EXPO_PUBLIC_API_URL=${EXPO_PUBLIC_API_URL}
+ARG EXPO_PUBLIC_DOMAIN=
+ENV EXPO_PUBLIC_DOMAIN=${EXPO_PUBLIC_DOMAIN}
+
+RUN cd artifacts/mobile && node scripts/build.js
+
+ENV NODE_ENV=production
+EXPOSE 3000
+
+CMD ["node", "artifacts/mobile/server/serve.js"]

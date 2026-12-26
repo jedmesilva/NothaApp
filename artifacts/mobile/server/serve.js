@@ -45,7 +45,21 @@ function getAppName() {
   }
 }
 
-function serveManifest(platform, res) {
+const DYNAMIC_HOST_PLACEHOLDER = '__EXPO_HOST__';
+
+function getRequestOrigin(req) {
+  const rawProto = req.headers['x-forwarded-proto'];
+  const protocol = (Array.isArray(rawProto) ? rawProto[0] : rawProto)?.split(',')[0]?.trim() || 'https';
+  const rawHost = req.headers['x-forwarded-host'] || req.headers['host'] || 'localhost:3000';
+  const host = (Array.isArray(rawHost) ? rawHost[0] : rawHost).split(',')[0].trim();
+  return { protocol, host, baseUrl: `${protocol}://${host}` };
+}
+
+function replaceDynamicHost(text, host) {
+  return text.split(DYNAMIC_HOST_PLACEHOLDER).join(host);
+}
+
+function serveManifest(platform, req, res) {
   const manifestPath = path.join(STATIC_ROOT, platform, 'manifest.json');
 
   if (!fs.existsSync(manifestPath)) {
@@ -56,7 +70,8 @@ function serveManifest(platform, res) {
     return;
   }
 
-  const manifest = fs.readFileSync(manifestPath, 'utf-8');
+  const { host } = getRequestOrigin(req);
+  const manifest = replaceDynamicHost(fs.readFileSync(manifestPath, 'utf-8'), host);
   res.writeHead(200, {
     'content-type': 'application/json',
     'expo-protocol-version': '1',
@@ -81,7 +96,7 @@ function serveLandingPage(req, res, landingPageTemplate, appName) {
   res.end(html);
 }
 
-function serveStaticFile(urlPath, res) {
+function serveStaticFile(urlPath, req, res) {
   const safePath = path.normalize(urlPath).replace(/^(\.\.(\/|\\|$))+/, '');
   const filePath = path.join(STATIC_ROOT, safePath);
 
@@ -99,6 +114,14 @@ function serveStaticFile(urlPath, res) {
 
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+  if (ext === '.js' || ext === '.json') {
+    const { host } = getRequestOrigin(req);
+    const content = replaceDynamicHost(fs.readFileSync(filePath, 'utf-8'), host);
+    res.writeHead(200, { 'content-type': contentType });
+    res.end(content);
+    return;
+  }
+
   const content = fs.readFileSync(filePath);
   res.writeHead(200, { 'content-type': contentType });
   res.end(content);
@@ -111,6 +134,12 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host}`);
   let pathname = url.pathname;
 
+  if (pathname === '/healthz') {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ status: 'ok' }));
+    return;
+  }
+
   if (basePath && pathname.startsWith(basePath)) {
     pathname = pathname.slice(basePath.length) || '/';
   }
@@ -118,7 +147,7 @@ const server = http.createServer((req, res) => {
   if (pathname === '/' || pathname === '/manifest') {
     const platform = req.headers['expo-platform'];
     if (platform === 'ios' || platform === 'android') {
-      return serveManifest(platform, res);
+      return serveManifest(platform, req, res);
     }
 
     if (pathname === '/') {
@@ -126,7 +155,7 @@ const server = http.createServer((req, res) => {
     }
   }
 
-  serveStaticFile(pathname, res);
+  serveStaticFile(pathname, req, res);
 });
 
 const port = parseInt(process.env.PORT || '3000', 10);

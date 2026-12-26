@@ -64,7 +64,17 @@ function stripProtocol(domain) {
   return new URL(urlString).host;
 }
 
+const DYNAMIC_HOST_PLACEHOLDER = '__EXPO_HOST__';
+
 function getDeploymentDomain() {
+  if (process.env.EXPO_PUBLIC_DOMAIN) {
+    return stripProtocol(process.env.EXPO_PUBLIC_DOMAIN);
+  }
+
+  if (process.env.RAILWAY_PUBLIC_DOMAIN) {
+    return stripProtocol(process.env.RAILWAY_PUBLIC_DOMAIN);
+  }
+
   if (process.env.REPLIT_INTERNAL_APP_DOMAIN) {
     return stripProtocol(process.env.REPLIT_INTERNAL_APP_DOMAIN);
   }
@@ -73,14 +83,10 @@ function getDeploymentDomain() {
     return stripProtocol(process.env.REPLIT_DEV_DOMAIN);
   }
 
-  if (process.env.EXPO_PUBLIC_DOMAIN) {
-    return stripProtocol(process.env.EXPO_PUBLIC_DOMAIN);
-  }
-
-  console.error(
-    'ERROR: No deployment domain found. Set REPLIT_INTERNAL_APP_DOMAIN, REPLIT_DEV_DOMAIN, or EXPO_PUBLIC_DOMAIN',
+  console.warn(
+    `No deployment domain set — using ${DYNAMIC_HOST_PLACEHOLDER} (replaced dynamically by server/serve.js)`,
   );
-  process.exit(1);
+  return DYNAMIC_HOST_PLACEHOLDER;
 }
 
 function prepareDirectories(timestamp) {
@@ -145,12 +151,19 @@ async function startMetro(expoPublicDomain, expoPublicReplId) {
   }
 
   console.log('Starting Metro...');
-  console.log(`Setting EXPO_PUBLIC_DOMAIN=${expoPublicDomain}`);
   const env = {
     ...process.env,
-    EXPO_PUBLIC_DOMAIN: expoPublicDomain,
+    CI: '1',
     EXPO_PUBLIC_REPL_ID: expoPublicReplId,
   };
+  if (expoPublicDomain && expoPublicDomain !== DYNAMIC_HOST_PLACEHOLDER) {
+    console.log(`Setting EXPO_PUBLIC_DOMAIN=${expoPublicDomain}`);
+    env.EXPO_PUBLIC_DOMAIN = expoPublicDomain;
+  }
+  if (process.env.EXPO_PUBLIC_API_URL) {
+    console.log(`Setting EXPO_PUBLIC_API_URL=${process.env.EXPO_PUBLIC_API_URL}`);
+    env.EXPO_PUBLIC_API_URL = process.env.EXPO_PUBLIC_API_URL;
+  }
 
   if (expoPublicReplId) {
     console.log(`Setting EXPO_PUBLIC_REPL_ID=${expoPublicReplId}`);
@@ -231,13 +244,13 @@ async function downloadFile(url, outputPath) {
 }
 
 async function downloadBundle(platform, timestamp) {
-  const entryPath = path.resolve(
-    projectRoot,
-    'node_modules',
-    'expo-router',
-    'entry',
-  );
-  const bundlePath = path.relative(workspaceRoot, entryPath);
+  const entryPath = require
+    .resolve('expo-router/entry', { paths: [projectRoot, workspaceRoot] })
+    .replace(/\.js$/, '');
+  const bundlePath = path
+    .relative(workspaceRoot, entryPath)
+    .split(path.sep)
+    .join('/');
   const url = new URL(`http://localhost:8081/${bundlePath}.bundle`);
   url.searchParams.set('platform', platform);
   url.searchParams.set('dev', 'false');
