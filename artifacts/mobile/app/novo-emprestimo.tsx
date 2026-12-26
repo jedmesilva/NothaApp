@@ -182,6 +182,8 @@ export default function NovoEmprestimoScreen() {
                 style={s.heroInput}
                 selectionColor="rgba(255,255,255,0.6)"
                 placeholderTextColor={C.onDarkFaint}
+                multiline={false}
+                numberOfLines={1}
               />
             </View>
             <View style={s.stepperGroup}>
@@ -246,23 +248,39 @@ export default function NovoEmprestimoScreen() {
             <Text style={s.planBlockLabel}>Defina a quantidade de parcelas</Text>
             <View style={s.prazoValueRow}>
               <View style={s.prazoValueGroup}>
-                <TextInput
-                  key={cicloKey}
-                  keyboardType="numeric"
-                  value={prazoDraft}
-                  onChangeText={(raw) => {
-                    setPrazoDraft(raw);
-                    const n = parseInt(raw, 10);
-                    if (!isNaN(n) && n > 0) setNumPeriodos(Math.min(n, 3650));
-                  }}
-                  onBlur={() => {
-                    const n = parseInt(prazoDraft, 10);
-                    setPrazo(isNaN(n) ? numPeriodos : n);
-                  }}
-                  style={[s.prazoInput, { width: Math.max(prazoDraft.length, 1) * 20 }]}
-                  selectionColor={C.ink}
-                />
-                <Text style={s.prazoUnit}>{unidadeLabel(ciclo, numPeriodos)}</Text>
+                <View style={s.prazoInputWrap}>
+                  <Text
+                    style={[s.prazoInputText, s.prazoSizer]}
+                    numberOfLines={1}
+                    accessible={false}
+                    importantForAccessibility="no"
+                  >
+                    {prazoDraft || '0'}
+                  </Text>
+                  <TextInput
+                    key={cicloKey}
+                    keyboardType="numeric"
+                    maxLength={4}
+                    multiline={false}
+                    numberOfLines={1}
+                    value={prazoDraft}
+                    onChangeText={(raw) => {
+                      const clean = raw.replace(/\D/g, '').slice(0, 4);
+                      setPrazoDraft(clean);
+                      const n = parseInt(clean, 10);
+                      if (!isNaN(n) && n > 0) setNumPeriodos(Math.min(n, 3650));
+                    }}
+                    onBlur={() => {
+                      const n = parseInt(prazoDraft, 10);
+                      setPrazo(isNaN(n) ? numPeriodos : n);
+                    }}
+                    style={[s.prazoInputText, s.prazoInput]}
+                    selectionColor={C.ink}
+                  />
+                </View>
+                <Text style={s.prazoUnit} numberOfLines={1}>
+                  {unidadeLabel(ciclo, numPeriodos)}
+                </Text>
               </View>
               <View style={s.stepperGroup}>
                 <ScalePressable
@@ -422,6 +440,7 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 12,
     marginBottom: 22,
   },
   heroValueGroup: { flexDirection: 'row', alignItems: 'baseline', gap: 6, flex: 1, minWidth: 0 },
@@ -444,7 +463,7 @@ const s = StyleSheet.create({
   } as any,
 
   // Steppers
-  stepperGroup: { flexDirection: 'row', gap: 8 },
+  stepperGroup: { flexDirection: 'row', gap: 8, flexShrink: 0 },
   stepperBtn: {
     width: 36,
     height: 36,
@@ -501,21 +520,63 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 12,
     marginBottom: 2,
   },
-  prazoValueGroup: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
-  prazoInput: {
-    fontFamily: fonts.display,
-    fontSize: fontSize['7xl'],
-    color: C.ink,
-    letterSpacing: -0.5,
+  prazoValueGroup: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 8,
+  },
+  prazoInputWrap: {
+    position: 'relative',
+    minWidth: 38,
+    paddingHorizontal: 6,
     paddingBottom: 3,
     borderBottomWidth: 1.5,
     borderBottomColor: C.line,
-    minWidth: 30,
-    outlineWidth: 0,
+    flexShrink: 1,
+    justifyContent: 'center',
+  },
+  prazoInputText: {
+    fontFamily: fonts.display,
+    fontSize: fontSize['7xl'],
+    lineHeight: 40,
+    letterSpacing: -0.5,
+    includeFontPadding: false,
+    ...(Platform.OS === 'web'
+      ? { fontVariantNumeric: 'tabular-nums' }
+      : null),
   } as any,
-  prazoUnit: { fontSize: fontSize.lg, fontFamily: fonts.semibold, color: C.inkSoft },
+  prazoSizer: {
+    opacity: 0,
+  },
+  prazoInput: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 3,
+    paddingHorizontal: 2,
+    paddingVertical: 0,
+    margin: 0,
+    color: C.ink,
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    outlineWidth: 0,
+    ...(Platform.OS === 'web'
+      ? { textOverflow: 'clip' }
+      : null),
+  } as any,
+  prazoUnit: {
+    fontSize: fontSize.lg,
+    fontFamily: fonts.semibold,
+    color: C.inkSoft,
+    flexShrink: 0,
+    includeFontPadding: false,
+  },
   prazoStepperBtn: {
     width: 36,
     height: 36,

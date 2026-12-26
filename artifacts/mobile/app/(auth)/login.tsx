@@ -197,6 +197,8 @@ export default function LoginScreen() {
               placeholder="Digite seu e-mail"
               placeholderTextColor={PLACEHOLDER_COLOR}
               selectionColor={BRAND_INK}
+              multiline={false}
+              numberOfLines={1}
               value={email}
               onChangeText={(text) => {
                 setEmail(text);

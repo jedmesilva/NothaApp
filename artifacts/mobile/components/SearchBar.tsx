@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TextInput, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { View, TextInput, StyleSheet, Platform, type StyleProp, type ViewStyle } from 'react-native';
 import { Search } from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii } from '@/constants/theme';
 
@@ -23,6 +23,8 @@ export function SearchBar({ value, onChangeText, placeholder = 'Buscar', style }
         selectionColor={C.ink}
         value={value}
         onChangeText={onChangeText}
+        multiline={false}
+        numberOfLines={1}
       />
     </View>
   );
@@ -59,5 +61,12 @@ const s = StyleSheet.create({
     includeFontPadding: false,
     textAlignVertical: 'center',
     outlineWidth: 0,
+    ...(Platform.OS === 'web'
+      ? {
+          overflow: 'hidden',
+          whiteSpace: 'nowrap',
+          textOverflow: 'ellipsis',
+        }
+      : null),
   } as any,
 });

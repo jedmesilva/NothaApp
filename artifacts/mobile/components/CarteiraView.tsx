@@ -331,12 +331,12 @@ export default function CarteiraView() {
                 <View style={s.dateRangeRow}>
                   <View style={s.dateInputWrap}>
                     <Text style={s.dateInputLabel}>Início</Text>
-                    <TextInput style={s.dateInput} placeholder="DD/MM/AAAA" placeholderTextColor={C.inkFaint} keyboardType="numeric" value={dataInicio} onChangeText={(t) => setDataInicio(formatDateInput(t))} maxLength={10} />
+                    <TextInput style={s.dateInput} placeholder="DD/MM/AAAA" placeholderTextColor={C.inkFaint} keyboardType="numeric" value={dataInicio} onChangeText={(t) => setDataInicio(formatDateInput(t))} maxLength={10} multiline={false} numberOfLines={1} />
                   </View>
                   <View style={s.dateRangeSep} />
                   <View style={s.dateInputWrap}>
                     <Text style={s.dateInputLabel}>Fim</Text>
-                    <TextInput style={s.dateInput} placeholder="DD/MM/AAAA" placeholderTextColor={C.inkFaint} keyboardType="numeric" value={dataFim} onChangeText={(t) => setDataFim(formatDateInput(t))} maxLength={10} />
+                    <TextInput style={s.dateInput} placeholder="DD/MM/AAAA" placeholderTextColor={C.inkFaint} keyboardType="numeric" value={dataFim} onChangeText={(t) => setDataFim(formatDateInput(t))} maxLength={10} multiline={false} numberOfLines={1} />
                   </View>
                 </View>
               )}

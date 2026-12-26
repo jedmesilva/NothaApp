@@ -136,6 +136,8 @@ export default function PasswordScreen() {
                   placeholder="seu@email.com"
                   placeholderTextColor={PLACEHOLDER_COLOR}
                   selectionColor={BRAND_INK}
+                  multiline={false}
+                  numberOfLines={1}
                   value={email}
                   onChangeText={(text) => {
                     setEmail(text);
@@ -174,6 +176,8 @@ export default function PasswordScreen() {
                 placeholder="Sua senha"
                 placeholderTextColor={PLACEHOLDER_COLOR}
                 selectionColor={BRAND_INK}
+                multiline={false}
+                numberOfLines={1}
                 value={password}
                 onChangeText={(text) => {
                   setPassword(text);

@@ -10,6 +10,7 @@ import {
   View,
   Text,
   TextInput,
+  Platform,
   StyleSheet,
   StyleProp,
   ViewStyle,
@@ -107,7 +108,8 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
           value={value}
           onChangeText={onChangeText}
           editable={editable}
-          multiline={multiline}
+          multiline={Boolean(multiline)}
+          numberOfLines={multiline ? undefined : 1}
           onFocus={handleFocus}
           onBlur={handleBlur}
           {...rest}
@@ -199,6 +201,8 @@ export const InlineField = forwardRef<TextInput, InlineFieldProps>(function Inli
         placeholderTextColor={C.inkFaint}
         selectionColor={C.ink}
         editable={isEditable}
+        multiline={false}
+        numberOfLines={1}
         {...rest}
       />
     </View>
@@ -268,7 +272,14 @@ const s = StyleSheet.create({
     height: '100%',
     paddingVertical: 0,
     textAlignVertical: 'center',
-  },
+    ...(Platform.OS === 'web'
+      ? {
+          overflow: 'hidden',
+          whiteSpace: 'nowrap',
+          textOverflow: 'ellipsis',
+        }
+      : null),
+  } as any,
   inputMultiline: {
     paddingVertical: 0,
     textAlignVertical: 'top',
@@ -320,6 +331,13 @@ const s = StyleSheet.create({
     includeFontPadding: false,
     textAlignVertical: 'center',
     outlineWidth: 0,
+    ...(Platform.OS === 'web'
+      ? {
+          overflow: 'hidden',
+          whiteSpace: 'nowrap',
+          textOverflow: 'ellipsis',
+        }
+      : null),
   } as any,
   inlineInputReadOnly: {
     color: C.inkSoft,
