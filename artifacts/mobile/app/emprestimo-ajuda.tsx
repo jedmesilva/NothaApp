@@ -2,12 +2,9 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  ScrollView,
   Alert,
   StyleSheet,
-  Platform,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   FileText,
   MessageCircle,
@@ -18,7 +15,7 @@ import {
 } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton, ConfirmDialog, ScalePressable } from '@/components/ds';
+import { CollapsingScreen, ConfirmDialog, ScalePressable } from '@/components/ds';
 import { useCancelLoan } from '@/hooks/useLoans';
 
 type HelpOption = {
@@ -31,8 +28,6 @@ type HelpOption = {
 };
 
 export default function EmprestimoAjudaScreen() {
-  const insets = useSafeAreaInsets();
-  const topPad = Platform.OS === 'web' ? 20 : insets.top;
 
   const params = useLocalSearchParams<{
     id: string;
@@ -82,20 +77,19 @@ export default function EmprestimoAjudaScreen() {
     },
   ];
 
+  const subtitle = contratoId
+    ? `Contrato Nº ${contratoId}`
+    : valor
+      ? `Empréstimo de R$ ${valor}`
+      : 'Central de suporte e dúvidas frequentes';
+
   return (
-    <View style={[s.screen, { paddingTop: topPad }]}>
-      {/* Header */}
-      <View style={s.header}>
-        <BackButton />
-        <Text style={s.title}>Ajuda</Text>
-      </View>
-
-      {/* Subtítulo com identificação do empréstimo */}
-      <Text style={s.subtitle}>
-        {contratoId ? `Contrato Nº ${contratoId}` : valor ? `Empréstimo de R$ ${valor}` : 'Empréstimo'}
-      </Text>
-
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 48 }}>
+    <>
+      <CollapsingScreen
+        title="Ajuda"
+        subtitle={subtitle}
+        scrollContentStyle={{ paddingBottom: 48 }}
+      >
         {/* Opções gerais */}
         <View style={s.section}>
           <Text style={s.sectionLabel}>O que você precisa?</Text>
@@ -150,7 +144,7 @@ export default function EmprestimoAjudaScreen() {
             </View>
           </View>
         )}
-      </ScrollView>
+      </CollapsingScreen>
 
       <ConfirmDialog
         visible={showConfirm}
@@ -166,16 +160,11 @@ export default function EmprestimoAjudaScreen() {
         onCancel={() => setShowConfirm(false)}
         loading={cancelLoan.isPending}
       />
-    </View>
+    </>
   );
 }
 
 const s = StyleSheet.create({
-  screen:      { flex: 1, backgroundColor: C.bg },
-  header:      { flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingHorizontal: spacing[5], paddingBottom: 4 },
-  title:       { fontFamily: fonts.display, fontSize: fontSize['3xl'], color: C.ink, letterSpacing: -0.2 },
-  subtitle:    { paddingHorizontal: spacing[5], paddingBottom: spacing[4], paddingTop: 4, fontSize: fontSize['base+'], fontFamily: fonts.regular, color: C.inkSoft },
-
   section:      { marginHorizontal: spacing[4], marginBottom: spacing[4] },
   sectionLabel: { fontSize: fontSize.base, fontFamily: fonts.bold, color: C.ink, paddingHorizontal: 4, paddingBottom: 10 },
 

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ArrowDownCircle, Mail, Check, Copy } from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton, ScalePressable } from '@/components/ds';
+import { ScreenTopBar, ScalePressable } from '@/components/ds';
 
 // Dados fixos da conta (em produção: API)
 const CHAVE_PIX     = 'notha@financeiro.com.br';
@@ -77,10 +77,7 @@ export default function DepositarScreen() {
   return (
     <View style={[s.screen, { paddingTop: topPad }]}>
       {/* Header */}
-      <View style={s.header}>
-        <BackButton onPress={() => router.back()} />
-        <Text style={s.title}>Depositar</Text>
-      </View>
+      <ScreenTopBar title="Depositar" onBack={() => router.back()} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
         {/* Instrução */}
@@ -172,14 +169,6 @@ const fr = StyleSheet.create({
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.bg },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[3],
-    paddingHorizontal: spacing[5],
-    paddingBottom: spacing[3],
-  },
-  title: { fontFamily: fonts.display, fontSize: fontSize['3xl'], color: C.ink, letterSpacing: -0.2 },
 
   instrucaoCard: {
     flexDirection: 'row',

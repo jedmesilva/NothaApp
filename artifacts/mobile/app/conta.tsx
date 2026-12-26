@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MoreVertical, ArrowDown, ArrowUp, Plus } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton, ActionRow, SectionTitle, Eyebrow, ScalePressable } from '@/components/ds';
+import { ScreenTopBar, ActionRow, SectionTitle, Eyebrow, ScalePressable } from '@/components/ds';
 import { useToast } from '@/contexts/ToastContext';
 import { useWallet, TRANSACTION_LABELS, type WalletTransaction } from '@/hooks/useWallet';
 
@@ -38,20 +38,22 @@ export default function ContaScreen() {
 
   return (
     <View style={[s.screen, { paddingTop: topPad }]}>
-      <View style={s.header}>
-        <BackButton onPress={() => router.back()} />
-        <Text style={s.title}>Saldo</Text>
-        <ScalePressable
-          variant="small"
-          style={s.moreBtn}
-          onPress={() => showToast({ title: 'Mais opções em breve', duration: 2200 })}
-          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-          accessibilityRole="button"
-          accessibilityLabel="Mais opções"
-        >
-          <MoreVertical size={22} color={C.ink} strokeWidth={2} />
-        </ScalePressable>
-      </View>
+      <ScreenTopBar
+        title="Saldo"
+        onBack={() => router.back()}
+        right={
+          <ScalePressable
+            variant="small"
+            style={s.moreBtn}
+            onPress={() => showToast({ title: 'Mais opções em breve', duration: 2200 })}
+            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+            accessibilityRole="button"
+            accessibilityLabel="Mais opções"
+          >
+            <MoreVertical size={22} color={C.ink} strokeWidth={2} />
+          </ScalePressable>
+        }
+      />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 28 }}>
         {/* Saldo hero */}
@@ -116,11 +118,6 @@ export default function ContaScreen() {
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.bg },
-  header: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing[3],
-    paddingHorizontal: spacing[5], paddingBottom: spacing[3],
-  },
-  title: { flex: 1, fontFamily: fonts.display, fontSize: fontSize['3xl'], color: C.ink, letterSpacing: -0.2 },
   moreBtn: {
     width: 44,
     height: 44,

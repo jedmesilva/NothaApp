@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ChevronRight,
@@ -12,10 +12,9 @@ import {
   FileText,
 } from 'lucide-react-native';
 import { router } from 'expo-router';
-import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
+import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import {
-  ScreenContainer,
-  ScreenTopBar,
+  CollapsingScreen,
   DarkCard,
   BadgeProgressBar,
   MenuGroupCard,
@@ -90,15 +89,14 @@ export default function MenuView({ onBack }: MenuViewProps) {
   ];
 
   return (
-    <ScreenContainer>
-      <ScreenTopBar title="Menu" onBack={handleBack} />
-
-      <ScrollView
-        showsVerticalScrollIndicator={false}
+    <>
+      <CollapsingScreen
+        title="Menu"
+        onBack={handleBack}
         nestedScrollEnabled
-        contentContainerStyle={[s.scrollContent, { paddingBottom: Math.max(insets.bottom, 20) + spacing[6] }]}
+        scrollContentStyle={{ paddingBottom: Math.max(insets.bottom, 20) + spacing[6] }}
       >
-        <View style={s.inner}>
+        <View style={s.body}>
           {/* Prévia do perfil — o card inteiro abre a tela de Perfil */}
           <ScalePressable onPress={() => router.push('/perfil' as any)}>
             <DarkCard style={s.profileCard}>
@@ -134,7 +132,7 @@ export default function MenuView({ onBack }: MenuViewProps) {
             <Text style={s.logoutText}>Sair da conta</Text>
           </ScalePressable>
         </View>
-      </ScrollView>
+      </CollapsingScreen>
 
       <ConfirmDialog
         visible={logoutDialogOpen}
@@ -147,19 +145,14 @@ export default function MenuView({ onBack }: MenuViewProps) {
         onConfirm={handleConfirmLogout}
         onCancel={() => setLogoutDialogOpen(false)}
       />
-    </ScreenContainer>
+    </>
   );
 }
 
 const s = StyleSheet.create({
-  scrollContent: {
+  body: {
     paddingHorizontal: spacing[5],
-    paddingTop: spacing[2],
-  },
-  inner: {
-    width: '100%',
-    maxWidth: layout.maxContentWidth,
-    alignSelf: 'center',
+    paddingTop: spacing[1],
   },
   profileCard: {
     marginHorizontal: 0,

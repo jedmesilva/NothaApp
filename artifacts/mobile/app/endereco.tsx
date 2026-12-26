@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
-  ScrollView,
   StyleSheet,
   Platform,
   KeyboardAvoidingView,
@@ -10,10 +9,10 @@ import {
   Keyboard,
 } from 'react-native';
 import { router } from 'expo-router';
-import { palette as C, spacing, layout } from '@/constants/theme';
+import { palette as C, spacing } from '@/constants/theme';
 import {
   ScreenContainer,
-  ScreenTopBar,
+  CollapsingScreen,
   LightCard,
   InlineField,
   AlertBanner,
@@ -90,15 +89,14 @@ export default function EnderecoScreen() {
 
   return (
     <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScreenContainer>
-        <ScreenTopBar title="Endereço" onBack={() => router.back()} />
-
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={s.scrollContent}
-          keyboardShouldPersistTaps="handled"
-        >
-          <View style={s.inner}>
+      <CollapsingScreen
+        title="Endereço"
+        subtitle="Endereço residencial vinculado à sua conta"
+        onBack={() => router.back()}
+        keyboardShouldPersistTaps="handled"
+        scrollContentStyle={s.scrollContent}
+      >
+        <View style={s.body}>
             <LightCard style={s.fieldCard}>
               <InlineField
                 label="CEP"
@@ -198,9 +196,8 @@ export default function EnderecoScreen() {
               loading={updateProfile.isPending}
               style={s.saveBtn}
             />
-          </View>
-        </ScrollView>
-      </ScreenContainer>
+        </View>
+      </CollapsingScreen>
     </KeyboardAvoidingView>
   );
 }
@@ -208,8 +205,8 @@ export default function EnderecoScreen() {
 const s = StyleSheet.create({
   flex:          { flex: 1 },
   centered:      { alignItems: 'center', justifyContent: 'center' },
-  scrollContent: { paddingHorizontal: spacing[4], paddingTop: spacing[2], paddingBottom: 48 },
-  inner:         { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
+  scrollContent: { paddingBottom: 48 },
+  body:          { paddingHorizontal: spacing[4], paddingTop: spacing[1] },
   fieldCard:     { marginHorizontal: 0, marginBottom: 0, padding: 0, overflow: 'hidden' },
   rowBorder:     { borderBottomWidth: 1, borderBottomColor: C.line },
   inlineRow:     { flexDirection: 'row' },

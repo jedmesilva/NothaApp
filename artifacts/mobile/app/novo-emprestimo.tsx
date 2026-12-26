@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Minus, Plus, Info } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton, InfoRows, ScalePressable } from '@/components/ds';
+import { ScreenTopBar, InfoRows, ScalePressable } from '@/components/ds';
 import ValueSlider from '@/components/ValueSlider';
 import StepSlider from '@/components/StepSlider';
 import { addDays, formatData } from '@/data/loans';
@@ -153,10 +153,7 @@ export default function NovoEmprestimoScreen() {
   return (
     <View style={[s.screen, { paddingTop: topPad }]}>
       {/* Header */}
-      <View style={s.header}>
-        <BackButton />
-        <Text style={s.title}>Novo empréstimo</Text>
-      </View>
+      <ScreenTopBar title="Novo empréstimo" onBack={() => router.back()} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -411,14 +408,6 @@ export default function NovoEmprestimoScreen() {
 // ---------------------------------------------------------------------------
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.bg },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[3],
-    paddingHorizontal: spacing[5],
-    paddingBottom: spacing[2],
-  },
-  title: { fontFamily: fonts.display, fontSize: fontSize['3xl'], color: C.ink, letterSpacing: -0.2 },
 
   // Hero dark card
   heroCard: {

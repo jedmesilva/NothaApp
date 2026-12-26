@@ -1,17 +1,15 @@
 import React, { useState, useRef } from 'react';
 import {
   View,
-  ScrollView,
   StyleSheet,
   TextInput,
   Keyboard,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { spacing, layout } from '@/constants/theme';
+import { spacing } from '@/constants/theme';
 import {
-  ScreenContainer,
-  ScreenTopBar,
+  CollapsingScreen,
   MenuGroupCard,
   ModalSheet,
   SectionTitle,
@@ -172,21 +170,18 @@ export default function SegurancaScreen() {
   ];
 
   return (
-    <ScreenContainer>
-      <ScreenTopBar title="Segurança" onBack={() => router.back()} />
-
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          s.scrollContent,
-          { paddingBottom: Math.max(insets.bottom, 20) + spacing[6] },
-        ]}
+    <>
+      <CollapsingScreen
+        title="Segurança"
+        subtitle="Gerencie seu acesso, contato e proteção da conta"
+        onBack={() => router.back()}
+        scrollContentStyle={{ paddingBottom: Math.max(insets.bottom, 20) + spacing[6] }}
       >
-        <View style={s.inner}>
+        <View style={s.body}>
           <MenuGroupCard title="Acesso e contato" items={accessItems} style={s.firstGroup} />
           <MenuGroupCard title="Proteção adicional" items={protectionItems} />
         </View>
-      </ScrollView>
+      </CollapsingScreen>
 
       {/* Sheet: Telefone */}
       <ModalSheet visible={phoneModalOpen} onClose={() => setPhoneModalOpen(false)}>
@@ -279,19 +274,13 @@ export default function SegurancaScreen() {
           style={s.sheetBtn}
         />
       </ModalSheet>
-    </ScreenContainer>
+    </>
   );
 }
 
 const s = StyleSheet.create({
-  scrollContent: {
+  body: {
     paddingHorizontal: spacing[5],
-    paddingTop: spacing[2],
-  },
-  inner: {
-    width: '100%',
-    maxWidth: layout.maxContentWidth,
-    alignSelf: 'center',
   },
   firstGroup: {
     marginTop: spacing[2],

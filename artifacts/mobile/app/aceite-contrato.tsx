@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FileText, Download, ChevronRight } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton, InfoRows, ScalePressable } from '@/components/ds';
+import { ScreenTopBar, InfoRows, ScalePressable } from '@/components/ds';
 import { useCreateLoan } from '@/hooks/useLoans';
 import type { CreateLoanInput } from '@/hooks/useLoans';
 
@@ -101,12 +101,7 @@ export default function AceiteContratoScreen() {
   return (
     <View style={[s.screen, { paddingTop: topPad }]}>
       {/* Header */}
-      <View style={s.header}>
-        <BackButton />
-        <View>
-          <Text style={s.title}>Revisar e confirmar</Text>
-        </View>
-      </View>
+      <ScreenTopBar title="Revisar e confirmar" onBack={() => router.back()} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -203,14 +198,6 @@ export default function AceiteContratoScreen() {
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.bg },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[3],
-    paddingHorizontal: spacing[5],
-    paddingBottom: 4,
-  },
-  title:    { fontFamily: fonts.display, fontSize: fontSize['3xl'], color: C.ink, letterSpacing: -0.2 },
 
   section:      { marginHorizontal: spacing[4], marginBottom: 14 },
   sectionLabel: {

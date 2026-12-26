@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -20,8 +19,7 @@ import {
 } from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
 import {
-  ScreenContainer,
-  ScreenTopBar,
+  CollapsingScreen,
   Chip,
   ScalePressable,
 } from '@/components/ds';
@@ -272,20 +270,14 @@ export default function NotificacoesView({ onBack, onNavigateTab }: Notificacoes
   };
 
   return (
-    <ScreenContainer>
-      {/* Header limpo e padronizado com o restante do app */}
-      <ScreenTopBar title="Notificações" onBack={handleBack} />
-
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        nestedScrollEnabled
-        contentContainerStyle={[
-          s.scrollContent,
-          { paddingBottom: Math.max(insets.bottom, 20) + spacing[6] },
-        ]}
-      >
-        <View style={s.inner}>
-          {/* Linha de controles no topo do conteúdo (filtros + ação limpa) */}
+    <CollapsingScreen
+      title="Notificações"
+      onBack={handleBack}
+      nestedScrollEnabled
+      scrollContentStyle={{ paddingBottom: Math.max(insets.bottom, 20) + spacing[6] }}
+    >
+      <View style={s.body}>
+        {/* Linha de controles no topo do conteúdo (filtros + ação limpa) */}
           <View style={s.toolbar}>
             <View style={s.chipsRow}>
               <Chip
@@ -355,21 +347,14 @@ export default function NotificacoesView({ onBack, onNavigateTab }: Notificacoes
               )}
             </View>
           )}
-        </View>
-      </ScrollView>
-    </ScreenContainer>
+      </View>
+    </CollapsingScreen>
   );
 }
 
 const s = StyleSheet.create({
-  scrollContent: {
+  body: {
     paddingHorizontal: spacing[4],
-    paddingTop: spacing[1],
-  },
-  inner: {
-    width: '100%',
-    maxWidth: layout.maxContentWidth,
-    alignSelf: 'center',
   },
 
   toolbar: {

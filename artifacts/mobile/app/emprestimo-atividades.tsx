@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CICLO_META, addDays } from '@/data/loans';
 import { palette as C, fonts, fontSize, spacing } from '@/constants/theme';
-import { BackButton, Timeline } from '@/components/ds';
+import { ScreenTopBar, Timeline } from '@/components/ds';
 import type { TimelineEvent, TimelineSubEvent } from '@/components/ds';
 import { useLoan, mapLoan } from '@/hooks/useLoans';
 
@@ -82,10 +82,7 @@ export default function EmprestimoAtividadesScreen() {
     <View style={[s.screen, { paddingTop: topPad }]}>
 
       {/* Header */}
-      <View style={s.header}>
-        <BackButton onPress={() => router.back()} />
-        <Text style={s.title}>Atividades</Text>
-      </View>
+      <ScreenTopBar title="Atividades" onBack={() => router.back()} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 48 }}>
 
@@ -100,8 +97,6 @@ export default function EmprestimoAtividadesScreen() {
 
 const s = StyleSheet.create({
   screen:  { flex: 1, backgroundColor: C.bg },
-  header:  { flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingHorizontal: spacing[5], paddingBottom: spacing[3] },
-  title:   { fontFamily: fonts.display, fontSize: fontSize['3xl'], color: C.ink, letterSpacing: -0.2 },
 
   timelineWrap: {
     paddingHorizontal: spacing[5],

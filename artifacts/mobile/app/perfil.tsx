@@ -1,12 +1,11 @@
 import React from 'react';
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Pencil } from 'lucide-react-native';
 import { router } from 'expo-router';
-import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
+import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import {
-  ScreenContainer,
-  ScreenTopBar,
+  CollapsingScreen,
   DarkCard,
   LightCard,
   SectionTitle,
@@ -38,29 +37,24 @@ export default function PerfilScreen() {
   const initials = getInitials(displayName);
 
   return (
-    <ScreenContainer>
-      <ScreenTopBar
-        title="Perfil"
-        onBack={() => router.back()}
-        right={
-          <ScalePressable
-            variant="small"
-            style={s.headerEditBtn}
-            onPress={() => router.push('/dados-pessoais' as any)}
-            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-            accessibilityRole="button"
-            accessibilityLabel="Editar dados"
-          >
-            <Pencil size={19} color={C.ink} strokeWidth={2} />
-          </ScalePressable>
-        }
-      />
-
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={[s.scrollContent, { paddingBottom: Math.max(insets.bottom, 20) + spacing[6] }]}
-      >
-        <View style={s.inner}>
+    <CollapsingScreen
+      title="Perfil"
+      onBack={() => router.back()}
+      right={
+        <ScalePressable
+          variant="small"
+          style={s.headerEditBtn}
+          onPress={() => router.push('/dados-pessoais' as any)}
+          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+          accessibilityRole="button"
+          accessibilityLabel="Editar dados"
+        >
+          <Pencil size={19} color={C.ink} strokeWidth={2} />
+        </ScalePressable>
+      }
+      scrollContentStyle={{ paddingBottom: Math.max(insets.bottom, 20) + spacing[6] }}
+    >
+      <View style={s.body}>
           {/* Identidade */}
           <DarkCard style={s.identityCard}>
             <View style={s.identityRow}>
@@ -135,21 +129,15 @@ export default function PerfilScreen() {
               </LightCard>
             </>
           )}
-        </View>
-      </ScrollView>
-    </ScreenContainer>
+      </View>
+    </CollapsingScreen>
   );
 }
 
 const s = StyleSheet.create({
-  scrollContent: {
+  body: {
     paddingHorizontal: spacing[5],
-    paddingTop: spacing[2],
-  },
-  inner: {
-    width: '100%',
-    maxWidth: layout.maxContentWidth,
-    alignSelf: 'center',
+    paddingTop: spacing[1],
   },
 
   identityCard: {

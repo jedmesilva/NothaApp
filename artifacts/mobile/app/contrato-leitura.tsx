@@ -11,7 +11,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton, ScalePressable } from '@/components/ds';
+import { ScreenTopBar, ScalePressable } from '@/components/ds';
 
 // ---------------------------------------------------------------------------
 // Contract content
@@ -87,12 +87,7 @@ export default function ContratoLeituraScreen() {
   return (
     <View style={[s.screen, { paddingTop: topPad }]}>
       {/* Header */}
-      <View style={s.header}>
-        <BackButton />
-        <View style={{ flex: 1 }}>
-          <Text style={s.title}>Contrato de empréstimo</Text>
-        </View>
-      </View>
+      <ScreenTopBar title="Contrato de empréstimo" onBack={() => router.back()} />
       {/* Progress bar — sits above the ScrollView, fixed */}
       <View style={s.progressTrack}>
         <View style={[s.progressFill, { width: `${progresso}%` as any }]} />
@@ -141,14 +136,6 @@ export default function ContratoLeituraScreen() {
 // ---------------------------------------------------------------------------
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.bg },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[3],
-    paddingHorizontal: spacing[5],
-    paddingBottom: 4,
-  },
-  title:    { fontFamily: fonts.display, fontSize: fontSize['3xl'], color: C.ink, letterSpacing: -0.2 },
   subtitle: {
     paddingHorizontal: spacing[5],
     paddingBottom: 0,

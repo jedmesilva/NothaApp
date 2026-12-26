@@ -22,6 +22,6 @@ export function ScreenHeader({ title, subtitle }: Props) {
 
 const s = StyleSheet.create({
   header:   { paddingHorizontal: spacing[5], paddingTop: spacing[4], paddingBottom: spacing[3] },
-  title:    { fontFamily: fonts.display, fontSize: fontSize['3xl'], color: C.ink, letterSpacing: -0.2, marginBottom: 4 },
-  subtitle: { fontSize: fontSize['sm+'], color: C.inkSoft, fontFamily: fonts.regular },
+  title:    { fontFamily: fonts.display, fontSize: fontSize['6xl'], lineHeight: 34, color: C.ink, letterSpacing: -0.6, marginBottom: 4, includeFontPadding: false },
+  subtitle: { fontSize: fontSize['base+'], lineHeight: 21, color: C.inkSoft, fontFamily: fonts.regular },
 });

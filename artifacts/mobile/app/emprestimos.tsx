@@ -2,19 +2,16 @@ import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
-  ScrollView,
   ActivityIndicator,
   StyleSheet,
-  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SlidersHorizontal, X } from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton, Chip, ModalSheet, ScalePressable } from '@/components/ds';
+import { CollapsingScreen, Chip, ModalSheet, ScalePressable } from '@/components/ds';
 import { LoanCard } from '@/components/LoanCard';
 import { SearchBar } from '@/components/SearchBar';
-import { ScreenHeader } from '@/components/ScreenHeader';
 import { useLoans } from '@/hooks/useLoans';
 import type { Emprestimo } from '@/data/loans';
 
@@ -64,7 +61,6 @@ export default function EmprestimosScreen() {
   const insets = useSafeAreaInsets();
   const { filter } = useLocalSearchParams<{ filter?: string }>();
   const initialFilter = filter && FILTERS.some((f) => f.key === filter) ? filter : 'todos';
-  const topPad = Platform.OS === 'web' ? 20 : insets.top;
 
   const [busca, setBusca]               = useState('');
   const [activeFilter, setActiveFilter] = useState(initialFilter);
@@ -88,16 +84,12 @@ export default function EmprestimosScreen() {
   const openModal    = () => { setDraftFilter(activeFilter); setModalOpen(true); };
 
   return (
-    <View style={[st.screen, { paddingTop: topPad }]}>
-      {/* Barra fixa: apenas o botão de voltar */}
-      <View style={st.navBar}>
-        <BackButton onPress={() => router.back()} />
-      </View>
-
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[st.scroll, { paddingBottom: Math.max(insets.bottom, 16) + 28 }]}>
-        {/* Cabeçalho padronizado */}
-        <ScreenHeader title="Empréstimos" />
-
+    <>
+      <CollapsingScreen
+        title="Empréstimos"
+        onBack={() => router.back()}
+        scrollContentStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 28 }}
+      >
         {/* Busca + filtro */}
         <View style={st.searchRow}>
           <SearchBar
@@ -144,7 +136,7 @@ export default function EmprestimosScreen() {
             </View>
           ))}
         </View>
-      </ScrollView>
+      </CollapsingScreen>
 
       {/* Modal de filtros */}
       <ModalSheet
@@ -188,14 +180,11 @@ export default function EmprestimosScreen() {
           </ScalePressable>
         </View>
       </ModalSheet>
-    </View>
+    </>
   );
 }
 
 const st = StyleSheet.create({
-  screen:   { flex: 1, backgroundColor: C.bg },
-  navBar:   { paddingHorizontal: spacing[5], paddingBottom: spacing[2] },
-  scroll:   { paddingBottom: 40 },
 
   searchRow:      { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: spacing[4], marginBottom: spacing[4] },
   searchField:    { flex: 1, minWidth: 0 },

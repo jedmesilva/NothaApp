@@ -2,10 +2,8 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  ScrollView,
   StyleSheet,
   ActivityIndicator,
-  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -14,9 +12,8 @@ import { formatBRL } from '@/data/loans';
 import { useInvestorPositions, getPosStatus } from '@/hooks/useInvestorPositions';
 import type { InvestorPosition } from '@/hooks/useInvestorPositions';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton, StatusBadge, PoolBar, DetailGrid, Chip, ModalSheet, Eyebrow, DetailLabel, ScreenTitle, ScalePressable } from '@/components/ds';
+import { CollapsingScreen, StatusBadge, PoolBar, Chip, ModalSheet, Eyebrow, DetailLabel, ScreenTitle, ScalePressable } from '@/components/ds';
 import { SearchBar } from '@/components/SearchBar';
-import { ScreenHeader } from '@/components/ScreenHeader';
 import { PaymentProgress } from '@/components/PaymentProgress';
 import { OfferPaymentHint } from '@/components/OfferPaymentHint';
 import { OfferMetricsRow } from '@/components/OfferMetricsRow';
@@ -68,7 +65,6 @@ function buildCardData(pos: InvestorPosition) {
 
 export default function AtivosScreen() {
   const insets = useSafeAreaInsets();
-  const topPad = Platform.OS === 'web' ? 20 : insets.top;
 
   const [activeFilter, setActiveFilter]   = useState('todas');
   const [busca, setBusca]                 = useState('');
@@ -89,19 +85,12 @@ export default function AtivosScreen() {
   const openModal = () => { setDraftFilter(activeFilter); setModalOpen(true); };
 
   return (
-    <View style={[s.screen, { paddingTop: topPad }]}>
-      {/* Barra fixa: apenas o botão de voltar */}
-      <View style={s.navBar}>
-        <BackButton onPress={() => router.back()} />
-      </View>
-
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 28 }}
+    <>
+      <CollapsingScreen
+        title="Ativos"
+        onBack={() => router.back()}
+        scrollContentStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 28 }}
       >
-        {/* Cabeçalho padronizado */}
-        <ScreenHeader title="Ativos" />
-
         {/* Busca + filtro — rolam com o conteúdo */}
         <View style={s.searchRow}>
           <SearchBar
@@ -223,7 +212,7 @@ export default function AtivosScreen() {
           );
         })}
         </View>{/* /cardsList */}
-      </ScrollView>
+      </CollapsingScreen>
 
       {/* Filter modal */}
       <ModalSheet
@@ -267,13 +256,11 @@ export default function AtivosScreen() {
           </ScalePressable>
         </View>
       </ModalSheet>
-    </View>
+    </>
   );
 }
 
 const s = StyleSheet.create({
-  screen:  { flex: 1, backgroundColor: C.bg },
-  navBar:  { paddingHorizontal: spacing[5], paddingBottom: spacing[2] },
   cardsList: { paddingHorizontal: spacing[4], gap: 12 },
   searchRow:   { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: spacing[4], marginBottom: spacing[4] },
   searchField: { flex: 1, minWidth: 0 },
