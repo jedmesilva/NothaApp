@@ -26,7 +26,8 @@ import {
   parcelasLabel,
   type Emprestimo,
 } from '@/data/loans';
-import { palette as C, fonts, fontSize, radii, layout } from '@/constants/theme';
+import { fonts, fontSize, radii, layout, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { DetailGrid, ScalePressable } from '@/components/ds';
 
 type Props = {
@@ -54,17 +55,19 @@ type CardSeloStyle = {
   baseLabel: string;
 };
 
-const CARD_SELOS: Record<string, CardSeloStyle> = {
-  ativo:     { bg: C.dark,      color: '#ffffff',  Icone: Zap,         baseLabel: 'Ativo' },
-  atrasado:  { bg: C.redBg,     color: C.red,      Icone: CircleAlert, baseLabel: 'Atrasado' },
-  captacao:  { bg: C.chipMuted, color: C.inkSoft,  Icone: Users,       baseLabel: 'Em captação' },
-  analise:   { bg: C.amberBg,   color: C.amber,    Icone: Clock,       baseLabel: 'Em análise' },
-  quitado:   { bg: C.chipMuted, color: C.inkSoft,  Icone: CheckCheck,  baseLabel: 'Quitado' },
-  cancelado: { bg: C.chipMuted, color: C.inkSoft,  Icone: XCircle,     baseLabel: 'Cancelado' },
-};
-
 export function LoanCard({ loan }: Props) {
+  const { colors: C } = useTheme();
+  const st = useThemedStyles(makeStyles);
   const [aberto, setAberto] = useState(false);
+
+  const cardSelos: Record<string, CardSeloStyle> = {
+    ativo:     { bg: C.ctaBg,     color: C.ctaText,  Icone: Zap,         baseLabel: 'Ativo' },
+    atrasado:  { bg: C.redBg,     color: C.red,      Icone: CircleAlert, baseLabel: 'Atrasado' },
+    captacao:  { bg: C.chipMuted, color: C.inkSoft,  Icone: Users,       baseLabel: 'Em captação' },
+    analise:   { bg: C.amberBg,   color: C.amber,    Icone: Clock,       baseLabel: 'Em análise' },
+    quitado:   { bg: C.chipMuted, color: C.inkSoft,  Icone: CheckCheck,  baseLabel: 'Quitado' },
+    cancelado: { bg: C.chipMuted, color: C.inkSoft,  Icone: XCircle,     baseLabel: 'Cancelado' },
+  };
 
   const cicloMeta     = CICLO_META[loan.ciclo] ?? CICLO_META.mensal;
   const totalAPagar   = loan.valor * (1 + loan.taxaJurosTotal / 100);
@@ -84,7 +87,7 @@ export function LoanCard({ loan }: Props) {
   const dataVencimento = addDays(dataConcessao, loan.prazoDias);
   const pct            = Math.min(100, Math.max(0, jaConcedido ? percentPago : percentCaptado));
 
-  const seloStyle = CARD_SELOS[loan.status] ?? CARD_SELOS.analise;
+  const seloStyle = cardSelos[loan.status] ?? cardSelos.analise;
   const IconeSelo = seloStyle.Icone;
   const relativo  = (loan.status === 'captacao' || loan.status === 'analise')
     ? tempoRelativo(loan.status === 'captacao' ? (loan.fundingStartedAt ?? loan.createdAt) : loan.createdAt)
@@ -193,7 +196,7 @@ export function LoanCard({ loan }: Props) {
   );
 }
 
-const st = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   card: {
     borderRadius: radii.card,
     backgroundColor: C.card,
@@ -204,7 +207,7 @@ const st = StyleSheet.create({
   cardPendente: {
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: '#a8b0ac',
+    borderColor: C.dashedMuted,
   },
   headerRow: {
     flexDirection: 'row',
@@ -291,7 +294,7 @@ const st = StyleSheet.create({
   },
   barFill: {
     height: '100%',
-    backgroundColor: C.dark,
+    backgroundColor: C.isDark ? C.green : C.dark,
   },
   progressFooter: {
     flexDirection: 'row',

@@ -24,7 +24,8 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react-native';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
 const MENU_ICON_FALLBACKS: Record<string, LucideIcon> = {
   'credit-card': CreditCard,
@@ -62,6 +63,8 @@ type MenuGroupCardProps = {
 };
 
 export function MenuGroupCard({ title, items, style }: MenuGroupCardProps) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   return (
     <View style={[s.group, style]}>
       <Text style={s.title}>{title}</Text>
@@ -113,7 +116,7 @@ export function MenuGroupCard({ title, items, style }: MenuGroupCardProps) {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   group: {
     marginTop: spacing[6],
   },

@@ -18,7 +18,8 @@ import {
   BellOff,
   type LucideIcon,
 } from 'lucide-react-native';
-import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
   CollapsingScreen,
   Chip,
@@ -101,14 +102,16 @@ function groupNotifications(items: NotificationAPI[]): Secao[] {
     .map((titulo) => ({ titulo, data: buckets.get(titulo)! }));
 }
 
-const KIND_META: Record<NotificationKind, { Icon: LucideIcon; bg: string; color: string }> = {
-  vencimento:    { Icon: Clock,         bg: C.amberBg, color: C.amber },
-  transferencia: { Icon: ArrowUpRight,  bg: C.blue,    color: C.ink   },
-  deposito:      { Icon: ArrowDownLeft, bg: C.greenBg, color: C.green },
-  oferta:        { Icon: TrendingUp,    bg: C.blue,    color: C.ink   },
-  emprestimo:    { Icon: CheckCircle2,  bg: C.greenBg, color: C.green },
-  conta:         { Icon: User,          bg: C.yellow,  color: C.ink   },
-};
+function getKindMeta(C: AppPalette): Record<NotificationKind, { Icon: LucideIcon; bg: string; color: string }> {
+  return {
+    vencimento:    { Icon: Clock,         bg: C.amberBg, color: C.amber },
+    transferencia: { Icon: ArrowUpRight,  bg: C.blue,    color: C.ink   },
+    deposito:      { Icon: ArrowDownLeft, bg: C.greenBg, color: C.green },
+    oferta:        { Icon: TrendingUp,    bg: C.blue,    color: C.ink   },
+    emprestimo:    { Icon: CheckCircle2,  bg: C.greenBg, color: C.green },
+    conta:         { Icon: User,          bg: C.yellow,  color: C.ink   },
+  };
+}
 
 function NotifItem({
   item,
@@ -117,7 +120,10 @@ function NotifItem({
   item: NotificacaoItem;
   onPress: () => void;
 }) {
-  const meta = KIND_META[item.kind] ?? KIND_META.conta;
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
+  const kindMeta = getKindMeta(C);
+  const meta = kindMeta[item.kind] ?? kindMeta.conta;
   const isUnread = !item.lida;
 
   return (
@@ -171,6 +177,8 @@ export interface NotificacoesViewProps {
 }
 
 export default function NotificacoesView({ onBack, onNavigateTab }: NotificacoesViewProps) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const { showToast } = useToast();
 
@@ -332,7 +340,7 @@ export default function NotificacoesView({ onBack, onNavigateTab }: Notificacoes
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   body: {
     paddingHorizontal: spacing[4],
   },

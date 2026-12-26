@@ -3,7 +3,8 @@ import { View, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Pencil } from 'lucide-react-native';
 import { router } from 'expo-router';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
   CollapsingScreen,
   DarkCard,
@@ -27,6 +28,8 @@ function getInitials(name: string): string {
 }
 
 export default function PerfilScreen() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { data: profileData } = useProfile();
@@ -134,7 +137,7 @@ export default function PerfilScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   body: {
     paddingHorizontal: spacing[5],
     paddingTop: spacing[1],
@@ -163,7 +166,7 @@ const s = StyleSheet.create({
   avatarText: {
     fontFamily: fonts.display,
     fontSize: fontSize['3xl'],
-    color: C.ink,
+    color: '#15301f',
     includeFontPadding: false,
   },
   identityMeta: {

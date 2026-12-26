@@ -1,13 +1,10 @@
 /**
  * Card primitives — Notha DS v2.1 surface levels.
- *
- *  DarkCard  — hero section, #15301f bg, r32, p24, mx16
- *  LightCard — section card, white bg + 1px #d3d6d5 border, r24, p22, mx16
- *  ListCard  — list items,   white bg + 1px #d3d6d5 border, r24, p20, mx16
  */
 import React from 'react';
 import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
-import { palette as C, radii, spacing } from '@/constants/theme';
+import { radii, spacing, type AppPalette } from '@/constants/theme';
+import { useThemedStyles } from '@/contexts/ThemeContext';
 
 type CardProps = {
   children: React.ReactNode;
@@ -15,25 +12,30 @@ type CardProps = {
 };
 
 export function DarkCard({ children, style }: CardProps) {
+  const s = useThemedStyles(makeStyles);
   return <View style={[s.dark, style]}>{children}</View>;
 }
 
 export function LightCard({ children, style }: CardProps) {
+  const s = useThemedStyles(makeStyles);
   return <View style={[s.light, style]}>{children}</View>;
 }
 
 export function ListCard({ children, style }: CardProps) {
+  const s = useThemedStyles(makeStyles);
   return <View style={[s.list, style]}>{children}</View>;
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   dark: {
     alignSelf: 'stretch',
     borderRadius: radii.hero,
     marginHorizontal: spacing[4],
     marginBottom: 14,
     padding: spacing[6],
-    backgroundColor: C.dark,
+    backgroundColor: C.heroBg,
+    borderWidth: C.isDark ? 1 : 0,
+    borderColor: C.heroBorder,
     overflow: 'hidden',
   },
   light: {

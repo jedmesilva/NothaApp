@@ -31,7 +31,8 @@ import {
   History,
   type LucideIcon,
 } from 'lucide-react-native';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
   CollapsingScreen,
   ModalSheet,
@@ -52,9 +53,9 @@ const THEME_OPTIONS: {
   desc: string;
   Icon: LucideIcon;
 }[] = [
-  { key: 'light', label: 'Claro', desc: 'Visual padrão atual do aplicativo', Icon: Sun },
+  { key: 'light', label: 'Claro', desc: 'Visual claro padrão do aplicativo', Icon: Sun },
   { key: 'system', label: 'Sistema', desc: 'Acompanha a configuração do aparelho', Icon: Smartphone },
-  { key: 'dark', label: 'Escuro', desc: 'Paleta escura completa em breve', Icon: Moon },
+  { key: 'dark', label: 'Escuro', desc: 'Conforto visual em ambientes escuros', Icon: Moon },
 ];
 
 const START_AREA_OPTIONS: {
@@ -89,12 +90,13 @@ function BrandSwitch({
   onValueChange: (val: boolean) => void;
   accessibilityLabel: string;
 }) {
+  const { colors: C } = useTheme();
   return (
     <Switch
       value={value}
       onValueChange={onValueChange}
-      trackColor={{ false: C.line, true: C.dark }}
-      thumbColor="#FFFFFF"
+      trackColor={{ false: C.line, true: C.ctaBg }}
+      thumbColor={C.switchThumb}
       ios_backgroundColor={C.line}
       accessibilityLabel={accessibilityLabel}
       style={Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : undefined}
@@ -119,6 +121,8 @@ function SettingRow({
   showChevron?: boolean;
   onPress?: () => void;
 }) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const inner = (
     <>
       <Icon size={20} color={C.ink} strokeWidth={2} style={s.icon} />
@@ -152,6 +156,8 @@ export default function ConfiguracoesScreen() {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const {
     settings,
     setThemePreference,
@@ -188,11 +194,7 @@ export default function ConfiguracoesScreen() {
   const handleSelectTheme = (pref: ThemePreference) => {
     setThemePreference(pref);
     setThemeSheetOpen(false);
-    if (pref === 'light') {
-      showToast({ title: 'Tema claro selecionado', duration: 2200 });
-    } else {
-      showToast({ title: 'Preferência salva · tema escuro em breve', duration: 2800 });
-    }
+    showToast({ title: `Tema alterado: ${THEME_LABEL[pref]}`, duration: 2200 });
   };
 
   const handleSelectStartArea = (area: DefaultStartArea) => {
@@ -218,9 +220,11 @@ export default function ConfiguracoesScreen() {
                 Icon={Palette}
                 label="Tema"
                 subtitle={
-                  settings.themePreference === 'light'
-                    ? 'Claro por padrão'
-                    : 'Tema escuro completo em breve'
+                  settings.themePreference === 'system'
+                    ? 'Acompanha a configuração do aparelho'
+                    : settings.themePreference === 'dark'
+                      ? 'Visual escuro ativo'
+                      : 'Visual claro ativo'
                 }
                 value={THEME_LABEL[settings.themePreference]}
                 showChevron
@@ -353,7 +357,7 @@ export default function ConfiguracoesScreen() {
       <ModalSheet visible={themeSheetOpen} onClose={() => setThemeSheetOpen(false)}>
         <SectionTitle style={s.sheetTitle}>Aparência</SectionTitle>
         <BodyText style={s.sheetDesc}>
-          Escolha a preferência de tema. O modo escuro completo será liberado em uma próxima atualização.
+          Escolha como o aplicativo deve ser exibido.
         </BodyText>
         <View style={s.sheetList}>
           {THEME_OPTIONS.map((opt, idx) => {
@@ -426,7 +430,7 @@ export default function ConfiguracoesScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   body: {
     paddingHorizontal: spacing[5],
   },
@@ -524,7 +528,7 @@ const s = StyleSheet.create({
     flexShrink: 0,
   },
   optionIconActive: {
-    backgroundColor: C.dark,
+    backgroundColor: C.ctaBg,
   },
   optionLabel: {
     fontFamily: fonts.semibold,

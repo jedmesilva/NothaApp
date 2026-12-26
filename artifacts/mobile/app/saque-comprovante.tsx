@@ -9,7 +9,8 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react-native';
-import { palette as C, fontSize, radii, spacing } from '@/constants/theme';
+import { fontSize, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
   ScreenContainer,
   ScreenTopBar,
@@ -28,14 +29,14 @@ import { formatBRL } from '@/data/loans';
 
 type StatusTransferencia = 'pendente' | 'concluida' | 'recusada' | 'cancelada';
 
-const STATUS_META: Record<StatusTransferencia, {
+const getStatusMeta = (C: AppPalette): Record<StatusTransferencia, {
   Icon: LucideIcon;
   label: string;
   desc: string;
   iconBg: string;
   iconColor: string;
   shortLabel: string;
-}> = {
+}> => ({
   pendente: {
     Icon: Clock,
     label: 'Transferência pendente',
@@ -68,7 +69,7 @@ const STATUS_META: Record<StatusTransferencia, {
     iconColor: C.red,
     shortLabel: 'Cancelada',
   },
-};
+});
 
 function formatarData(date: Date) {
   return date.toLocaleString('pt-BR', {
@@ -78,6 +79,8 @@ function formatarData(date: Date) {
 }
 
 export default function SaqueComprovanteScreen() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const params = useLocalSearchParams<{ valor: string; chave: string }>();
 
   const valorCentavos = Number(params.valor ?? 0);
@@ -92,7 +95,8 @@ export default function SaqueComprovanteScreen() {
     return () => clearTimeout(t);
   }, []);
 
-  const meta = STATUS_META[status];
+  const statusMeta = useMemo(() => getStatusMeta(C), [C]);
+  const meta = statusMeta[status];
   const handleVoltar = () => router.push('/(tabs)');
 
   return (
@@ -173,7 +177,7 @@ export default function SaqueComprovanteScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   scrollContent: {
     paddingTop: spacing[4],
     paddingBottom: 40,

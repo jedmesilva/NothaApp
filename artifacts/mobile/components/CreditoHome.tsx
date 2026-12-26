@@ -15,7 +15,8 @@ import { useWallet } from '@/hooks/useWallet';
 import { useLoans } from '@/hooks/useLoans';
 import { useBorrowerProfile } from '@/hooks/useBorrowerProfile';
 import { formatBRL, addDays } from '@/data/loans';
-import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
   DarkCard,
   PrimaryButton,
@@ -31,6 +32,7 @@ import { LoanCard } from '@/components/LoanCard';
 const CICLO_DIAS: Record<string, number> = { diario: 1, semanal: 7, mensal: 30 };
 
 function LoanGroupHeader({ titulo, quantidade }: { titulo: string; quantidade: number }) {
+  const s = useThemedStyles(makeStyles);
   return (
     <View style={s.groupHeader}>
       <Text style={s.groupTitle}>{titulo}</Text>
@@ -42,6 +44,8 @@ function LoanGroupHeader({ titulo, quantidade }: { titulo: string; quantidade: n
 }
 
 export default function CreditoHome() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { setCreditoTab } = useArea();
@@ -237,7 +241,7 @@ export default function CreditoHome() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   pageScroll: {
     flex: 1,
     width: '100%',

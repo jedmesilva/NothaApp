@@ -10,7 +10,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronUp, ChevronDown, Info, Check, HelpCircle } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CICLO_META, formatBRL, addDays, formatData, formatDataShort } from '@/data/loans';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { BackButton, FadeScrollView, StatusBadge, PoolBar, DetailGrid, InstallmentBadge, AlertBanner, DetailLabel, ScalePressable } from '@/components/ds';
 import { PaymentProgress } from '@/components/PaymentProgress';
 import { OfferPaymentHint } from '@/components/OfferPaymentHint';
@@ -18,6 +19,8 @@ import type { LoanStatus } from '@/components/ds';
 import { useLoan, mapLoan } from '@/hooks/useLoans';
 
 export default function EmprestimoDetalheScreen() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const { id, expand } = useLocalSearchParams<{ id: string; expand?: string }>();
   const topPad = Platform.OS === 'web' ? 20 : insets.top;
@@ -299,11 +302,11 @@ export default function EmprestimoDetalheScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.bg },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingHorizontal: spacing[5], paddingBottom: spacing[3] },
   title:  { fontFamily: fonts.display, fontSize: fontSize['3xl'], color: C.ink, letterSpacing: -0.2 },
-  heroCard: { borderRadius: radii.hero, marginHorizontal: spacing[4], marginTop: 18, marginBottom: 14, padding: spacing[6], backgroundColor: C.dark },
+  heroCard: { borderRadius: radii.hero, marginHorizontal: spacing[4], marginTop: 18, marginBottom: 14, padding: spacing[6], backgroundColor: C.heroBg, borderWidth: C.isDark ? 1 : 0, borderColor: C.heroBorder },
   heroTopRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 4 },
   heroEyebrow: { fontSize: fontSize.sm, fontFamily: fonts.semibold, letterSpacing: 0.3, color: C.onDarkSoft, marginBottom: 10 },
   heroValue: { fontFamily: fonts.display, fontSize: fontSize['7xl'], color: '#fff', letterSpacing: -1, lineHeight: 44, marginBottom: 6 },
@@ -323,10 +326,10 @@ const s = StyleSheet.create({
   parcelaInfo:          { flex: 1, minWidth: 0 },
   parcelaLabel:         { fontSize: fontSize['sm+'], color: C.inkFaint, fontFamily: fonts.regular, marginBottom: 2, includeFontPadding: false },
   parcelaLabelAtrasada: { color: C.red, fontFamily: fonts.bold },
-  parcelaValue:         { fontFamily: fonts.display, fontSize: fontSize.base, includeFontPadding: false },
-  payBtn:              { paddingHorizontal: 18, paddingVertical: 10, borderRadius: radii.full, backgroundColor: C.dark },
-  payBtnAtrasado:      { backgroundColor: C.red },
-  payBtnText:          { fontSize: fontSize.base, fontFamily: fonts.semibold, color: '#fff' },
+  parcelaValue:         { fontFamily: fonts.display, fontSize: fontSize.base, color: C.ink, includeFontPadding: false },
+  payBtn:              { paddingHorizontal: 18, paddingVertical: 10, borderRadius: radii.full, backgroundColor: C.ctaBg },
+  payBtnAtrasado:      { backgroundColor: C.dangerSolidBg },
+  payBtnText:          { fontSize: fontSize.base, fontFamily: fonts.semibold, color: C.ctaText },
   statusTag:           { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 0 },
   statusTagText:       { fontSize: fontSize['sm+'], fontFamily: fonts.bold, color: C.inkSoft },
   statusTagPrevisto:   { color: C.inkFaint },

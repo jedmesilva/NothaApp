@@ -1,10 +1,11 @@
 /**
- * AlertBanner — Notha DS v2.1 Aviso contextual (r24, soft tinted background, 22px icon).
+ * AlertBanner — Notha DS v2.1 Aviso contextual.
  */
 import React from 'react';
 import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { AlertTriangle, CircleAlert, CircleCheck, Info, type LucideIcon } from 'lucide-react-native';
-import { palette as C, radii, fonts, fontSize } from '@/constants/theme';
+import { radii, fonts, fontSize } from '@/constants/theme';
+import { useTheme } from '@/contexts/ThemeContext';
 
 export type AlertBannerVariant = 'error' | 'warning' | 'info' | 'success';
 
@@ -15,40 +16,42 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-const CONFIG: Record<AlertBannerVariant, {
-  bg: string;
-  Icon: LucideIcon;
-  iconColor: string;
-  textColor: string;
-}> = {
-  error: {
-    bg:        C.redBg,
-    Icon:      CircleAlert,
-    iconColor: C.red,
-    textColor: C.red,
-  },
-  warning: {
-    bg:        C.amberBg,
-    Icon:      AlertTriangle,
-    iconColor: C.amber,
-    textColor: C.amber,
-  },
-  info: {
-    bg:        C.blue,
-    Icon:      Info,
-    iconColor: C.ink,
-    textColor: C.ink,
-  },
-  success: {
-    bg:        C.greenBg,
-    Icon:      CircleCheck,
-    iconColor: C.green,
-    textColor: C.green,
-  },
-};
-
 export function AlertBanner({ variant = 'error', title, message, style }: Props) {
-  const cfg = CONFIG[variant];
+  const { colors: C } = useTheme();
+
+  const config: Record<AlertBannerVariant, {
+    bg: string;
+    Icon: LucideIcon;
+    iconColor: string;
+    textColor: string;
+  }> = {
+    error: {
+      bg:        C.redBg,
+      Icon:      CircleAlert,
+      iconColor: C.red,
+      textColor: C.red,
+    },
+    warning: {
+      bg:        C.amberBg,
+      Icon:      AlertTriangle,
+      iconColor: C.amber,
+      textColor: C.amber,
+    },
+    info: {
+      bg:        C.blue,
+      Icon:      Info,
+      iconColor: C.ink,
+      textColor: C.ink,
+    },
+    success: {
+      bg:        C.greenBg,
+      Icon:      CircleCheck,
+      iconColor: C.green,
+      textColor: C.green,
+    },
+  };
+
+  const cfg = config[variant];
   const IconComponent = cfg.Icon;
   return (
     <View style={[s.banner, { backgroundColor: cfg.bg }, style]}>

@@ -1,24 +1,11 @@
 /**
  * InfoRows — lista vertical de linhas label/valor separadas por divisórias.
- *
- * Cada item tem:
- *   - label    — texto à esquerda (ex: "Taxa total")
- *   - value    — texto à direita (ex: "14.3%")
- *   - sub?     — sub-texto abaixo do valor, alinhado à direita
- *   - onInfo?  — quando presente, exibe ícone ⓘ ao lado do label
- *
- * Uso:
- *   <InfoRows
- *     items={[
- *       { label: 'Prazo',      value: '56 dias', sub: 'vence 14 out' },
- *       { label: 'Taxa total', value: '14.3%',   onInfo: () => setModalVisible(true) },
- *     ]}
- *   />
  */
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
 import { Info } from 'lucide-react-native';
-import { palette as C, fontSize, fonts } from '@/constants/theme';
+import { fontSize, fonts, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { ScalePressable } from './ScalePressable';
 
 export type InfoRowItem = {
@@ -34,13 +21,14 @@ type Props = {
 };
 
 export function InfoRows({ items, style }: Props) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   return (
     <View style={[s.container, style]}>
       {items.map((item, i) => (
         <React.Fragment key={i}>
           {i > 0 && <View style={s.divider} />}
           <View style={s.row}>
-            {/* Label (+ optional info icon) */}
             <View style={s.labelGroup}>
               <Text style={s.label}>{item.label}</Text>
               {item.onInfo != null && (
@@ -55,7 +43,6 @@ export function InfoRows({ items, style }: Props) {
               )}
             </View>
 
-            {/* Value (+ optional sub) */}
             {item.sub != null ? (
               <View style={s.valueGroup}>
                 <Text style={s.value} numberOfLines={1} ellipsizeMode="middle">{item.value}</Text>
@@ -71,7 +58,7 @@ export function InfoRows({ items, style }: Props) {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   container: {
     borderTopWidth: 1,
     borderTopColor: C.line,

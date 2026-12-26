@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, TextInput, StyleSheet, Platform, type StyleProp, type ViewStyle } from 'react-native';
 import { Search } from 'lucide-react-native';
-import { palette as C, fonts, fontSize, radii } from '@/constants/theme';
+import { fonts, fontSize, radii, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
 interface Props {
   value: string;
@@ -11,6 +12,8 @@ interface Props {
 }
 
 export function SearchBar({ value, onChangeText, placeholder = 'Buscar', style }: Props) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   return (
     <View style={[s.wrap, style]}>
       <View style={s.iconWrap}>
@@ -37,7 +40,7 @@ export function SearchBar({ value, onChangeText, placeholder = 'Buscar', style }
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   wrap: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -45,7 +48,7 @@ const s = StyleSheet.create({
     height: 46,
     paddingHorizontal: 16,
     borderRadius: radii.full,
-    backgroundColor: C.card,
+    backgroundColor: C.inputBg,
     borderWidth: 1,
     borderColor: C.line,
     overflow: 'hidden',

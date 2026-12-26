@@ -17,14 +17,12 @@ import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthDraft } from '@/contexts/AuthDraftContext';
 import { AlertBanner, BackButton, ScalePressable } from '@/components/ds';
-import { fonts, palette as C } from '@/constants/theme';
-
-const BRAND_INK = '#15301f';
-const BORDER_COLOR = '#d3d6d5';
-const MUTED_GREEN = '#526a5e';
-const PLACEHOLDER_COLOR = '#8f95a3';
+import { fonts, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
 export default function RegisterScreen() {
+  const { colors: C, isDark } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const { register } = useAuth();
   const { name, email, password, setName, setEmail, setPassword, resetDraft } = useAuthDraft();
@@ -97,7 +95,7 @@ export default function RegisterScreen() {
       style={s.kav}
       behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}
     >
-      <StatusBar style="dark" />
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <ScrollView
         style={s.screen}
         contentContainerStyle={[s.content, { paddingTop: topPad, paddingBottom: botPad }]}
@@ -106,7 +104,7 @@ export default function RegisterScreen() {
       >
         <View style={s.col}>
           <View style={s.topBar}>
-            <BackButton color={BRAND_INK} />
+            <BackButton color={C.ink} />
           </View>
 
           <Text style={s.title}>Crie sua conta</Text>
@@ -121,7 +119,7 @@ export default function RegisterScreen() {
               accessibilityRole="button"
               accessibilityLabel="Trocar e-mail"
             >
-              <Mail size={18} color={BRAND_INK} strokeWidth={2} />
+              <Mail size={18} color={C.ink} strokeWidth={2} />
               <Text style={s.emailChipText} numberOfLines={1}>
                 {email.trim().toLowerCase()}
               </Text>
@@ -138,14 +136,14 @@ export default function RegisterScreen() {
               ]}
             >
               <View style={s.inputIconWrap}>
-                <User size={18} color={BRAND_INK} strokeWidth={2} />
+                <User size={18} color={C.ink} strokeWidth={2} />
               </View>
               <TextInput
                 ref={nameRef}
                 style={s.input}
                 placeholder="Seu nome completo"
-                placeholderTextColor={PLACEHOLDER_COLOR}
-                selectionColor={BRAND_INK}
+                placeholderTextColor={C.inkFaint}
+                selectionColor={C.ink}
                 multiline={false}
                 numberOfLines={1}
                 value={name}
@@ -183,14 +181,14 @@ export default function RegisterScreen() {
                 ]}
               >
                 <View style={s.inputIconWrap}>
-                  <Mail size={18} color={BRAND_INK} strokeWidth={2} />
+                  <Mail size={18} color={C.ink} strokeWidth={2} />
                 </View>
                 <TextInput
                   ref={emailRef}
                   style={s.input}
                   placeholder="seu@email.com"
-                  placeholderTextColor={PLACEHOLDER_COLOR}
-                  selectionColor={BRAND_INK}
+                  placeholderTextColor={C.inkFaint}
+                  selectionColor={C.ink}
                   multiline={false}
                   numberOfLines={1}
                   value={email}
@@ -224,14 +222,14 @@ export default function RegisterScreen() {
               ]}
             >
               <View style={s.inputIconWrap}>
-                <Lock size={18} color={BRAND_INK} strokeWidth={2} />
+                <Lock size={18} color={C.ink} strokeWidth={2} />
               </View>
               <TextInput
                 ref={passwordRef}
                 style={s.input}
                 placeholder="Mínimo 8 caracteres"
-                placeholderTextColor={PLACEHOLDER_COLOR}
-                selectionColor={BRAND_INK}
+                placeholderTextColor={C.inkFaint}
+                selectionColor={C.ink}
                 multiline={false}
                 numberOfLines={1}
                 value={password}
@@ -259,9 +257,9 @@ export default function RegisterScreen() {
                 style={s.eyeBtn}
               >
                 {showPassword ? (
-                  <EyeOff size={18} color={MUTED_GREEN} strokeWidth={2} />
+                  <EyeOff size={18} color={C.inkSoft} strokeWidth={2} />
                 ) : (
-                  <Eye size={18} color={MUTED_GREEN} strokeWidth={2} />
+                  <Eye size={18} color={C.inkSoft} strokeWidth={2} />
                 )}
               </ScalePressable>
             </View>
@@ -299,14 +297,14 @@ export default function RegisterScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   kav: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: C.bg,
   },
   screen: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: C.bg,
   },
   content: {
     paddingHorizontal: 20,
@@ -327,7 +325,7 @@ const s = StyleSheet.create({
     fontSize: 32,
     lineHeight: 38,
     letterSpacing: -0.8,
-    color: BRAND_INK,
+    color: C.ink,
     includeFontPadding: false,
   },
   subtitle: {
@@ -335,15 +333,15 @@ const s = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: 15,
     lineHeight: 21,
-    color: MUTED_GREEN,
+    color: C.inkSoft,
   },
   emailChip: {
     marginTop: 24,
     height: 60,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: BORDER_COLOR,
-    backgroundColor: '#F7F8F7',
+    borderColor: C.line,
+    backgroundColor: C.chipMuted,
     paddingHorizontal: 20,
     flexDirection: 'row',
     alignItems: 'center',
@@ -353,13 +351,13 @@ const s = StyleSheet.create({
     flex: 1,
     fontFamily: fonts.medium,
     fontSize: 15,
-    color: BRAND_INK,
+    color: C.ink,
     includeFontPadding: false,
   },
   changeText: {
     fontFamily: fonts.semibold,
     fontSize: 13.5,
-    color: BRAND_INK,
+    color: C.ink,
     includeFontPadding: false,
   },
   fieldBlock: {
@@ -368,7 +366,7 @@ const s = StyleSheet.create({
   label: {
     fontFamily: fonts.medium,
     fontSize: 13,
-    color: MUTED_GREEN,
+    color: C.inkSoft,
     marginBottom: 8,
     paddingLeft: 4,
     includeFontPadding: false,
@@ -380,12 +378,12 @@ const s = StyleSheet.create({
     height: 60,
     paddingHorizontal: 20,
     borderWidth: 1,
-    borderColor: BORDER_COLOR,
+    borderColor: C.line,
     borderRadius: 999,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: C.inputBg,
   },
   inputPillFocused: {
-    borderColor: BRAND_INK,
+    borderColor: C.focus,
   },
   inputPillError: {
     borderColor: C.red,
@@ -403,7 +401,7 @@ const s = StyleSheet.create({
     height: '100%',
     fontFamily: fonts.regular,
     fontSize: 16,
-    color: BRAND_INK,
+    color: C.ink,
     paddingVertical: 0,
     margin: 0,
     includeFontPadding: false,
@@ -424,7 +422,7 @@ const s = StyleSheet.create({
     marginTop: 26,
     height: 60,
     borderRadius: 999,
-    backgroundColor: BRAND_INK,
+    backgroundColor: C.ctaBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -434,7 +432,7 @@ const s = StyleSheet.create({
   submitBtnText: {
     fontFamily: fonts.semibold,
     fontSize: 16.5,
-    color: '#FFFFFF',
+    color: C.ctaText,
     includeFontPadding: false,
   },
   footer: {
@@ -447,13 +445,13 @@ const s = StyleSheet.create({
   footerText: {
     fontFamily: fonts.regular,
     fontSize: 14,
-    color: MUTED_GREEN,
+    color: C.inkSoft,
     includeFontPadding: false,
   },
   footerLink: {
     fontFamily: fonts.semibold,
     fontSize: 14,
-    color: BRAND_INK,
+    color: C.ink,
     includeFontPadding: false,
   },
 });

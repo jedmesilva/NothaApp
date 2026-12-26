@@ -1,6 +1,7 @@
 import React from 'react';
 import { Easing } from 'react-native';
 import {
+  DarkTheme,
   DefaultTheme,
   ParamListBase,
   StackNavigationState,
@@ -14,6 +15,7 @@ import {
 } from '@react-navigation/stack';
 import { withLayoutContext } from 'expo-router';
 import { AuthDraftProvider } from '@/contexts/AuthDraftContext';
+import { useTheme } from '@/contexts/ThemeContext';
 
 const { Navigator } = createStackNavigator();
 const AuthStack = withLayoutContext<
@@ -22,15 +24,6 @@ const AuthStack = withLayoutContext<
   StackNavigationState<ParamListBase>,
   StackNavigationEventMap
 >(Navigator);
-
-const authNavTheme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    background: '#FFFFFF',
-    card: '#FFFFFF',
-  },
-};
 
 const transitionSpec: StackNavigationOptions['transitionSpec'] = {
   open: {
@@ -44,6 +37,17 @@ const transitionSpec: StackNavigationOptions['transitionSpec'] = {
 };
 
 export default function AuthLayout() {
+  const { colors: C, isDark } = useTheme();
+  const baseTheme = isDark ? DarkTheme : DefaultTheme;
+  const authNavTheme = {
+    ...baseTheme,
+    colors: {
+      ...baseTheme.colors,
+      background: C.bg,
+      card: C.bg,
+    },
+  };
+
   return (
     <AuthDraftProvider>
       <ThemeProvider value={authNavTheme}>
@@ -59,7 +63,7 @@ export default function AuthLayout() {
             gestureEnabled: true,
             gestureDirection: 'horizontal',
             cardStyleInterpolator: CardStyleInterpolators.forHorizontalIOS,
-            cardStyle: { backgroundColor: '#FFFFFF' },
+            cardStyle: { backgroundColor: C.bg },
           }}
         >
           <AuthStack.Screen name="login" options={{ gestureEnabled: false }} />

@@ -1,12 +1,5 @@
 /**
  * ModalSheet — bottom-sheet animado com Reanimated + Gesture Handler.
- *
- * Features:
- *   - GestureHandlerRootView próprio dentro do Modal (obrigatório em portais/Android)
- *   - Entrada com spring / saída com timing suave
- *   - Backdrop com opacidade animada proporcional ao arrasto
- *   - Drag-to-dismiss em todo o sheet (e na alça) com posição, velocidade e rubber-band
- *   - Tap no backdrop fecha o sheet
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -32,7 +25,8 @@ import {
   GestureHandlerRootView,
 } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { palette as C, radii } from '@/constants/theme';
+import { radii, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
 const SPRING: Parameters<typeof withSpring>[1] = {
   damping: 34,
@@ -60,10 +54,12 @@ export function ModalSheet({
   onClose,
   children,
   bottomPad,
-  bgColor = C.card,
+  bgColor,
   style,
   grabber = true,
 }: Props) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const { height: screenH } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const botPad =
@@ -115,7 +111,6 @@ export function ModalSheet({
     animateOut();
   }, [animateOut]);
 
-  // Abre o sheet ao montar
   useEffect(() => {
     if (!mounted) return;
     closing.current = false;
@@ -130,7 +125,6 @@ export function ModalSheet({
     return () => cancelAnimationFrame(id);
   }, [mounted, backdropOpacity, isClosingSV, sheetHSV, translateY]);
 
-  // Reage a mudanças externas de visible (sem disparar onClose ao montar fechado)
   useEffect(() => {
     if (visible) {
       setMounted(true);
@@ -139,7 +133,6 @@ export function ModalSheet({
     }
   }, [visible, dismiss]);
 
-  // ── Gesto de arrastar para baixo ─────────────────────────────────────────
   const pan = useMemo(
     () =>
       Gesture.Pan()
@@ -153,7 +146,6 @@ export function ModalSheet({
             translateY.value = e.translationY;
             backdropOpacity.value = Math.max(0, 1 - e.translationY / h);
           } else {
-            // Resistência suave (rubber-band) ao puxar para cima
             translateY.value = e.translationY * 0.12;
             backdropOpacity.value = 1;
           }
@@ -183,7 +175,6 @@ export function ModalSheet({
     [backdropOpacity, dismiss, isClosingSV, sheetHSV, translateY],
   );
 
-  // ── Estilos animados ─────────────────────────────────────────────────────
   const sheetAnimStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: translateY.value }],
   }));
@@ -203,17 +194,15 @@ export function ModalSheet({
       onRequestClose={dismiss}
     >
       <GestureHandlerRootView style={s.root}>
-        {/* Backdrop com opacidade animada */}
         <Animated.View style={[s.backdrop, backdropAnimStyle]}>
           <Pressable style={StyleSheet.absoluteFillObject} onPress={dismiss} />
         </Animated.View>
 
-        {/* Sheet arrastável */}
         <GestureDetector gesture={pan}>
           <Animated.View
             style={[
               s.sheet,
-              { backgroundColor: bgColor, paddingBottom: botPad },
+              { backgroundColor: bgColor ?? C.cardElevated, paddingBottom: botPad },
               style,
               sheetAnimStyle,
             ]}
@@ -237,7 +226,7 @@ export function ModalSheet({
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   root: {
     flex: 1,
     alignItems: 'center',
@@ -253,6 +242,8 @@ const s = StyleSheet.create({
     alignSelf: 'center',
     borderTopLeftRadius: radii.hero,
     borderTopRightRadius: radii.hero,
+    borderTopWidth: C.isDark ? 1 : 0,
+    borderColor: C.line,
     padding: 24,
     paddingTop: 12,
     ...(Platform.OS === 'web'

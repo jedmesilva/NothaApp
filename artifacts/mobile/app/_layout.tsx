@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { DefaultTheme, ParamListBase, StackNavigationState, ThemeProvider } from '@react-navigation/native';
+import { DefaultTheme, DarkTheme, ParamListBase, StackNavigationState, ThemeProvider } from '@react-navigation/native';
 import {
   createStackNavigator,
   CardStyleInterpolators,
@@ -17,6 +17,7 @@ import { AreaProvider } from '@/contexts/AreaContext';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { SettingsProvider } from '@/contexts/SettingsContext';
+import { ThemeModeProvider, useTheme } from '@/contexts/ThemeContext';
 import type { ToastState } from '@/contexts/ToastContext';
 import GlobalToast from '@/components/GlobalToast';
 import GlobalOfertaOverlay from '@/components/GlobalOfertaOverlay';
@@ -33,7 +34,6 @@ import {
 import { withLayoutContext } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
-import { palette as C } from '@/constants/theme';
 
 // JS Stack via withLayoutContext garante transições sincronizadas (entrada e saída
 // ao mesmo tempo em 60fps no driver nativo), evitando o bug do react-native-screens
@@ -45,15 +45,6 @@ const Stack = withLayoutContext<
   StackNavigationState<ParamListBase>,
   StackNavigationEventMap
 >(Navigator);
-
-const navTheme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    background: C.bg,
-    card: C.bg,
-  },
-};
 
 const transitionSpec: StackNavigationOptions['transitionSpec'] = {
   open: {
@@ -136,9 +127,25 @@ const queryClient = new QueryClient();
 
 function RootLayoutNav({ fontsReady }: { fontsReady: boolean }) {
   const { user, loading } = useAuth();
+  const { colors: C, isDark } = useTheme();
   const prevUserIdRef = useRef<string | null>(null);
   const [toast, setToast] = useState<ToastState>(null);
   const handleToast = useCallback((t: ToastState) => setToast(t), []);
+
+  const navTheme = React.useMemo(
+    () => ({
+      ...(isDark ? DarkTheme : DefaultTheme),
+      colors: {
+        ...(isDark ? DarkTheme.colors : DefaultTheme.colors),
+        background: C.bg,
+        card: C.bg,
+        text: C.ink,
+        border: C.line,
+        primary: C.ctaBg,
+      },
+    }),
+    [isDark, C.bg, C.ink, C.line, C.ctaBg],
+  );
 
   // Registra token de push assim que o usuário estiver autenticado
   usePushNotifications(!!user);
@@ -162,7 +169,7 @@ function RootLayoutNav({ fontsReady }: { fontsReady: boolean }) {
   if (!fontsReady || loading) {
     return (
       <View style={{ flex: 1, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>
-        <StatusBar style="dark" />
+        <StatusBar style={isDark ? 'light' : 'dark'} />
         <ActivityIndicator color={C.ink} />
       </View>
     );
@@ -174,7 +181,7 @@ function RootLayoutNav({ fontsReady }: { fontsReady: boolean }) {
         <OfertaOverlayProvider>
           <AreaProvider>
             <View style={{ flex: 1, backgroundColor: C.bg }}>
-              <StatusBar style="dark" />
+              <StatusBar style={isDark ? 'light' : 'dark'} />
               <ThemeProvider value={navTheme}>
                 <Stack
                   screenOptions={{
@@ -277,12 +284,14 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
-          <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.bg }}>
+          <GestureHandlerRootView style={{ flex: 1 }}>
             <KeyboardProvider>
               <SettingsProvider>
-                <AuthProvider>
-                  <RootLayoutNav fontsReady={fontsReady} />
-                </AuthProvider>
+                <ThemeModeProvider>
+                  <AuthProvider>
+                    <RootLayoutNav fontsReady={fontsReady} />
+                  </AuthProvider>
+                </ThemeModeProvider>
               </SettingsProvider>
             </KeyboardProvider>
           </GestureHandlerRootView>

@@ -4,7 +4,8 @@ import {
 } from 'react-native';
 import { X, CircleCheck } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { ScalePressable } from '@/components/ds';
 import type { ToastState } from '@/contexts/ToastContext';
 
@@ -14,6 +15,8 @@ interface Props {
 }
 
 export default function GlobalToast({ toast, onClose }: Props) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const insets     = useSafeAreaInsets();
   const translateY = useRef(new Animated.Value(-120)).current;
   const opacity    = useRef(new Animated.Value(0)).current;
@@ -126,12 +129,12 @@ export default function GlobalToast({ toast, onClose }: Props) {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   card: {
     position: 'absolute',
     left: spacing[4],
     right: spacing[4],
-    backgroundColor: C.card,
+    backgroundColor: C.cardElevated,
     borderRadius: radii.card,
     borderWidth: 1,
     borderColor: C.line,
@@ -178,12 +181,12 @@ const s = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: radii.full,
-    backgroundColor: C.dark,
+    backgroundColor: C.ctaBg,
   },
   actionBtnText: {
     fontFamily: fonts.semibold,
     fontSize: fontSize.sm,
-    color: '#fff',
+    color: C.ctaText,
   },
 
   closeBtn: {
@@ -200,6 +203,6 @@ const s = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
-    backgroundColor: C.dark,
+    backgroundColor: C.ctaBg,
   },
 });

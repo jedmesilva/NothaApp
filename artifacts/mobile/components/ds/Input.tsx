@@ -1,9 +1,5 @@
 /**
- * Input primitives — Notha DS v2.1 form fields.
- *
- *  TextField     — standalone labeled pill input (white surface + 1px #d3d6d5 border)
- *  PasswordField — TextField with built-in show/hide eye toggle
- *  InlineField   — compact label + borderless input for grouped card rows
+ * Input primitives — Notha DS v2.1 form fields (light & dark themes).
  */
 import React, { forwardRef, useState } from 'react';
 import {
@@ -18,14 +14,14 @@ import {
   TextInputProps,
 } from 'react-native';
 import { XCircle, Eye, EyeOff, type LucideIcon } from 'lucide-react-native';
-import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { ScalePressable } from './ScalePressable';
 
 export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   label?: string;
   error?: string;
   hint?: string;
-  /** 'subtle' | 'card' — both render crisp white v2.1 inputs with #d3d6d5 border */
   surface?: 'subtle' | 'card';
   leftIcon?: LucideIcon | string;
   rightSlot?: React.ReactNode;
@@ -57,6 +53,8 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
   },
   ref,
 ) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const [focused, setFocused] = useState(false);
 
   const handleFocus: NonNullable<TextInputProps['onFocus']> = (e) => {
@@ -150,6 +148,8 @@ export const PasswordField = forwardRef<TextInput, PasswordFieldProps>(function 
   },
   ref,
 ) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const [visible, setVisible] = useState(false);
 
   return (
@@ -190,6 +190,8 @@ export const InlineField = forwardRef<TextInput, InlineFieldProps>(function Inli
   { label, readOnly = false, editable, containerStyle, inputStyle, ...rest },
   ref,
 ) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const isEditable = !readOnly && editable !== false;
 
   return (
@@ -209,7 +211,7 @@ export const InlineField = forwardRef<TextInput, InlineFieldProps>(function Inli
   );
 });
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   disabledWrap: {
     opacity: 0.45,
   },
@@ -239,10 +241,10 @@ const s = StyleSheet.create({
     paddingVertical: 12,
   },
   wrapSubtle: {
-    backgroundColor: C.card,
+    backgroundColor: C.inputBg,
   },
   wrapCard: {
-    backgroundColor: C.card,
+    backgroundColor: C.inputBg,
   },
   wrapFocused: {
     borderColor: C.focus,

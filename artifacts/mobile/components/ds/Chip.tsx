@@ -1,9 +1,10 @@
 /**
- * Chip — pill-shaped toggle (Notha DS v2.1: #15301f active, #d3d6d5 border inactive).
+ * Chip — pill-shaped toggle with dynamic light & dark colors.
  */
 import React from 'react';
 import { Text, StyleSheet, ViewStyle } from 'react-native';
-import { palette as C, radii, fontSize, fonts } from '@/constants/theme';
+import { radii, fontSize, fonts, type AppPalette } from '@/constants/theme';
+import { useThemedStyles } from '@/contexts/ThemeContext';
 import { ScalePressable } from './ScalePressable';
 
 type Props = {
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export function Chip({ label, active = false, onPress, variant = 'default', style }: Props) {
+  const s = useThemedStyles(makeStyles);
   const isOutlined = variant === 'outlined';
   return (
     <ScalePressable
@@ -34,7 +36,7 @@ export function Chip({ label, active = false, onPress, variant = 'default', styl
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   chip: {
     minHeight: 40,
     paddingHorizontal: 16,
@@ -45,9 +47,9 @@ const s = StyleSheet.create({
   },
   plain:    { backgroundColor: C.chipMuted },
   outlined: { backgroundColor: C.card, borderWidth: 1, borderColor: C.line },
-  active:   { backgroundColor: C.dark, borderWidth: 1, borderColor: C.dark },
+  active:   { backgroundColor: C.ctaBg, borderWidth: 1, borderColor: C.ctaBg },
   label:    { fontSize: fontSize.base, fontFamily: fonts.semibold, includeFontPadding: false },
   labelPlain:    { color: C.ink },
   labelOutlined: { color: C.ink },
-  labelActive:   { color: '#fff' },
+  labelActive:   { color: C.ctaText },
 });

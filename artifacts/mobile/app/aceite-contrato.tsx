@@ -10,7 +10,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FileText, Download, ChevronRight } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { ScreenTopBar, FadeScrollView, InfoRows, ScalePressable } from '@/components/ds';
 import { useCreateLoan } from '@/hooks/useLoans';
 import type { CreateLoanInput } from '@/hooks/useLoans';
@@ -33,6 +34,8 @@ const CONTRATO_PREVIEW =
   'Este instrumento formaliza o empréstimo entre o tomador identificado nesta plataforma e o(s) credor(es) que fizerem o aporte do valor solicitado, nas condições descritas no resumo acima.';
 
 export default function AceiteContratoScreen() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const topPad = Platform.OS === 'web' ? 20 : insets.top;
 
@@ -184,7 +187,7 @@ export default function AceiteContratoScreen() {
           disabled={createLoan.isPending}
         >
           {createLoan.isPending ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={C.ctaText} />
           ) : (
             <Text style={s.ctaText}>Confirmar e solicitar</Text>
           )}
@@ -194,7 +197,7 @@ export default function AceiteContratoScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.bg },
 
   section:      { marginHorizontal: spacing[4], marginBottom: 14 },
@@ -286,7 +289,7 @@ const s = StyleSheet.create({
     borderTopColor: C.line,
   },
   ctaButton: {
-    backgroundColor: C.dark,
+    backgroundColor: C.ctaBg,
     borderRadius: radii.full,
     height: 54,
     alignItems: 'center',
@@ -295,5 +298,5 @@ const s = StyleSheet.create({
   ctaButtonDisabled: {
     opacity: 0.45,
   },
-  ctaText: { fontFamily: fonts.semibold, fontSize: fontSize['lg+'], color: '#fff', letterSpacing: 0.1 },
+  ctaText: { fontFamily: fonts.semibold, fontSize: fontSize['lg+'], color: C.ctaText, letterSpacing: 0.1 },
 });

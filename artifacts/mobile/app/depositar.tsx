@@ -5,7 +5,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ArrowDownCircle, Mail, Check, Copy } from 'lucide-react-native';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { ScreenTopBar, FadeScrollView, ScalePressable } from '@/components/ds';
 
 // Dados fixos da conta (em produção: API)
@@ -52,7 +53,7 @@ function QRCodePlaceholder() {
               style={{
                 width: CELL,
                 height: CELL,
-                backgroundColor: cell === 1 ? C.ink : '#fff',
+                backgroundColor: cell === 1 ? '#15301f' : '#fff',
               }}
             />
           ))}
@@ -63,6 +64,8 @@ function QRCodePlaceholder() {
 }
 
 export default function DepositarScreen() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const topPad = Platform.OS === 'web' ? 20 : insets.top;
 
@@ -120,7 +123,7 @@ export default function DepositarScreen() {
           </View>
           <View style={[s.copiarBtn, copiado && s.copiarBtnActive]}>
             {copiado ? (
-              <Check size={15} color="#fff" strokeWidth={2.5} />
+              <Check size={15} color={C.ctaText} strokeWidth={2.5} />
             ) : (
               <Copy size={15} color={C.ink} strokeWidth={2} />
             )}
@@ -145,6 +148,7 @@ export default function DepositarScreen() {
 function FavorecidoRow({
   label, value, last = false,
 }: { label: string; value: string; last?: boolean }) {
+  const fr = useThemedStyles(makeFavorecidoStyles);
   return (
     <View style={[fr.row, last && { borderBottomWidth: 0, marginBottom: 0, paddingBottom: 0 }]}>
       <Text style={fr.label}>{label}</Text>
@@ -153,7 +157,7 @@ function FavorecidoRow({
   );
 }
 
-const fr = StyleSheet.create({
+const makeFavorecidoStyles = (C: AppPalette) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -167,7 +171,7 @@ const fr = StyleSheet.create({
   value: { fontSize: fontSize.sm, fontFamily: fonts.semibold, color: C.ink, textAlign: 'right', flex: 1 },
 });
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.bg },
 
   instrucaoCard: {
@@ -262,9 +266,9 @@ const s = StyleSheet.create({
     backgroundColor: C.chipMuted,
     flexShrink: 0,
   },
-  copiarBtnActive: { backgroundColor: C.dark },
+  copiarBtnActive: { backgroundColor: C.ctaBg },
   copiarText: { fontSize: fontSize.sm, fontFamily: fonts.semibold, color: C.ink },
-  copiarTextActive: { color: '#fff' },
+  copiarTextActive: { color: C.ctaText },
 
   favorecidoCard: {
     marginHorizontal: spacing[4],

@@ -13,7 +13,8 @@
  */
 import React from 'react';
 import { View, Text, StyleSheet, type ViewStyle } from 'react-native';
-import { palette as C, fonts, fontSize } from '@/constants/theme';
+import { fonts, fontSize, type AppPalette } from '@/constants/theme';
+import { useThemedStyles } from '@/contexts/ThemeContext';
 import { ThinBar } from '@/components/ds';
 import { formatBRL, parcelasLabel } from '@/data/loans';
 
@@ -34,6 +35,7 @@ export function PaymentProgress({
   valorTotal,
   style,
 }: Props) {
+  const st = useThemedStyles(makeStyles);
   return (
     <View style={style}>
       {/* Linha 1: rótulo de parcelas + percentual */}
@@ -56,7 +58,7 @@ export function PaymentProgress({
   );
 }
 
-const st = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   head:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 },
   headLeft:   { fontFamily: fonts.display, fontSize: fontSize.lg, color: C.ink },
   headRight:  { fontFamily: fonts.display, fontSize: fontSize.base, color: C.inkSoft },

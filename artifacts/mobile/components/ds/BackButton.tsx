@@ -1,12 +1,11 @@
 /**
  * BackButton — 44×44 borderless icon touch target used as a page back control.
- * Defaults to routing back via expo-router; pass onPress to override.
  */
 import React from 'react';
 import { StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { ArrowLeft } from 'lucide-react-native';
 import { router } from 'expo-router';
-import { palette as C } from '@/constants/theme';
+import { useTheme } from '@/contexts/ThemeContext';
 import { ScalePressable } from './ScalePressable';
 
 type Props = {
@@ -19,11 +18,12 @@ type Props = {
 
 export function BackButton({
   onPress,
-  color = C.ink,
+  color,
   bgColor = 'transparent',
   size = 22,
   style,
 }: Props) {
+  const { colors: C } = useTheme();
   return (
     <ScalePressable
       variant="small"
@@ -33,7 +33,7 @@ export function BackButton({
       accessibilityRole="button"
       accessibilityLabel="Voltar"
     >
-      <ArrowLeft size={size} color={color} strokeWidth={2} />
+      <ArrowLeft size={size} color={color ?? C.ink} strokeWidth={2} />
     </ScalePressable>
   );
 }

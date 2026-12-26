@@ -1,10 +1,11 @@
 /**
- * ContaCard — Notha DS v2.1 Dado card (46px pastel blue icon circle, 22px value, 13.5px subtitle, chevron).
+ * ContaCard — Notha DS v2.1 Dado card.
  */
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
 import { ChevronRight, Wallet } from 'lucide-react-native';
-import { palette as C, fontSize, fonts } from '@/constants/theme';
+import { fontSize, fonts, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { LightCard } from './Card';
 import { ScalePressable } from './ScalePressable';
 
@@ -24,6 +25,8 @@ const CONFIG: Record<ContaCardVariant, { sub: string; showPlus?: boolean }> = {
 };
 
 export function ContaCard({ variant, valor, onPress, style }: ContaCardProps) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const { sub, showPlus } = CONFIG[variant];
   const formatted = valor.toLocaleString('pt-BR', {
     minimumFractionDigits: 2,
@@ -50,7 +53,7 @@ export function ContaCard({ variant, valor, onPress, style }: ContaCardProps) {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   wrap: {
     marginHorizontal: 16,
     marginBottom: 14,

@@ -1,22 +1,13 @@
 /**
  * Timeline — linha do tempo vertical do DS.
- *
- * Três estados visuais de passo:
- *   done    → ponto sólido escuro + check
- *   current → anel escuro (primeiro passo não-concluído)
- *   pending → anel cinza claro
- *
- * O passo de progresso aceita `subEvents` para exibir parcelas
- * individuais quando expandido.
  */
 import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Check, ChevronUp, ChevronDown } from 'lucide-react-native';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { formatDataShort, formatBRL } from '@/data/loans';
 import { ScalePressable } from './ScalePressable';
-
-// ─── Tipos ───────────────────────────────────────────────────────────────────
 
 export type TimelineSubEvent = {
   number: number;
@@ -44,15 +35,13 @@ type Props = {
   events: TimelineEvent[];
 };
 
-// ─── Constantes ──────────────────────────────────────────────────────────────
-
 const DOT     = 22;
 const LINE_W  = 2;
 const ROW_GAP = 32;
 
-// ─── Componente principal ────────────────────────────────────────────────────
-
 export function Timeline({ events }: Props) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const currentIdx = events.findIndex((e) => !e.done);
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
 
@@ -81,8 +70,6 @@ export function Timeline({ events }: Props) {
 
         return (
           <View key={event.label} style={s.row}>
-
-            {/* ── Trilho ── */}
             <View style={s.rail}>
               <View style={[
                 s.dot,
@@ -90,16 +77,13 @@ export function Timeline({ events }: Props) {
                 isCurrent && s.dotCurrent,
                 isPending && s.dotPending,
               ]}>
-                {isDone    && <Check size={11} color="#fff" strokeWidth={3} />}
+                {isDone    && <Check size={11} color={C.isDark ? '#0E1712' : '#fff'} strokeWidth={3} />}
                 {isCurrent && <View style={s.dotCurrentCore} />}
               </View>
               {!isLast && <View style={[s.line, isDone && s.lineDone]} />}
             </View>
 
-            {/* ── Conteúdo ── */}
             <View style={s.content}>
-
-              {/* Cabeçalho do passo */}
               <ScalePressable
                 disabled={!hasSubEvents}
                 onPress={() => toggle(i)}
@@ -128,14 +112,12 @@ export function Timeline({ events }: Props) {
                 )}
               </ScalePressable>
 
-              {/* Barra de progresso mini — só quando há progresso real */}
               {isProgress && !allPaid && pctBar > 0 && (
                 <View style={s.miniBarTrack}>
                   <View style={[s.miniBarFill, { width: `${Math.round(pctBar * 100)}%` }]} />
                 </View>
               )}
 
-              {/* Sub-texto */}
               {isProgress ? (
                 <Text style={[s.sub, isPending && s.subFaint]}>
                   {allPaid
@@ -148,7 +130,6 @@ export function Timeline({ events }: Props) {
                 </Text>
               ) : null}
 
-              {/* ── Lista de parcelas expandida ── */}
               {hasSubEvents && isExpanded && (
                 <View style={s.subList}>
                   {subEvents!.map((sub, si) => {
@@ -170,14 +151,12 @@ export function Timeline({ events }: Props) {
                           isOverdue && s.subRowOverdue,
                         ]}
                       >
-                        {/* Número da parcela */}
                         <View style={[s.subNum, isPaid && s.subNumPaid, isOverdue && s.subNumOverdue]}>
-                          <Text style={[s.subNumText, (isPaid || isOverdue) && s.subNumTextAlt]}>
+                          <Text style={[s.subNumText, (isOverdue || (isPaid && C.isDark)) && s.subNumTextAlt]}>
                             {sub.number}
                           </Text>
                         </View>
 
-                        {/* Info */}
                         <View style={s.subInfo}>
                           <Text style={[s.subDateLabel, isOverdue && s.subDateLabelOverdue]}>
                             {dateLabel}
@@ -187,7 +166,6 @@ export function Timeline({ events }: Props) {
                           )}
                         </View>
 
-                        {/* Status */}
                         {isPaid && <Check size={14} color={C.inkSoft} strokeWidth={2.5} />}
                         {isOverdue && (
                           <Text style={s.subOverdueTag}>Em atraso</Text>
@@ -197,7 +175,6 @@ export function Timeline({ events }: Props) {
                   })}
                 </View>
               )}
-
             </View>
           </View>
         );
@@ -206,16 +183,12 @@ export function Timeline({ events }: Props) {
   );
 }
 
-// ─── Estilos ─────────────────────────────────────────────────────────────────
-
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     gap: 16,
     paddingBottom: ROW_GAP,
   },
-
-  // Trilho
   rail: {
     alignItems: 'center',
     width: DOT,
@@ -230,9 +203,9 @@ const s = StyleSheet.create({
     zIndex: 1,
   },
   dotDone:        { backgroundColor: C.ink },
-  dotCurrent:     { backgroundColor: C.bg, borderWidth: 2.5, borderColor: C.ink },
+  dotCurrent:     { backgroundColor: C.card, borderWidth: 2.5, borderColor: C.ink },
   dotCurrentCore: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.ink },
-  dotPending:     { backgroundColor: C.bg, borderWidth: 1.5, borderColor: C.line },
+  dotPending:     { backgroundColor: C.card, borderWidth: 1.5, borderColor: C.line },
   line: {
     flex: 1,
     width: LINE_W,
@@ -242,8 +215,6 @@ const s = StyleSheet.create({
     borderRadius: LINE_W,
   },
   lineDone: { backgroundColor: C.ink },
-
-  // Conteúdo
   content:  { flex: 1, paddingTop: 1 },
   labelRow: {
     flexDirection: 'row',
@@ -257,8 +228,6 @@ const s = StyleSheet.create({
   labelPending: { color: C.inkFaint, fontFamily: fonts.semibold },
   sub:          { fontSize: fontSize['sm+'], fontFamily: fonts.regular, color: C.inkSoft, lineHeight: 17 },
   subFaint:     { color: C.inkFaint },
-
-  // Barra mini
   miniBarTrack: {
     height: 3,
     backgroundColor: C.line,
@@ -268,12 +237,8 @@ const s = StyleSheet.create({
     marginTop: 2,
   },
   miniBarFill: { height: 3, backgroundColor: C.ink, borderRadius: radii.full },
-
-  // Pill "em andamento"
   pillCurrent:     { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radii.full, backgroundColor: C.chipMuted },
   pillCurrentText: { fontSize: fontSize.xs, fontFamily: fonts.bold, color: C.inkSoft },
-
-  // Sub-lista de parcelas
   subList: {
     marginTop: spacing[3],
     borderRadius: radii.lg,
@@ -289,8 +254,6 @@ const s = StyleSheet.create({
   },
   subRowBorder:  { borderTopWidth: 1, borderTopColor: C.line },
   subRowOverdue: { backgroundColor: C.redBg },
-
-  // Badge de número
   subNum: {
     width: 24,
     height: 24,
@@ -300,17 +263,13 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  subNumPaid:     { backgroundColor: C.chipMuted },
-  subNumOverdue:  { backgroundColor: C.red },
+  subNumPaid:     { backgroundColor: C.isDark ? C.ctaBg : C.chipMuted },
+  subNumOverdue:  { backgroundColor: C.dangerSolidBg },
   subNumText:     { fontSize: fontSize.xs, fontFamily: fonts.bold, color: C.inkSoft, includeFontPadding: false, textAlign: 'center', textAlignVertical: 'center', fontVariant: ['tabular-nums'] },
   subNumTextAlt:  { color: '#fff' },
-
-  // Texto da parcela
   subInfo:              { flex: 1 },
   subDateLabel:         { fontSize: fontSize['sm+'], fontFamily: fonts.regular, color: C.inkSoft },
   subDateLabelOverdue:  { color: C.red, fontFamily: fonts.semibold },
   subAmount:            { fontSize: fontSize.xs, fontFamily: fonts.regular, color: C.inkFaint, marginTop: 1 },
-
-  // Tag de atraso
   subOverdueTag: { fontSize: fontSize.xs, fontFamily: fonts.bold, color: C.red, flexShrink: 0 },
 });

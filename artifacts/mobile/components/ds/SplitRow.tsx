@@ -1,15 +1,10 @@
 /**
  * SplitRow — two-column metric row (label above value, left and right-aligned).
- *
- * Used on offer cards and asset cards to show e.g.:
- *   "VALOR PEDIDO / R$ 5.000"   |   "DISPONÍVEL / R$ 1.900"
- *
- * context="light" (default) — ink palette
- * context="dark"             — on-dark white palette
  */
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
-import { palette as C, fontSize, fonts } from '@/constants/theme';
+import { fontSize, fonts } from '@/constants/theme';
+import { useTheme } from '@/contexts/ThemeContext';
 
 export type SplitCol = {
   label: string;
@@ -24,6 +19,7 @@ type Props = {
 };
 
 export function SplitRow({ left, right, context = 'light', style }: Props) {
+  const { colors: C } = useTheme();
   const dark = context === 'dark';
   const labelColor = dark ? C.onDarkFaint : C.inkFaint;
   const valueColor = dark ? '#fff' : C.ink;

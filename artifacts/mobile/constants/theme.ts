@@ -1,14 +1,16 @@
 /**
- * notha design tokens (v2.1) — single source of truth for all styling.
+ * notha design tokens (v2.1) — single source of truth for light & dark themes.
  */
 
 // ---------------------------------------------------------------------------
 // Colors
 // ---------------------------------------------------------------------------
-export const palette = {
+export const lightPalette = {
   // Backgrounds & surfaces
   bg: '#FFFFFF',
   card: '#FFFFFF',
+  cardElevated: '#FFFFFF',
+  inputBg: '#FFFFFF',
   // Brand / ink
   dark: '#15301f',
   darkSoft: '#244732',
@@ -18,6 +20,25 @@ export const palette = {
   inkFaint: '#6d8177',
   line: '#d3d6d5',
   focus: '#3d7a57',
+  // Semantic action & chrome surfaces
+  heroBg: '#15301f',
+  heroBorder: 'transparent',
+  ctaBg: '#15301f',
+  ctaText: '#FFFFFF',
+  onPrimary: '#FFFFFF',
+  onInkBadge: '#FFFFFF',
+  dangerSolidBg: '#B23B2E',
+  onDangerSolid: '#FFFFFF',
+  pillActiveBg: '#F1F2F1',
+  toggleBg: '#EEF0EF',
+  toggleThumb: '#FFFFFF',
+  switchThumb: '#FFFFFF',
+  iconBtnBg: '#FFFFFF',
+  chartStroke: '#15301f',
+  chartFill: '#15301f',
+  chromeFade0: 'rgba(255, 255, 255, 0)',
+  chromeFade1: 'rgba(255, 255, 255, 0.36)',
+  chromeFade2: 'rgba(255, 255, 255, 0.84)',
   // Pastel accents (v2.1)
   blue: '#D6EEF9',
   yellow: '#FAEBB0',
@@ -36,20 +57,94 @@ export const palette = {
   // Badges / selos
   gold: '#E9B949',
   goldInk: '#5C4308',
-  // On-dark overlays (content inside #15301f hero cards)
-  onDarkSoft: 'rgba(255,255,255,0.72)' as const,
+  // On-dark overlays (content inside hero cards)
+  onDarkSoft: 'rgba(255,255,255,0.72)' as string,
   onDarkMid: '#b5c4bb',
   onDarkFaint: '#b5c4bb',
   onDarkMuted: '#b5c4bb',
-  onDarkSubtle: 'rgba(255,255,255,0.12)' as const,
-  onDarkTrack: 'rgba(255,255,255,0.15)' as const,
-  onDarkBorder: 'rgba(255,255,255,0.18)' as const,
+  onDarkSubtle: 'rgba(255,255,255,0.12)' as string,
+  onDarkTrack: 'rgba(255,255,255,0.15)' as string,
+  onDarkBorder: 'rgba(255,255,255,0.18)' as string,
   // Dashed empty badge outline
   dashedMuted: '#b5c4bb',
   // Modal scrims
-  scrim: 'rgba(0,0,0,0.47)' as const,
-  scrimHeavy: 'rgba(0,0,0,0.52)' as const,
+  scrim: 'rgba(0,0,0,0.47)' as string,
+  scrimHeavy: 'rgba(0,0,0,0.52)' as string,
+  isDark: false,
 };
+
+export const darkPalette: typeof lightPalette = {
+  // Backgrounds & surfaces (deep forest charcoal matching #15301F splash)
+  bg: '#0E1712',
+  card: '#16231C',
+  cardElevated: '#1C2C23',
+  inputBg: '#192820',
+  // Brand / ink
+  dark: '#265438',
+  darkSoft: '#1E432D',
+  black: '#000000',
+  ink: '#F2F6F3',
+  inkSoft: '#A3B5AA',
+  inkFaint: '#7E9487',
+  line: '#26382E',
+  focus: '#6ED197',
+  // Semantic action & chrome surfaces
+  heroBg: '#163322',
+  heroBorder: '#284C36',
+  ctaBg: '#2A5E3E',
+  ctaText: '#FFFFFF',
+  onPrimary: '#FFFFFF',
+  onInkBadge: '#FFFFFF',
+  dangerSolidBg: '#B23B2E',
+  onDangerSolid: '#FFFFFF',
+  pillActiveBg: '#203127',
+  toggleBg: '#1A2921',
+  toggleThumb: '#284635',
+  switchThumb: '#F2F6F3',
+  iconBtnBg: '#16231C',
+  chartStroke: '#6ED197',
+  chartFill: '#6ED197',
+  chromeFade0: 'rgba(14, 23, 18, 0)',
+  chromeFade1: 'rgba(14, 23, 18, 0.42)',
+  chromeFade2: 'rgba(14, 23, 18, 0.86)',
+  // Pastel accents (muted dark equivalents)
+  blue: '#1B3442',
+  yellow: '#3A3219',
+  // Neutral surface chips / pills
+  chipUrgent: '#1E2E25',
+  chipMuted: '#1E2E25',
+  // Semantic alerts (high-contrast on dark)
+  red: '#F27C6E',
+  redBg: '#341A18',
+  redLight: '#F5968A',
+  green: '#6ED197',
+  greenBg: '#163123',
+  amber: '#F5C451',
+  amberBg: '#33280E',
+  amberLight: '#F5C451',
+  // Badges / selos
+  gold: '#E9B949',
+  goldInk: '#2B1F04',
+  // On-dark overlays (content inside hero cards)
+  onDarkSoft: 'rgba(255,255,255,0.74)',
+  onDarkMid: '#b5c4bb',
+  onDarkFaint: '#b5c4bb',
+  onDarkMuted: '#b5c4bb',
+  onDarkSubtle: 'rgba(255,255,255,0.12)',
+  onDarkTrack: 'rgba(255,255,255,0.16)',
+  onDarkBorder: 'rgba(255,255,255,0.18)',
+  // Dashed empty badge outline
+  dashedMuted: '#4C6456',
+  // Modal scrims
+  scrim: 'rgba(0,0,0,0.68)',
+  scrimHeavy: 'rgba(0,0,0,0.78)',
+  isDark: true,
+};
+
+export type AppPalette = typeof lightPalette;
+
+/** Default static export kept for backwards compatibility with pure utilities */
+export const palette: AppPalette = lightPalette;
 
 // ---------------------------------------------------------------------------
 // Spacing scale (4-point grid)
@@ -149,5 +244,5 @@ export const touch = {
   duration: 120,
 } as const;
 
-const theme = { palette, spacing, radii, fontSize, fonts, shadows, layout, touch };
+const theme = { palette, lightPalette, darkPalette, spacing, radii, fontSize, fonts, shadows, layout, touch };
 export default theme;

@@ -9,7 +9,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MoreVertical, ArrowDown, ArrowUp, Plus } from 'lucide-react-native';
 import { router } from 'expo-router';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { ScreenTopBar, FadeScrollView, ActionRow, SectionTitle, Eyebrow, ScalePressable } from '@/components/ds';
 import { useToast } from '@/contexts/ToastContext';
 import { useWallet, TRANSACTION_LABELS, type WalletTransaction } from '@/hooks/useWallet';
@@ -27,6 +28,8 @@ function txLabel(tx: WalletTransaction): string {
 }
 
 export default function ContaScreen() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const topPad = Platform.OS === 'web' ? 16 : Math.max(insets.top, 8) + 6;
   const { data, isLoading, isError } = useWallet();
@@ -115,7 +118,7 @@ export default function ContaScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.bg },
   moreBtn: {
     width: 44,
@@ -127,7 +130,8 @@ const s = StyleSheet.create({
 
   heroCard: {
     borderRadius: radii.hero, marginHorizontal: spacing[4], marginBottom: 14,
-    padding: spacing[6], backgroundColor: C.dark,
+    padding: spacing[6], backgroundColor: C.heroBg,
+    borderWidth: C.isDark ? 1 : 0, borderColor: C.heroBorder,
   },
   bigValue: {
     fontFamily: fonts.display, fontSize: fontSize.hero,

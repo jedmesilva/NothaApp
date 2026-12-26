@@ -1,17 +1,15 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { palette as C, fonts, fontSize, spacing } from '@/constants/theme';
+import { fonts, fontSize, spacing, type AppPalette } from '@/constants/theme';
+import { useThemedStyles } from '@/contexts/ThemeContext';
 
 interface Props {
   title: string;
   subtitle?: string;
 }
 
-/**
- * Bloco de cabeçalho padronizado para telas de lista.
- * Rola junto com o ScrollView — fica logo abaixo da navBar fixa.
- */
 export function ScreenHeader({ title, subtitle }: Props) {
+  const s = useThemedStyles(makeStyles);
   return (
     <View style={s.header}>
       <Text style={s.title}>{title}</Text>
@@ -20,7 +18,7 @@ export function ScreenHeader({ title, subtitle }: Props) {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   header:   { paddingHorizontal: spacing[5], paddingTop: spacing[4], paddingBottom: spacing[3] },
   title:    { fontFamily: fonts.display, fontSize: fontSize['6xl'], lineHeight: 34, color: C.ink, letterSpacing: -0.6, marginBottom: 4, includeFontPadding: false },
   subtitle: { fontSize: fontSize['base+'], lineHeight: 21, color: C.inkSoft, fontFamily: fonts.regular },

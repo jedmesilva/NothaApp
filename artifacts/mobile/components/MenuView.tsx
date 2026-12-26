@@ -12,7 +12,8 @@ import {
   FileText,
 } from 'lucide-react-native';
 import { router } from 'expo-router';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
   CollapsingScreen,
   DarkCard,
@@ -39,6 +40,8 @@ export interface MenuViewProps {
 }
 
 export default function MenuView({ onBack }: MenuViewProps) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const { user, logout } = useAuth();
   const { showToast } = useToast();
@@ -149,7 +152,7 @@ export default function MenuView({ onBack }: MenuViewProps) {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   body: {
     paddingHorizontal: spacing[5],
     paddingTop: spacing[1],
@@ -177,7 +180,7 @@ const s = StyleSheet.create({
   avatarText: {
     fontFamily: fonts.display,
     fontSize: fontSize['3xl'],
-    color: C.ink,
+    color: '#15301f',
     includeFontPadding: false,
   },
   profileMeta: {

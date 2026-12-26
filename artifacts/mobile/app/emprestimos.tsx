@@ -8,7 +8,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SlidersHorizontal, X } from 'lucide-react-native';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { CollapsingScreen, Chip, ModalSheet, ScalePressable } from '@/components/ds';
 import { LoanCard } from '@/components/LoanCard';
 import { SearchBar } from '@/components/SearchBar';
@@ -58,6 +59,8 @@ function groupByDay(loans: Emprestimo[]): Group[] {
 // ─── tela ────────────────────────────────────────────────────────────────────
 
 export default function EmprestimosScreen() {
+  const { colors: C } = useTheme();
+  const st = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const { filter } = useLocalSearchParams<{ filter?: string }>();
   const initialFilter = filter && FILTERS.some((f) => f.key === filter) ? filter : 'todos';
@@ -103,7 +106,7 @@ export default function EmprestimosScreen() {
             style={[st.filterBtn, filtersActive && st.filterBtnActive]}
             onPress={openModal}
           >
-            <SlidersHorizontal size={18} color={filtersActive ? '#fff' : C.ink} strokeWidth={2} />
+            <SlidersHorizontal size={18} color={filtersActive ? C.ctaText : C.ink} strokeWidth={2} />
             {filtersActive && <View style={st.filterBadge} />}
           </ScalePressable>
         </View>
@@ -184,13 +187,13 @@ export default function EmprestimosScreen() {
   );
 }
 
-const st = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
 
   searchRow:      { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: spacing[4], marginBottom: spacing[4] },
   searchField:    { flex: 1, minWidth: 0 },
   filterBtn:      { width: 46, height: 46, borderRadius: radii.full, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
-  filterBtnActive:{ backgroundColor: C.dark, borderColor: C.dark },
-  filterBadge:    { position: 'absolute', top: 7, right: 7, width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff', borderWidth: 1.5, borderColor: C.dark },
+  filterBtnActive:{ backgroundColor: C.ctaBg, borderColor: C.ctaBg },
+  filterBadge:    { position: 'absolute', top: 7, right: 7, width: 8, height: 8, borderRadius: 4, backgroundColor: C.ctaText, borderWidth: 1.5, borderColor: C.ctaBg },
 
   cardsList:    { paddingHorizontal: spacing[4], gap: 12 },
   emptyState:   { textAlign: 'center', paddingVertical: 60, color: C.inkFaint, fontSize: fontSize.md, fontFamily: fonts.regular },
@@ -210,6 +213,6 @@ const st = StyleSheet.create({
   modalFooter:       { flexDirection: 'row', gap: 10, marginTop: 6 },
   footerBtnGhost:    { flex: 1, height: 54, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.line, backgroundColor: C.card },
   footerBtnGhostText:{ fontSize: fontSize['lg+'], fontFamily: fonts.semibold, color: C.ink },
-  footerBtnSolid:    { flex: 2, height: 54, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center', backgroundColor: C.dark },
-  footerBtnSolidText:{ fontSize: fontSize['lg+'], fontFamily: fonts.semibold, color: '#fff' },
+  footerBtnSolid:    { flex: 2, height: 54, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center', backgroundColor: C.ctaBg },
+  footerBtnSolidText:{ fontSize: fontSize['lg+'], fontFamily: fonts.semibold, color: C.ctaText },
 });

@@ -1,32 +1,14 @@
 /**
- * PoolBar — labelled progress bar used throughout the app for:
- *  - captação progress  (how much of a loan has been funded)
- *  - pagamento progress (how much of a loan has been paid)
- *  - limite utilizado   (credit limit usage)
- *
- * Supports:
- *  - Single segment (simple fill)
- *  - Two segments (captado + minha posição)
- *  - light / dark context (inverts track & fill colors)
- *
- * Usage:
- *   <PoolBar
- *     label="CAPTAÇÃO DO PEDIDO"
- *     headLeft="62% captado"
- *     headRight="R$ 3.100 de R$ 5.000"
- *     segments={[{ pct: 62, variant: 'primary' }, { pct: 10, variant: 'secondary' }]}
- *     context="light"
- *     footer={<PoolLegend items={[...]} />}
- *   />
+ * PoolBar / PoolLegend / ThinBar — progress bars with dynamic light & dark colors.
  */
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
-import { palette as C, fontSize, fonts, radii } from '@/constants/theme';
+import { fontSize, fonts, radii } from '@/constants/theme';
+import { useTheme } from '@/contexts/ThemeContext';
 import { DetailLabel } from './Typography';
 
 export type PoolSegment = {
   pct: number;
-  /** primary = solid ink/white; secondary = faint/stripe */
   variant: 'primary' | 'secondary';
 };
 
@@ -49,6 +31,7 @@ export function PoolBar({
   footer,
   style,
 }: Props) {
+  const { colors: C } = useTheme();
   const dark = context === 'dark';
 
   const trackBg = dark ? C.onDarkBorder : C.line;
@@ -91,7 +74,6 @@ export function PoolBar({
   );
 }
 
-/** Small dot-legend row shown beneath the progress bar */
 export function PoolLegend({
   items,
   context = 'light',
@@ -101,6 +83,7 @@ export function PoolLegend({
   context?: 'light' | 'dark';
   style?: ViewStyle;
 }) {
+  const { colors: C } = useTheme();
   const defaultColor = context === 'dark' ? 'rgba(255,255,255,0.6)' : C.inkSoft;
   return (
     <View style={[s.legend, style]}>
@@ -122,7 +105,6 @@ export function PoolLegend({
   );
 }
 
-/** Thin progress track — variant for the credit-limit card (no label/head) */
 export function ThinBar({
   pct,
   context = 'dark',
@@ -132,6 +114,7 @@ export function ThinBar({
   context?: 'light' | 'dark';
   style?: ViewStyle;
 }) {
+  const { colors: C } = useTheme();
   const dark = context === 'dark';
   const fillColor = dark
     ? pct >= 100

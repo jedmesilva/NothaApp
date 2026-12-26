@@ -1,10 +1,5 @@
 /**
  * Button primitives — Notha DS v2.1 (pill radius, 54px height, Plus Jakarta Sans 600).
- *
- *  PrimaryButton  — full-width CTA on dark hero cards (white bg / #15301f text)
- *  DarkButton     — full-width CTA on light screens (#15301f bg / white text)
- *  GhostButton    — outlined button (1px #d3d6d5 border) or filled (#EEF0EF)
- *  ActionButton   — pill action button (icon + label, flex-1)
  */
 import React from 'react';
 import {
@@ -29,7 +24,8 @@ import {
   AlertTriangle,
   Info,
 } from 'lucide-react-native';
-import { palette as C, radii, fontSize, fonts, layout } from '@/constants/theme';
+import { radii, fontSize, fonts, layout, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
 function renderLucideOrNamed(
   icon: LucideIcon | string | undefined,
@@ -56,9 +52,6 @@ function renderLucideOrNamed(
   return <Comp size={size} color={color} strokeWidth={2} />;
 }
 
-// ---------------------------------------------------------------------------
-// PrimaryButton — white pill on #15301f dark hero card
-// ---------------------------------------------------------------------------
 type PrimaryButtonProps = {
   label: string;
   onPress?: () => void;
@@ -66,6 +59,7 @@ type PrimaryButtonProps = {
   style?: ViewStyle;
 };
 export function PrimaryButton({ label, onPress, disabled, style }: PrimaryButtonProps) {
+  const s = useThemedStyles(makeStyles);
   return (
     <ScalePressable
       style={[s.primary, disabled && s.primaryDisabled, style]}
@@ -78,9 +72,6 @@ export function PrimaryButton({ label, onPress, disabled, style }: PrimaryButton
   );
 }
 
-// ---------------------------------------------------------------------------
-// DarkButton — #15301f pill CTA on light screens
-// ---------------------------------------------------------------------------
 type DarkButtonProps = {
   label: string;
   onPress?: () => void;
@@ -99,6 +90,8 @@ export function DarkButton({
   variant = 'dark',
   style,
 }: DarkButtonProps) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const isDisabled = disabled || loading;
   return (
     <ScalePressable
@@ -114,18 +107,15 @@ export function DarkButton({
       accessibilityRole="button"
     >
       {loading ? (
-        <ActivityIndicator size="small" color="#fff" />
+        <ActivityIndicator size="small" color={C.ctaText} />
       ) : (
-        renderLucideOrNamed(icon, 18, '#fff')
+        renderLucideOrNamed(icon, 18, C.ctaText)
       )}
       <Text style={s.darkText}>{label}</Text>
     </ScalePressable>
   );
 }
 
-// ---------------------------------------------------------------------------
-// GhostButton — bordered outline (#d3d6d5) or soft filled (#EEF0EF) pill
-// ---------------------------------------------------------------------------
 type GhostButtonProps = {
   label: string;
   onPress?: () => void;
@@ -144,6 +134,8 @@ export function GhostButton({
   style,
   textStyle,
 }: GhostButtonProps) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   return (
     <ScalePressable
       style={[s.ghost, filled && s.ghostFilled, disabled && s.ghostDisabled, style]}
@@ -157,18 +149,16 @@ export function GhostButton({
   );
 }
 
-// ---------------------------------------------------------------------------
-// ActionButton — Sacar / Depositar (icon + label pill, fills available space)
-// ---------------------------------------------------------------------------
 type ActionButtonProps = {
   icon: LucideIcon | string;
   label: string;
   onPress?: () => void;
-  /** 'light' = soft neutral bg on a white card; 'dark' = semi-transparent on dark card */
   context?: 'light' | 'dark';
   style?: ViewStyle;
 };
 export function ActionButton({ icon, label, onPress, context = 'light', style }: ActionButtonProps) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const dark = context === 'dark';
   return (
     <ScalePressable
@@ -182,15 +172,13 @@ export function ActionButton({ icon, label, onPress, context = 'light', style }:
   );
 }
 
-// ---------------------------------------------------------------------------
-// ActionRow — convenience wrapper for two ActionButtons side by side
-// ---------------------------------------------------------------------------
 type ActionRowProps = {
   left: Omit<ActionButtonProps, 'style'>;
   right: Omit<ActionButtonProps, 'style'>;
   style?: ViewStyle;
 };
 export function ActionRow({ left, right, style }: ActionRowProps) {
+  const s = useThemedStyles(makeStyles);
   return (
     <View style={[s.row, style]}>
       <ActionButton {...left} style={{ flex: 1 }} />
@@ -199,13 +187,12 @@ export function ActionRow({ left, right, style }: ActionRowProps) {
   );
 }
 
-const s = StyleSheet.create({
-  // PrimaryButton
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   primary: {
     width: '100%',
     height: layout.buttonHeight,
     borderRadius: radii.full,
-    backgroundColor: '#fff',
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 20,
@@ -214,12 +201,11 @@ const s = StyleSheet.create({
   primaryText: {
     fontSize: fontSize['lg+'],
     fontFamily: fonts.semibold,
-    color: C.dark,
+    color: '#15301f',
     includeFontPadding: false,
   },
   primaryTextDisabled: { color: 'rgba(255,255,255,0.5)' },
 
-  // DarkButton
   dark: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -228,19 +214,18 @@ const s = StyleSheet.create({
     minHeight: layout.buttonHeight,
     paddingHorizontal: 20,
     borderRadius: radii.full,
-    backgroundColor: C.dark,
+    backgroundColor: C.ctaBg,
   },
-  darkSuccess: { backgroundColor: C.green },
+  darkSuccess: { backgroundColor: C.isDark ? '#2A6342' : C.green },
   darkDisabled: { opacity: 0.45 },
   darkLoading: { opacity: 0.72 },
   darkText: {
     fontSize: fontSize['lg+'],
     fontFamily: fonts.semibold,
-    color: '#fff',
+    color: C.ctaText,
     includeFontPadding: false,
   },
 
-  // GhostButton
   ghost: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -270,7 +255,6 @@ const s = StyleSheet.create({
     color: C.ink,
   },
 
-  // ActionButton
   action: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -285,6 +269,5 @@ const s = StyleSheet.create({
   actionDark:  { backgroundColor: C.onDarkSubtle },
   actionText:  { fontSize: fontSize.md, fontFamily: fonts.semibold, includeFontPadding: false },
 
-  // ActionRow
   row: { flexDirection: 'row', gap: 10 },
 });

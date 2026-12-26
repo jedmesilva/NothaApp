@@ -8,7 +8,8 @@ import { router } from 'expo-router';
 import { formatBRL } from '@/data/loans';
 import type { Oferta } from '@/data/ofertas';
 import { useInvestorOffers, useRespondToOffer } from '@/hooks/useInvestorOffers';
-import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { PoolBar, PoolLegend, Chip, ModalSheet, DarkButton, GhostButton, Eyebrow, DetailLabel, StatusBadge, ScalePressable } from '@/components/ds';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SearchBar } from '@/components/SearchBar';
@@ -36,6 +37,8 @@ const CICLO_KEY: Record<string, string> = {
 };
 
 export default function OfertasView() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const { showToast } = useToast();
   const { setInvestirTab } = useArea();
   const { contentTopInset, contentBottomInset } = useTabContentInsets();
@@ -148,7 +151,7 @@ export default function OfertasView() {
               onPress={openModal}
               accessibilityLabel="Filtrar ofertas"
             >
-              <SlidersHorizontal size={18} color={filtersActive ? '#fff' : C.ink} strokeWidth={2} />
+              <SlidersHorizontal size={18} color={filtersActive ? C.ctaText : C.ink} strokeWidth={2} />
               {filtersActive && <View style={s.filterBadge} />}
             </ScalePressable>
           </View>
@@ -222,7 +225,7 @@ export default function OfertasView() {
                     onPress={(e) => { e.stopPropagation?.(); handleAceitar(o); }}
                     disabled={isResponding}
                   >
-                    <Check size={18} color="#fff" strokeWidth={2.5} />
+                    <Check size={18} color={C.ctaText} strokeWidth={2.5} />
                     <Text style={s.aceitarBtnText}>Aceitar oferta</Text>
                   </ScalePressable>
                 </ScalePressable>
@@ -280,15 +283,15 @@ export default function OfertasView() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   screen:    { flex: 1, width: '100%', backgroundColor: C.bg, overflow: 'hidden' },
   innerContainer: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
 
   searchRow:      { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: spacing[4], marginBottom: spacing[4] },
   searchField:    { flex: 1, minWidth: 0 },
   filterBtn:      { width: 46, height: 46, borderRadius: radii.full, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  filterBtnActive:{ backgroundColor: C.dark, borderColor: C.dark },
-  filterBadge:    { position: 'absolute', top: 7, right: 7, width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff', borderWidth: 1.5, borderColor: C.dark },
+  filterBtnActive:{ backgroundColor: C.ctaBg, borderColor: C.ctaBg },
+  filterBadge:    { position: 'absolute', top: 7, right: 7, width: 8, height: 8, borderRadius: 4, backgroundColor: C.ctaText, borderWidth: 1.5, borderColor: C.ctaBg },
 
   list:      { flexGrow: 1 },
   cardsList: { gap: 12, paddingHorizontal: spacing[4] },
@@ -301,8 +304,8 @@ const s = StyleSheet.create({
   heroCaption:  { fontSize: fontSize['sm+'], color: C.inkSoft, fontFamily: fonts.regular, marginBottom: 14 },
   metricDivider:{ height: 1, backgroundColor: C.line, marginBottom: 20 },
 
-  aceitarBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, height: layout.buttonHeight, paddingHorizontal: 20, borderRadius: radii.full, backgroundColor: C.dark },
-  aceitarBtnText: { fontSize: fontSize['lg+'], fontFamily: fonts.semibold, color: '#fff' },
+  aceitarBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, height: layout.buttonHeight, paddingHorizontal: 20, borderRadius: radii.full, backgroundColor: C.ctaBg },
+  aceitarBtnText: { fontSize: fontSize['lg+'], fontFamily: fonts.semibold, color: C.ctaText },
 
   modalHeader:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing[5] },
   modalTitle:        { fontFamily: fonts.display, fontSize: fontSize.xl, color: C.ink },

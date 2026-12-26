@@ -22,7 +22,8 @@ import { useOfertaOverlay } from '@/contexts/OfertaOverlayContext';
 import { useRespondToOffer } from '@/hooks/useInvestorOffers';
 import { useToast } from '@/contexts/ToastContext';
 import { useArea } from '@/contexts/AreaContext';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { OfferPaymentHint } from '@/components/OfferPaymentHint';
 import { PoolBar, PoolLegend, Eyebrow, DetailLabel, ScalePressable } from '@/components/ds';
 import { useAdjustedAmounts } from '@/contexts/AdjustedAmountsContext';
@@ -38,6 +39,8 @@ const formatBRL = (v: number) =>
   v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function GlobalOfertaOverlay() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const { activeOffer, dismiss } = useOfertaOverlay();
   const { mutateAsync: respond } = useRespondToOffer();
   const { showToast }            = useToast();
@@ -232,7 +235,7 @@ export default function GlobalOfertaOverlay() {
 
         {/* Accept button — pinned at bottom */}
         <ScalePressable style={s.acceptBtn} onPress={handleAccept}>
-          <Check size={18} color="#fff" strokeWidth={2.5} />
+          <Check size={18} color={C.ctaText} strokeWidth={2.5} />
           <Text style={s.acceptBtnText}>Aceitar oferta</Text>
         </ScalePressable>
       </Animated.View>
@@ -240,7 +243,7 @@ export default function GlobalOfertaOverlay() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   scrim: {
     backgroundColor: C.scrimHeavy,
     justifyContent: 'flex-end',
@@ -337,8 +340,8 @@ const s = StyleSheet.create({
     gap: 8,
     paddingVertical: 18,
     borderRadius: radii.lg,
-    backgroundColor: C.dark,
+    backgroundColor: C.ctaBg,
     marginTop: spacing[2],
   },
-  acceptBtnText: { fontSize: fontSize.md, fontFamily: fonts.bold, color: '#fff' },
+  acceptBtnText: { fontSize: fontSize.md, fontFamily: fonts.bold, color: C.ctaText },
 });

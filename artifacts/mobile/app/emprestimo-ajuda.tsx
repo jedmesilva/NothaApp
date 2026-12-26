@@ -14,7 +14,8 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { CollapsingScreen, ConfirmDialog, ScalePressable } from '@/components/ds';
 import { useCancelLoan } from '@/hooks/useLoans';
 
@@ -28,6 +29,8 @@ type HelpOption = {
 };
 
 export default function EmprestimoAjudaScreen() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
 
   const params = useLocalSearchParams<{
     id: string;
@@ -164,7 +167,7 @@ export default function EmprestimoAjudaScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   section:      { marginHorizontal: spacing[4], marginBottom: spacing[4] },
   sectionLabel: { fontSize: fontSize.base, fontFamily: fonts.bold, color: C.ink, paddingHorizontal: 4, paddingBottom: 10 },
 

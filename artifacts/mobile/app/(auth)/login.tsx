@@ -21,14 +21,8 @@ import { useAuthDraft } from '@/contexts/AuthDraftContext';
 import { useToast } from '@/contexts/ToastContext';
 import { apiFetch } from '@/lib/apiClient';
 import { ModalSheet, ScalePressable } from '@/components/ds';
-import { fonts, palette as C } from '@/constants/theme';
-
-const BRAND_INK = '#15301f';
-const BORDER_COLOR = '#d3d6d5';
-const DIVIDER_COLOR = '#dde0de';
-const MUTED_GREEN = '#526a5e';
-const TERMS_COLOR = '#55695f';
-const PLACEHOLDER_COLOR = '#8f95a3';
+import { fonts, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
 const AUTH_LOGO = require('@/assets/images/auth-logo.png');
 const AUTH_ART = require('@/assets/images/auth-art.jpg');
@@ -57,6 +51,8 @@ function GoogleIcon() {
 }
 
 export default function LoginScreen() {
+  const { colors: C, isDark } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const { email, setEmail } = useAuthDraft();
@@ -136,7 +132,7 @@ export default function LoginScreen() {
       style={s.kav}
       behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}
     >
-      <StatusBar style="dark" />
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <ScrollView
         style={s.screen}
         contentContainerStyle={[
@@ -150,7 +146,7 @@ export default function LoginScreen() {
         <View style={s.col}>
           <Image
             source={AUTH_LOGO}
-            style={s.logo}
+            style={[s.logo, isDark && { tintColor: '#FFFFFF' }]}
             resizeMode="contain"
             accessibilityLabel="Notha"
           />
@@ -189,14 +185,14 @@ export default function LoginScreen() {
             ]}
           >
             <View style={s.inputIconWrap}>
-              <Mail size={19} color={BRAND_INK} strokeWidth={2} />
+              <Mail size={19} color={C.ink} strokeWidth={2} />
             </View>
             <TextInput
               ref={emailRef}
               style={s.emailInput}
               placeholder="Digite seu e-mail"
-              placeholderTextColor={PLACEHOLDER_COLOR}
-              selectionColor={BRAND_INK}
+              placeholderTextColor={C.inkFaint}
+              selectionColor={C.ink}
               multiline={false}
               numberOfLines={1}
               value={email}
@@ -239,7 +235,7 @@ export default function LoginScreen() {
             onPress={handlePhone}
             accessibilityRole="button"
           >
-            <Phone size={18} color={BRAND_INK} strokeWidth={2} />
+            <Phone size={18} color={C.ink} strokeWidth={2} />
             <Text style={s.phoneBtnText}>Continuar com telefone</Text>
           </ScalePressable>
 
@@ -260,7 +256,7 @@ export default function LoginScreen() {
       <ModalSheet
         visible={legalDoc !== null}
         onClose={() => setLegalDoc(null)}
-        bgColor="#FFFFFF"
+        bgColor={C.cardElevated}
       >
         <View style={s.sheetHeader}>
           <Text style={s.sheetTitle}>
@@ -272,7 +268,7 @@ export default function LoginScreen() {
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             accessibilityLabel="Fechar"
           >
-            <X size={20} color={BRAND_INK} strokeWidth={2} />
+            <X size={20} color={C.ink} strokeWidth={2} />
           </ScalePressable>
         </View>
         <Text style={s.sheetBody}>
@@ -285,14 +281,14 @@ export default function LoginScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   kav: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: C.bg,
   },
   screen: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: C.bg,
   },
   content: {
     paddingHorizontal: 20,
@@ -317,7 +313,7 @@ const s = StyleSheet.create({
     borderRadius: 32,
     marginTop: 22,
     overflow: 'hidden',
-    backgroundColor: '#DDE4EA',
+    backgroundColor: C.card,
   },
   arte: {
     width: '100%',
@@ -329,7 +325,7 @@ const s = StyleSheet.create({
     fontSize: 38,
     lineHeight: 45,
     letterSpacing: -1,
-    color: BRAND_INK,
+    color: C.ink,
     includeFontPadding: false,
   },
   sloganCompact: {
@@ -340,7 +336,7 @@ const s = StyleSheet.create({
     marginTop: 26,
     height: 60,
     borderRadius: 999,
-    backgroundColor: '#000000',
+    backgroundColor: C.isDark ? '#FFFFFF' : '#000000',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -349,7 +345,7 @@ const s = StyleSheet.create({
   googleBtnText: {
     fontFamily: fonts.semibold,
     fontSize: 16.5,
-    color: '#FFFFFF',
+    color: C.isDark ? '#0E1712' : '#FFFFFF',
     includeFontPadding: false,
   },
   ouRow: {
@@ -361,12 +357,12 @@ const s = StyleSheet.create({
   ouLine: {
     flex: 1,
     height: 1,
-    backgroundColor: DIVIDER_COLOR,
+    backgroundColor: C.line,
   },
   ouText: {
     fontFamily: fonts.regular,
     fontSize: 14,
-    color: MUTED_GREEN,
+    color: C.inkSoft,
     includeFontPadding: false,
   },
   emailWrap: {
@@ -377,12 +373,12 @@ const s = StyleSheet.create({
     paddingLeft: 20,
     paddingRight: 6,
     borderWidth: 1,
-    borderColor: BORDER_COLOR,
+    borderColor: C.line,
     borderRadius: 999,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: C.inputBg,
   },
   emailWrapFocused: {
-    borderColor: BRAND_INK,
+    borderColor: C.focus,
   },
   emailWrapError: {
     borderColor: C.red,
@@ -400,7 +396,7 @@ const s = StyleSheet.create({
     height: '100%',
     fontFamily: fonts.regular,
     fontSize: 16,
-    color: BRAND_INK,
+    color: C.ink,
     paddingVertical: 0,
     margin: 0,
     includeFontPadding: false,
@@ -411,7 +407,7 @@ const s = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 23,
-    backgroundColor: BRAND_INK,
+    backgroundColor: C.ctaBg,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -427,9 +423,9 @@ const s = StyleSheet.create({
     marginTop: 12,
     height: 60,
     borderWidth: 1,
-    borderColor: BORDER_COLOR,
+    borderColor: C.line,
     borderRadius: 999,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: C.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -438,7 +434,7 @@ const s = StyleSheet.create({
   phoneBtnText: {
     fontFamily: fonts.semibold,
     fontSize: 16.5,
-    color: BRAND_INK,
+    color: C.ink,
     includeFontPadding: false,
   },
   termos: {
@@ -447,11 +443,11 @@ const s = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: 12.5,
     lineHeight: 17,
-    color: TERMS_COLOR,
+    color: C.inkSoft,
   },
   termosLink: {
     fontFamily: fonts.medium,
-    color: BRAND_INK,
+    color: C.ink,
   },
   sheetHeader: {
     flexDirection: 'row',
@@ -462,12 +458,12 @@ const s = StyleSheet.create({
   sheetTitle: {
     fontFamily: fonts.semibold,
     fontSize: 18,
-    color: BRAND_INK,
+    color: C.ink,
   },
   sheetBody: {
     fontFamily: fonts.regular,
     fontSize: 14,
     lineHeight: 21,
-    color: TERMS_COLOR,
+    color: C.inkSoft,
   },
 });

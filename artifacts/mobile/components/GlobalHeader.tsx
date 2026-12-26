@@ -21,13 +21,16 @@ import {
 } from '@/contexts/AreaContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNotifications } from '@/hooks/useNotifications';
-import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { ScalePressable } from '@/components/ds';
 
 const TOGGLE_PADDING = 3;
 const TOGGLE_MAX_W = 264;
 
 export default function GlobalHeader() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const { topPad } = useTabContentInsets();
   const { width: windowWidth } = useWindowDimensions();
   const { area, scrollProgress, scrollToArea, openPanel } = useArea();
@@ -58,12 +61,12 @@ export default function GlobalHeader() {
   }));
 
   const creditoLabelStyle = useAnimatedStyle(() => ({
-    color: interpolateColor(scrollProgress.value, [0, 1], ['#FFFFFF', C.inkSoft]),
-  }));
+    color: interpolateColor(scrollProgress.value, [0, 1], [C.ctaText, C.inkSoft]),
+  }), [C.ctaText, C.inkSoft]);
 
   const investirLabelStyle = useAnimatedStyle(() => ({
-    color: interpolateColor(scrollProgress.value, [0, 1], [C.inkSoft, '#FFFFFF']),
-  }));
+    color: interpolateColor(scrollProgress.value, [0, 1], [C.inkSoft, C.ctaText]),
+  }), [C.ctaText, C.inkSoft]);
 
   return (
     <View style={s.wrapper} pointerEvents="box-none">
@@ -130,12 +133,7 @@ export default function GlobalHeader() {
 
       <View style={s.fadeWrap} pointerEvents="none">
         <LinearGradient
-          colors={[
-            '#FFFFFF',
-            'rgba(255, 255, 255, 0.84)',
-            'rgba(255, 255, 255, 0.36)',
-            'rgba(255, 255, 255, 0)',
-          ]}
+          colors={[C.bg, C.chromeFade2, C.chromeFade1, C.chromeFade0]}
           locations={[0, 0.32, 0.68, 1]}
           style={StyleSheet.absoluteFillObject}
         />
@@ -144,7 +142,7 @@ export default function GlobalHeader() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   wrapper: {
     position: 'absolute',
     top: 0,
@@ -175,13 +173,13 @@ const s = StyleSheet.create({
     width: layout.headerButtonSize,
     height: layout.headerButtonSize,
     borderRadius: layout.headerButtonSize / 2,
-    backgroundColor: C.dark,
+    backgroundColor: C.ctaBg,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
   },
   avatarText: {
-    color: '#fff',
+    color: C.ctaText,
     fontFamily: fonts.display,
     fontSize: fontSize.lg,
     includeFontPadding: false,
@@ -211,7 +209,7 @@ const s = StyleSheet.create({
     bottom: TOGGLE_PADDING,
     left: TOGGLE_PADDING,
     borderRadius: radii.full,
-    backgroundColor: C.dark,
+    backgroundColor: C.ctaBg,
   },
   tabBtn: {
     flex: 1,

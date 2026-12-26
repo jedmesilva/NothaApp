@@ -8,7 +8,8 @@ import {
 } from 'react-native';
 import { ArrowDown, ArrowUp, Plus } from 'lucide-react-native';
 import { router } from 'expo-router';
-import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { ActionRow, SectionTitle, Eyebrow } from '@/components/ds';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useWallet, TRANSACTION_LABELS, type WalletTransaction } from '@/hooks/useWallet';
@@ -27,6 +28,8 @@ function txLabel(tx: WalletTransaction): string {
 }
 
 export default function SaldoView() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const { contentTopInset, contentBottomInset } = useTabContentInsets();
   const { data, isLoading, isError } = useWallet();
 
@@ -107,7 +110,7 @@ export default function SaldoView() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   scroll:        { flex: 1, width: '100%', backgroundColor: C.bg },
   scrollContent: { flexGrow: 1, paddingBottom: spacing[6] },
   inner: {
@@ -121,7 +124,9 @@ const s = StyleSheet.create({
     marginHorizontal: spacing[4],
     marginBottom: 14,
     padding: spacing[6],
-    backgroundColor: C.dark,
+    backgroundColor: C.heroBg,
+    borderWidth: C.isDark ? 1 : 0,
+    borderColor: C.heroBorder,
   },
   bigValue: {
     fontFamily: fonts.display,

@@ -13,7 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TrendingUp, Clock, ChevronRight } from 'lucide-react-native';
 import Svg, { Path, Circle, Defs, LinearGradient as SvgLinearGradient, Stop } from 'react-native-svg';
 import { formatBRL } from '@/data/loans';
-import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { DarkCard, LightCard, ThinBar, Chip, SectionTitle, Eyebrow, BigValue, ScalePressable } from '@/components/ds';
 import { useAuth } from '@/contexts/AuthContext';
 import { useArea, useTabContentInsets } from '@/contexts/AreaContext';
@@ -56,6 +57,9 @@ function formatDateInput(raw: string): string {
 }
 
 export default function CarteiraView() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
+  const g = useThemedStyles(makeGateStyles);
   const { width: windowWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [chartBoxW, setChartBoxW]   = useState(0);
@@ -368,14 +372,14 @@ export default function CarteiraView() {
                       <Svg width={chartW} height={chartH}>
                         <Defs>
                           <SvgLinearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
-                            <Stop offset="0%"   stopColor={C.dark} stopOpacity="0.16" />
-                            <Stop offset="100%" stopColor={C.dark} stopOpacity="0" />
+                            <Stop offset="0%"   stopColor={C.chartFill} stopOpacity={C.isDark ? '0.24' : '0.16'} />
+                            <Stop offset="100%" stopColor={C.chartFill} stopOpacity="0" />
                           </SvgLinearGradient>
                         </Defs>
                         <Path d={areaPath} fill="url(#fill)" />
-                        <Path d={linePath} fill="none" stroke={C.dark} strokeWidth="2.5" strokeLinecap="round" />
+                        <Path d={linePath} fill="none" stroke={C.chartStroke} strokeWidth="2.5" strokeLinecap="round" />
                         {points.length > 0 && (
-                          <Circle cx={points[points.length - 1].x} cy={points[points.length - 1].y} r={4} fill={C.dark} stroke="#fff" strokeWidth={2} />
+                          <Circle cx={points[points.length - 1].x} cy={points[points.length - 1].y} r={4} fill={C.chartStroke} stroke={C.card} strokeWidth={2} />
                         )}
                       </Svg>
                       <View style={s.axisLabels}>
@@ -397,19 +401,19 @@ export default function CarteiraView() {
   );
 }
 
-const g = StyleSheet.create({
+const makeGateStyles = (C: AppPalette) => StyleSheet.create({
   center:     { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg },
   wrap:       { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28, backgroundColor: C.bg },
   iconWrap:   { width: 64, height: 64, borderRadius: 32, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center', marginBottom: spacing[5] },
   title:      { fontFamily: fonts.display, fontSize: fontSize['3xl'], color: C.ink, letterSpacing: -0.2, marginBottom: 10, textAlign: 'center' },
   body:       { fontSize: fontSize['base+'], color: C.inkSoft, fontFamily: fonts.regular, textAlign: 'center', lineHeight: 22, marginBottom: 28 },
-  btn:        { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, borderRadius: radii.full, backgroundColor: C.dark, height: layout.buttonHeight },
+  btn:        { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, borderRadius: radii.full, backgroundColor: C.ctaBg, height: layout.buttonHeight },
   btnDisabled:{ opacity: 0.45 },
-  btnText:    { fontSize: fontSize['lg+'], fontFamily: fonts.semibold, color: '#fff' },
+  btnText:    { fontSize: fontSize['lg+'], fontFamily: fonts.semibold, color: C.ctaText },
   errorText:  { marginTop: spacing[3], fontSize: fontSize.sm, color: C.red, fontFamily: fonts.regular, textAlign: 'center' },
 });
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   screen: { flex: 1, width: '100%', backgroundColor: C.bg, overflow: 'hidden' },
   scroll: { flex: 1, width: '100%' },
   scrollContent: { flexGrow: 1 },
@@ -438,7 +442,7 @@ const s = StyleSheet.create({
   dateRangeRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 18, gap: 10 },
   dateInputWrap:  { flex: 1, minWidth: 0 },
   dateInputLabel: { fontSize: fontSize['2xs'], fontFamily: fonts.semibold, color: C.inkFaint, letterSpacing: 0.2, textTransform: 'uppercase', marginBottom: 6 },
-  dateInput:      { height: 46, borderRadius: radii.full, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, paddingHorizontal: 16, paddingVertical: 0, margin: 0, fontSize: fontSize.md, fontFamily: fonts.medium, color: C.ink, includeFontPadding: false, textAlignVertical: 'center', outlineWidth: 0 } as any,
+  dateInput:      { height: 46, borderRadius: radii.full, backgroundColor: C.inputBg, borderWidth: 1, borderColor: C.line, paddingHorizontal: 16, paddingVertical: 0, margin: 0, fontSize: fontSize.md, fontFamily: fonts.medium, color: C.ink, includeFontPadding: false, textAlignVertical: 'center', outlineWidth: 0 } as any,
   dateRangeSep:   { width: 12, height: 1.5, backgroundColor: C.line, marginTop: 18 },
   customEmptyHint: { fontSize: fontSize.base, color: C.inkFaint, fontFamily: fonts.regular, textAlign: 'center', paddingVertical: 24 },
 });

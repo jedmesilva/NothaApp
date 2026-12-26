@@ -1,12 +1,5 @@
 /**
  * ScreenLayout primitives — consistent flat screen chrome and bottom CTA bar.
- *
- *  ScreenContainer  — full-screen C.bg wrapper with safe-area top inset
- *  ScreenTopBar     — compact fixed 17px header (back button / slots + title)
- *  CollapsingScreen — 28px large scrolling title that fades into a compact
- *                     52px fixed borderless header with gradient fade
- *  FadeScrollView   — ScrollView with smooth top transparent-to-opaque fade
- *  BottomActionBar  — fixed bottom action bar with hairline border + safe-area inset
  */
 import React from 'react';
 import {
@@ -29,12 +22,13 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 import {
-  palette as C,
   fonts,
   fontSize,
   layout,
   spacing,
+  type AppPalette,
 } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { BackButton } from './BackButton';
 
 type ScreenContainerProps = {
@@ -48,6 +42,7 @@ export function ScreenContainer({
   style,
   withTopInset = true,
 }: ScreenContainerProps) {
+  const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const topPad = withTopInset ? (Platform.OS === 'web' ? 20 : insets.top) : 0;
 
@@ -75,6 +70,7 @@ export function ScreenTopBar({
   centered = false,
   style,
 }: ScreenTopBarProps) {
+  const s = useThemedStyles(makeStyles);
   const leftNode = left ?? (onBack ? <BackButton onPress={onBack} /> : null);
 
   return (
@@ -134,6 +130,8 @@ export function CollapsingScreen({
   withTopInset = true,
   children,
 }: CollapsingScreenProps) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const topPad = withTopInset ? (Platform.OS === 'web' ? 20 : insets.top) : 0;
   const scrollY = useSharedValue(0);
@@ -202,12 +200,7 @@ export function CollapsingScreen({
         </View>
         <View style={s.headerFadeSkirt} pointerEvents="none">
           <LinearGradient
-            colors={[
-              '#FFFFFF',
-              'rgba(255, 255, 255, 0.84)',
-              'rgba(255, 255, 255, 0.36)',
-              'rgba(255, 255, 255, 0)',
-            ]}
+            colors={[C.bg, C.chromeFade2, C.chromeFade1, C.chromeFade0]}
             locations={[0, 0.32, 0.68, 1]}
             style={StyleSheet.absoluteFillObject}
           />
@@ -237,6 +230,8 @@ export const FadeScrollView = React.forwardRef<ScrollView, FadeScrollViewProps>(
     },
     ref,
   ) {
+    const { colors: C } = useTheme();
+    const s = useThemedStyles(makeStyles);
     return (
       <View style={[s.fadeScrollWrap, containerStyle]}>
         <ScrollView
@@ -249,12 +244,7 @@ export const FadeScrollView = React.forwardRef<ScrollView, FadeScrollViewProps>(
         {fadeTop && (
           <View style={[s.headerFadeOverlay, { height: fadeHeight }]} pointerEvents="none">
             <LinearGradient
-              colors={[
-                '#FFFFFF',
-                'rgba(255, 255, 255, 0.84)',
-                'rgba(255, 255, 255, 0.36)',
-                'rgba(255, 255, 255, 0)',
-              ]}
+              colors={[C.bg, C.chromeFade2, C.chromeFade1, C.chromeFade0]}
               locations={[0, 0.32, 0.68, 1]}
               style={StyleSheet.absoluteFillObject}
             />
@@ -271,6 +261,7 @@ type BottomActionBarProps = {
 };
 
 export function BottomActionBar({ children, style }: BottomActionBarProps) {
+  const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const bottomPad = Math.max(insets.bottom, 18);
 
@@ -281,7 +272,7 @@ export function BottomActionBar({ children, style }: BottomActionBarProps) {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: C.bg,

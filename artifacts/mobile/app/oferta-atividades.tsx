@@ -9,12 +9,15 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CICLO_META, addDays } from '@/data/loans';
-import { palette as C, fonts, fontSize, spacing } from '@/constants/theme';
+import { fonts, fontSize, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { ScreenTopBar, FadeScrollView, Timeline } from '@/components/ds';
 import type { TimelineEvent } from '@/components/ds';
 import { useInvestorOffers } from '@/hooks/useInvestorOffers';
 
 export default function OfertaAtividadesScreen() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const topPad = Platform.OS === 'web' ? 20 : insets.top;
@@ -84,7 +87,7 @@ export default function OfertaAtividadesScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   screen:  { flex: 1, backgroundColor: C.bg },
 
   timelineWrap: {

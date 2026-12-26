@@ -12,7 +12,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Minus, Plus, Info } from 'lucide-react-native';
 import { router } from 'expo-router';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { ScreenTopBar, FadeScrollView, InfoRows, ScalePressable } from '@/components/ds';
 import ValueSlider from '@/components/ValueSlider';
 import StepSlider from '@/components/StepSlider';
@@ -62,6 +63,8 @@ const unidadeLabel = (ciclo: (typeof CICLOS)[number], n: number) =>
 // Screen
 // ---------------------------------------------------------------------------
 export default function NovoEmprestimoScreen() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const topPad = Platform.OS === 'web' ? 20 : insets.top;
 
@@ -405,7 +408,7 @@ export default function NovoEmprestimoScreen() {
 // ---------------------------------------------------------------------------
 // Styles
 // ---------------------------------------------------------------------------
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.bg },
 
   // Hero dark card
@@ -415,7 +418,9 @@ const s = StyleSheet.create({
     marginTop: 18,
     marginBottom: 14,
     padding: spacing[6],
-    backgroundColor: C.dark,
+    backgroundColor: C.heroBg,
+    borderWidth: C.isDark ? 1 : 0,
+    borderColor: C.heroBorder,
   },
   eyebrow: {
     fontSize: fontSize.sm,
@@ -499,9 +504,9 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: C.line,
   },
-  pillActive: { backgroundColor: C.dark, borderColor: C.dark },
+  pillActive: { backgroundColor: C.ctaBg, borderColor: C.ctaBg },
   pillText: { fontSize: fontSize['base+'], fontFamily: fonts.semibold, color: C.inkSoft },
-  pillTextActive: { color: '#fff' },
+  pillTextActive: { color: C.ctaText },
 
   // Prazo row
   prazoValueRow: {
@@ -584,9 +589,9 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: C.line,
   },
-  quickPillActive: { backgroundColor: C.dark, borderColor: C.dark },
+  quickPillActive: { backgroundColor: C.ctaBg, borderColor: C.ctaBg },
   quickPillText: { fontSize: fontSize['sm+'], fontFamily: fonts.semibold, color: C.inkSoft },
-  quickPillTextActive: { color: '#fff' },
+  quickPillTextActive: { color: C.ctaText },
 
   // Summary card
   summaryCard: {
@@ -616,24 +621,26 @@ const s = StyleSheet.create({
     paddingHorizontal: spacing[6],
   },
   modalCard: {
-    backgroundColor: C.card,
+    backgroundColor: C.cardElevated,
     borderRadius: radii.hero,
     padding: spacing[6],
     width: '100%',
     maxWidth: 400,
+    borderWidth: C.isDark ? 1 : 0,
+    borderColor: C.line,
   },
   modalHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
   modalTitle: { fontFamily: fonts.bold, fontSize: fontSize.base, color: C.ink },
   modalBody: { fontFamily: fonts.regular, fontSize: fontSize['base+'], color: C.inkSoft, lineHeight: 22 },
   modalClose: {
     marginTop: 20,
-    backgroundColor: C.dark,
+    backgroundColor: C.ctaBg,
     borderRadius: radii.full,
     height: 50,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  modalCloseText: { fontFamily: fonts.semibold, fontSize: fontSize.base, color: '#fff' },
+  modalCloseText: { fontFamily: fonts.semibold, fontSize: fontSize.base, color: C.ctaText },
 
   // CTA
   ctaBar: {
@@ -644,11 +651,11 @@ const s = StyleSheet.create({
     borderTopColor: C.line,
   },
   ctaButton: {
-    backgroundColor: C.dark,
+    backgroundColor: C.ctaBg,
     borderRadius: radii.full,
     height: 54,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ctaText: { fontFamily: fonts.semibold, fontSize: fontSize['lg+'], color: '#fff', letterSpacing: 0.1 },
+  ctaText: { fontFamily: fonts.semibold, fontSize: fontSize['lg+'], color: C.ctaText, letterSpacing: 0.1 },
 });

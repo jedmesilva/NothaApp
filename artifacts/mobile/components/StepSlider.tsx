@@ -14,7 +14,8 @@ import {
   StyleSheet,
   LayoutChangeEvent,
 } from 'react-native';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { useTheme } from '@/contexts/ThemeContext';
 
 const THUMB_SIZE   = 28;
 const TRACK_HEIGHT = 5;
@@ -45,6 +46,7 @@ export default function StepSlider({
   context = 'light',
   style,
 }: Props) {
+  const { colors: C } = useTheme();
   const isDark = context === 'dark';
 
   // Refs — sempre atuais dentro dos closures do PanResponder
@@ -112,9 +114,9 @@ export default function StepSlider({
 
   // Cores por contexto
   const trackBgColor  = isDark ? 'rgba(255,255,255,0.22)' : C.line;
-  const fillColor     = isDark ? '#fff'                   : C.dark;
-  const thumbBgColor  = isDark ? '#fff'                   : C.dark;
-  const thumbBdColor  = isDark ? C.dark                   : '#fff';
+  const fillColor     = isDark ? '#fff'                   : C.ctaBg;
+  const thumbBgColor  = isDark ? '#fff'                   : C.ctaBg;
+  const thumbBdColor  = isDark ? C.heroBg                 : C.card;
   const rangeTxtColor = isDark ? 'rgba(255,255,255,0.45)' : C.inkFaint;
 
   const minLabel = formatMin ? formatMin(min) : String(min);

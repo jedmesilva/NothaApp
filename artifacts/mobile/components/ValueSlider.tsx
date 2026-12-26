@@ -15,7 +15,8 @@ import {
   StyleSheet,
   LayoutChangeEvent,
 } from 'react-native';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useOptionalArea } from '@/contexts/AreaContext';
 
 const THUMB_SIZE   = 28;   // diâmetro do thumb
@@ -46,6 +47,8 @@ export default function ValueSlider({
   showValue = true,
   context = 'light',
 }: Props) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const isDark = context === 'dark';
   // ── Refs (sempre atuais dentro dos closures do PanResponder) ─────────────────
   const trackWidth    = useRef(0);
@@ -136,9 +139,9 @@ export default function ValueSlider({
 
   // ── Cores dinâmicas por contexto ─────────────────────────────────────────────
   const trackBgColor  = isDark ? 'rgba(255,255,255,0.22)' : C.line;
-  const fillColor     = isDark ? '#fff'                   : C.dark;
-  const thumbBgColor  = isDark ? '#fff'                   : C.dark;
-  const thumbBdColor  = isDark ? C.dark                   : '#fff';
+  const fillColor     = isDark ? '#fff'                   : C.ctaBg;
+  const thumbBgColor  = isDark ? '#fff'                   : C.ctaBg;
+  const thumbBdColor  = isDark ? C.heroBg                 : C.card;
   const valueTxtColor = isDark ? '#fff'                   : C.ink;
   const rangeTxtColor = isDark ? 'rgba(255,255,255,0.45)' : C.inkFaint;
 
@@ -188,7 +191,7 @@ export default function ValueSlider({
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   wrap: {
     width: '100%',
     overflow: 'visible',
@@ -242,7 +245,7 @@ const s = StyleSheet.create({
   },
   fill: {
     height:          '100%',
-    backgroundColor: C.dark,
+    backgroundColor: C.ctaBg,
     borderRadius:    TRACK_HEIGHT / 2,
   },
 
@@ -252,9 +255,9 @@ const s = StyleSheet.create({
     width:           THUMB_SIZE,
     height:          THUMB_SIZE,
     borderRadius:    THUMB_SIZE / 2,
-    backgroundColor: C.dark,
+    backgroundColor: C.ctaBg,
     borderWidth:     3,
-    borderColor:     '#fff',
+    borderColor:     C.card,
   },
 
   // ── Rótulos ────────────────────────────────────────────────────────────────────

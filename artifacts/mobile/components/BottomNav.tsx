@@ -14,26 +14,26 @@ import {
   type CreditoTab,
   type InvestirTab,
 } from '@/contexts/AreaContext';
-import { palette as C, radii } from '@/constants/theme';
+import { radii, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { ScalePressable } from '@/components/ds';
 
 type TabDef<T extends string> = {
   id: T;
   label: string;
-  renderIcon: (active: boolean) => React.ReactNode;
+  renderIcon: (active: boolean, activeColor: string, inactiveColor: string) => React.ReactNode;
 };
 
-const ACTIVE_PILL_BG = '#F1F2F1';
 const ICON_SIZE = 22;
 
 const CREDITO_TABS: TabDef<CreditoTab>[] = [
   {
     id: 'inicio',
     label: 'Início',
-    renderIcon: (active) => (
+    renderIcon: (active, activeColor, inactiveColor) => (
       <Home
         size={ICON_SIZE}
-        color={active ? C.ink : C.inkFaint}
+        color={active ? activeColor : inactiveColor}
         strokeWidth={active ? 2.25 : 1.8}
       />
     ),
@@ -41,10 +41,10 @@ const CREDITO_TABS: TabDef<CreditoTab>[] = [
   {
     id: 'emprestimos',
     label: 'Meus empréstimos',
-    renderIcon: (active) => (
+    renderIcon: (active, activeColor, inactiveColor) => (
       <HandCoins
         size={ICON_SIZE}
-        color={active ? C.ink : C.inkFaint}
+        color={active ? activeColor : inactiveColor}
         strokeWidth={active ? 2.25 : 1.8}
       />
     ),
@@ -52,10 +52,10 @@ const CREDITO_TABS: TabDef<CreditoTab>[] = [
   {
     id: 'saldo',
     label: 'Saldo',
-    renderIcon: (active) => (
+    renderIcon: (active, activeColor, inactiveColor) => (
       <Wallet
         size={ICON_SIZE}
-        color={active ? C.ink : C.inkFaint}
+        color={active ? activeColor : inactiveColor}
         strokeWidth={active ? 2.25 : 1.8}
       />
     ),
@@ -66,10 +66,10 @@ const INVESTIR_TABS: TabDef<InvestirTab>[] = [
   {
     id: 'carteira',
     label: 'Dashboard',
-    renderIcon: (active) => (
+    renderIcon: (active, activeColor, inactiveColor) => (
       <TrendingUp
         size={ICON_SIZE}
-        color={active ? C.ink : C.inkFaint}
+        color={active ? activeColor : inactiveColor}
         strokeWidth={active ? 2.25 : 1.8}
       />
     ),
@@ -77,10 +77,10 @@ const INVESTIR_TABS: TabDef<InvestirTab>[] = [
   {
     id: 'ativos',
     label: 'Meus ativos',
-    renderIcon: (active) => (
+    renderIcon: (active, activeColor, inactiveColor) => (
       <Briefcase
         size={ICON_SIZE}
-        color={active ? C.ink : C.inkFaint}
+        color={active ? activeColor : inactiveColor}
         strokeWidth={active ? 2.25 : 1.8}
       />
     ),
@@ -88,10 +88,10 @@ const INVESTIR_TABS: TabDef<InvestirTab>[] = [
   {
     id: 'ofertas',
     label: 'Ofertas',
-    renderIcon: (active) => (
+    renderIcon: (active, activeColor, inactiveColor) => (
       <Compass
         size={ICON_SIZE}
-        color={active ? C.ink : C.inkFaint}
+        color={active ? activeColor : inactiveColor}
         strokeWidth={active ? 2.25 : 1.8}
       />
     ),
@@ -99,6 +99,8 @@ const INVESTIR_TABS: TabDef<InvestirTab>[] = [
 ];
 
 export default function BottomNav() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const { bottomPad } = useTabContentInsets();
   const {
     area,
@@ -131,12 +133,7 @@ export default function BottomNav() {
     <View style={s.wrapper} pointerEvents="box-none">
       <View style={s.fadeWrap} pointerEvents="none">
         <LinearGradient
-          colors={[
-            'rgba(255, 255, 255, 0)',
-            'rgba(255, 255, 255, 0.36)',
-            'rgba(255, 255, 255, 0.84)',
-            '#FFFFFF',
-          ]}
+          colors={[C.chromeFade0, C.chromeFade1, C.chromeFade2, C.bg]}
           locations={[0, 0.32, 0.68, 1]}
           style={StyleSheet.absoluteFillObject}
         />
@@ -161,7 +158,7 @@ export default function BottomNav() {
                   accessibilityState={{ selected: isActive }}
                   hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                 >
-                  {tab.renderIcon(isActive)}
+                  {tab.renderIcon(isActive, C.ink, C.inkFaint)}
                 </ScalePressable>
               );
             })}
@@ -184,7 +181,7 @@ export default function BottomNav() {
                   accessibilityState={{ selected: isActive }}
                   hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                 >
-                  {tab.renderIcon(isActive)}
+                  {tab.renderIcon(isActive, C.ink, C.inkFaint)}
                 </ScalePressable>
               );
             })}
@@ -195,7 +192,7 @@ export default function BottomNav() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   wrapper: {
     position: 'absolute',
     bottom: 0,
@@ -238,6 +235,6 @@ const s = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   iconPillActive: {
-    backgroundColor: ACTIVE_PILL_BG,
+    backgroundColor: C.pillActiveBg,
   },
 });

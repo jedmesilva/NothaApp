@@ -4,7 +4,8 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import { Info } from 'lucide-react-native';
-import { palette as C, fonts, fontSize, radii } from '@/constants/theme';
+import { fonts, fontSize, radii, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
   ScreenContainer,
   ScreenTopBar,
@@ -20,6 +21,8 @@ import { useWallet } from '@/hooks/useWallet';
 const SALDO_MIN = 1;
 
 export default function SaqueValorScreen() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const { data: walletData, isLoading: walletLoading } = useWallet();
   const [valorCentavos, setValorCentavos] = useState(0);
   const [inputText, setInputText] = useState('');
@@ -140,7 +143,7 @@ export default function SaqueValorScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   heroCard: { marginTop: 18 },
   eyebrow: { marginBottom: 14 },
   valueRow: {
@@ -191,6 +194,6 @@ const s = StyleSheet.create({
   },
   quickBtnActive: { backgroundColor: '#fff', borderColor: '#fff' },
   quickBtnText: { fontSize: fontSize['sm+'], fontFamily: fonts.semibold, color: 'rgba(255,255,255,0.7)' },
-  quickBtnTextActive: { color: C.dark },
+  quickBtnTextActive: { color: '#15301f' },
   spacer: { flex: 1 },
 });

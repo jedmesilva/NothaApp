@@ -11,7 +11,8 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Landmark, ChevronRight, Clock } from 'lucide-react-native';
-import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { StatusBadge, ScalePressable } from '@/components/ds';
 import { formatBRL } from '@/data/loans';
 
@@ -40,6 +41,8 @@ export function ResumoEmprestimos({
   onPagar,
   onVerAnalise,
 }: Props) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   // Sem empréstimos ativos e sem pedidos em análise: card Dado (DS v2.4)
   if (ativos === 0 && emAnalise === 0) {
     return (
@@ -219,7 +222,7 @@ export function ResumoEmprestimos({
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   card: {
     marginHorizontal: spacing[4],
     marginBottom: 14,
@@ -364,7 +367,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 20,
   },
   ctaPrimary: {
-    backgroundColor: C.dark,
+    backgroundColor: C.ctaBg,
   },
   ctaSecondary: {
     backgroundColor: C.card,
@@ -375,7 +378,7 @@ const s = StyleSheet.create({
     includeFontPadding: false,
   },
   ctaTextPrimary: {
-    color: '#ffffff',
+    color: C.ctaText,
   },
   ctaTextSecondary: {
     color: C.ink,

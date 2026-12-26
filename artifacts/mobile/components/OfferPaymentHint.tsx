@@ -11,7 +11,8 @@
  */
 import React from 'react';
 import { Text, StyleSheet, type ViewStyle, View } from 'react-native';
-import { palette as C, fonts, fontSize, spacing } from '@/constants/theme';
+import { fonts, fontSize, spacing, type AppPalette } from '@/constants/theme';
+import { useThemedStyles } from '@/contexts/ThemeContext';
 import { parcelasLabel } from '@/data/loans';
 
 type Props = {
@@ -21,6 +22,7 @@ type Props = {
 };
 
 export function OfferPaymentHint({ ciclo, parcelasTotal, style }: Props) {
+  const s = useThemedStyles(makeStyles);
   return (
     <View style={[s.wrap, style]}>
       <Text style={s.value}>
@@ -30,7 +32,7 @@ export function OfferPaymentHint({ ciclo, parcelasTotal, style }: Props) {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   wrap: {
     paddingBottom: spacing[4],
   },

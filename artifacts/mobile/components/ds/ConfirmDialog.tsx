@@ -1,19 +1,5 @@
 /**
  * ConfirmDialog — diálogo de confirmação centralizado do DS.
- *
- * Padrão consagrado para ações destrutivas ou irreversíveis:
- * overlay escuro com card centralizado, título, descrição e botões.
- *
- * Props:
- *  - visible        : controla exibição
- *  - title          : título do dialog
- *  - description    : texto explicativo (opcional)
- *  - confirmLabel   : rótulo do botão de confirmação (padrão: "Confirmar")
- *  - cancelLabel    : rótulo do botão de cancelar (padrão: "Cancelar")
- *  - variant        : "danger" deixa o botão confirmar vermelho
- *  - loading        : desabilita botões e mostra spinner no confirm
- *  - onConfirm      : callback ao confirmar
- *  - onCancel       : callback ao cancelar / fechar
  */
 import React, { useEffect } from 'react';
 import {
@@ -31,7 +17,8 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { ScalePressable } from './ScalePressable';
 
 type Props = {
@@ -60,6 +47,8 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: Props) {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const opacity = useSharedValue(0);
   const scale   = useSharedValue(0.88);
 
@@ -89,15 +78,12 @@ export function ConfirmDialog({
       onRequestClose={onCancel}
       statusBarTranslucent
     >
-      {/* Backdrop */}
       <TouchableWithoutFeedback onPress={loading ? undefined : onCancel}>
         <Animated.View style={[s.backdrop, backdropStyle]} />
       </TouchableWithoutFeedback>
 
-      {/* Card centralizado — não propaga toque para o backdrop */}
       <View style={s.center} pointerEvents="box-none">
         <Animated.View style={[s.card, cardStyle]}>
-          {/* Ícone decorativo */}
           <View style={[s.iconWrap, isDanger && s.iconWrapDanger]}>
             {isDanger ? (
               <AlertTriangle size={24} color={C.red} strokeWidth={2} />
@@ -112,9 +98,7 @@ export function ConfirmDialog({
             <Text style={s.description}>{description}</Text>
           ) : null}
 
-          {/* Botões */}
           <View style={s.actions}>
-            {/* Cancelar */}
             <ScalePressable
               style={s.cancelBtn}
               onPress={onCancel}
@@ -124,7 +108,6 @@ export function ConfirmDialog({
               <Text style={s.cancelText}>{cancelLabel}</Text>
             </ScalePressable>
 
-            {/* Confirmar */}
             <ScalePressable
               style={[s.confirmBtn, isDanger && s.confirmBtnDanger, loading && s.btnDisabled]}
               onPress={onConfirm}
@@ -144,7 +127,7 @@ export function ConfirmDialog({
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: C.scrimHeavy,
@@ -158,13 +141,13 @@ const s = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 360,
-    backgroundColor: C.card,
+    backgroundColor: C.cardElevated,
     borderRadius: radii.hero,
+    borderWidth: C.isDark ? 1 : 0,
+    borderColor: C.line,
     padding: spacing[6],
     alignItems: 'center',
   },
-
-  // Ícone decorativo
   iconWrap: {
     width: 52,
     height: 52,
@@ -193,7 +176,6 @@ const s = StyleSheet.create({
     lineHeight: 20,
     marginBottom: spacing[2],
   },
-
   actions: {
     width: '100%',
     gap: spacing[2],
@@ -216,17 +198,17 @@ const s = StyleSheet.create({
     minHeight: 50,
     paddingVertical: 14,
     borderRadius: radii.full,
-    backgroundColor: C.dark,
+    backgroundColor: C.ctaBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   confirmBtnDanger: {
-    backgroundColor: C.red,
+    backgroundColor: C.dangerSolidBg,
   },
   confirmText: {
     fontFamily: fonts.semibold,
     fontSize: fontSize['lg+'],
-    color: '#fff',
+    color: C.onDangerSolid,
   },
   btnDisabled: {
     opacity: 0.45,

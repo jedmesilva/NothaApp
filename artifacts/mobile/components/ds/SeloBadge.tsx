@@ -1,8 +1,5 @@
 /**
  * SeloBadge & BadgeProgressBar — componentes de selos/conquistas do DS.
- *
- *  SeloBadge        — selo dourado serrilhado em SVG (react-native-svg) com ícone central
- *  BadgeProgressBar — barra segmentada de progresso dos selos (ex: 2 de 5)
  */
 import React from 'react';
 import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
@@ -15,7 +12,8 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react-native';
-import { palette as C, radii } from '@/constants/theme';
+import { radii } from '@/constants/theme';
+import { useTheme } from '@/contexts/ThemeContext';
 
 const SERRILHA_POINTS = Array.from({ length: 48 }, (_, i) => {
   const a = (i / 48) * Math.PI * 2;
@@ -59,6 +57,7 @@ type SeloBadgeProps = {
 };
 
 export function SeloBadge({ icon, size = 80, iconSize = 28 }: SeloBadgeProps) {
+  const { colors: C } = useTheme();
   const IconComponent = getSeloIconComponent(icon);
 
   return (
@@ -95,6 +94,7 @@ type BadgeProgressBarProps = {
 };
 
 export function BadgeProgressBar({ earned, total, style }: BadgeProgressBarProps) {
+  const { colors: C } = useTheme();
   const safeTotal = Math.max(0, total);
   return (
     <View style={[s.barRow, style]}>

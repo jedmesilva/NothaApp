@@ -10,7 +10,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { useThemedStyles } from '@/contexts/ThemeContext';
 import { ScreenTopBar, FadeScrollView, ScalePressable } from '@/components/ds';
 
 // ---------------------------------------------------------------------------
@@ -60,6 +61,7 @@ const THRESHOLD_FIM_PX = 24;
 // Screen
 // ---------------------------------------------------------------------------
 export default function ContratoLeituraScreen() {
+  const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const topPad = Platform.OS === 'web' ? 20 : insets.top;
 
@@ -133,7 +135,7 @@ export default function ContratoLeituraScreen() {
 // ---------------------------------------------------------------------------
 // Styles
 // ---------------------------------------------------------------------------
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.bg },
   subtitle: {
     paddingHorizontal: spacing[5],
@@ -153,7 +155,7 @@ const s = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
-    backgroundColor: C.dark,
+    backgroundColor: C.ctaBg,
   },
 
   // Content
@@ -188,7 +190,7 @@ const s = StyleSheet.create({
     borderTopColor: C.line,
   },
   ctaButton: {
-    backgroundColor: C.dark,
+    backgroundColor: C.ctaBg,
     borderRadius: radii.full,
     height: 54,
     alignItems: 'center',
@@ -198,7 +200,7 @@ const s = StyleSheet.create({
   ctaText: {
     fontFamily: fonts.semibold,
     fontSize: fontSize['lg+'],
-    color: '#fff',
+    color: C.ctaText,
     letterSpacing: 0.1,
   },
   ctaTextDisabled: { color: C.inkFaint },

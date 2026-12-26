@@ -1,24 +1,10 @@
 /**
  * DetailGrid — 2-column data grid used on loan and asset cards.
- *
- * Each item has a label (uppercase caption), a value, and an optional sub-line.
- *
- * context="light"  — shown on a white card  (default)
- * context="dark"   — shown on a dark hero card (inverted palette)
- *
- * Usage:
- *   <DetailGrid
- *     items={[
- *       { label: 'Prazo',      value: '90 dias',   sub: 'vence 14 out' },
- *       { label: 'Ciclo',      value: 'Semanal',   sub: 'R$ 277/semana' },
- *       { label: 'Taxa total', value: '12%' },
- *       { label: 'Total',      value: 'R$ 3.584' },
- *     ]}
- *   />
  */
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
-import { palette as C, fontSize, fonts } from '@/constants/theme';
+import { fontSize, fonts } from '@/constants/theme';
+import { useTheme } from '@/contexts/ThemeContext';
 
 export type DetailItem = {
   label: string;
@@ -33,6 +19,7 @@ type Props = {
 };
 
 export function DetailGrid({ items, context = 'light', style }: Props) {
+  const { colors: C } = useTheme();
   const dark = context === 'dark';
 
   const labelColor = dark ? C.onDarkMid  : C.inkFaint;

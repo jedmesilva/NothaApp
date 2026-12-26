@@ -9,7 +9,8 @@ import {
   Keyboard,
 } from 'react-native';
 import { router } from 'expo-router';
-import { palette as C, spacing } from '@/constants/theme';
+import { spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
   ScreenContainer,
   CollapsingScreen,
@@ -22,6 +23,8 @@ import { useToast } from '@/contexts/ToastContext';
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
 
 export default function EditarDadosPessoaisScreen() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const { showToast } = useToast();
   const { data, isLoading } = useProfile();
   const updateProfile = useUpdateProfile();
@@ -141,7 +144,7 @@ export default function EditarDadosPessoaisScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   flex:          { flex: 1 },
   centered:      { alignItems: 'center', justifyContent: 'center' },
   scrollContent: { paddingBottom: 48 },

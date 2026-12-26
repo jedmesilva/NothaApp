@@ -16,7 +16,8 @@
  */
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
-import { palette as C, fonts, fontSize } from '@/constants/theme';
+import { fonts, fontSize } from '@/constants/theme';
+import { useTheme } from '@/contexts/ThemeContext';
 import { DetailLabel } from '@/components/ds';
 
 type Props = {
@@ -28,6 +29,7 @@ type Props = {
 };
 
 export function OfferMetricsRow({ investimento, retorno, prazo, context = 'light', style }: Props) {
+  const { colors: C } = useTheme();
   const isDark     = context === 'dark';
   const labelColor = isDark ? C.onDarkFaint : C.inkFaint;
   const valueColor = isDark ? '#fff'        : C.ink;

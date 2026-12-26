@@ -29,7 +29,8 @@ import MenuView from '@/components/MenuView';
 import NotificacoesView from '@/components/NotificacoesView';
 import { useArea, type Area, type InvestirTab, type SidePanel } from '@/contexts/AreaContext';
 import { useSettings } from '@/contexts/SettingsContext';
-import { palette as C } from '@/constants/theme';
+import { type AppPalette } from '@/constants/theme';
+import { useThemedStyles } from '@/contexts/ThemeContext';
 
 const PARALLAX_FACTOR = 0.3;
 const MAX_OVERLAY_OPACITY = 0.16;
@@ -43,6 +44,7 @@ const EASE_OUT_CUBIC = Easing.out(Easing.cubic);
 type ActivePanel = 'none' | SidePanel;
 
 export default function TabLayout() {
+  const s = useThemedStyles(makeStyles);
   const { width: windowWidth } = useWindowDimensions();
   const pathname = usePathname();
   const {
@@ -597,7 +599,7 @@ export default function TabLayout() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: C.bg,

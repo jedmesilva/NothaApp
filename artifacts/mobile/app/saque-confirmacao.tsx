@@ -13,7 +13,8 @@ import {
   Check,
   type LucideIcon,
 } from 'lucide-react-native';
-import { palette as C, fonts, fontSize, spacing } from '@/constants/theme';
+import { fonts, fontSize, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
   ScreenContainer,
   ScreenTopBar,
@@ -61,6 +62,8 @@ function dadosFicticiosPorChave(chave: string) {
 const PROCESSING_DURATION = 2400;
 
 export default function SaqueConfirmacaoScreen() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ valor: string; chave: string }>();
 
@@ -227,7 +230,7 @@ export default function SaqueConfirmacaoScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   heroCard: {
     marginTop: 18,
     marginBottom: 6,
@@ -291,7 +294,7 @@ const s = StyleSheet.create({
 
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: C.dark,
+    backgroundColor: C.heroBg,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 12,

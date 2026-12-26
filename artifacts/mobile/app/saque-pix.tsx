@@ -13,7 +13,8 @@ import {
   User,
   ChevronRight,
 } from 'lucide-react-native';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
   ScreenContainer,
   ScreenTopBar,
@@ -48,6 +49,8 @@ function detectarTipo(chave: string): string {
 }
 
 export default function SaquePixScreen() {
+  const { colors: C } = useTheme();
+  const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ valor: string }>();
   const valorCentavos = Number(params.valor ?? 0);
@@ -186,7 +189,7 @@ export default function SaquePixScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const makeStyles = (C: AppPalette) => StyleSheet.create({
   valorCard: {
     marginTop: 18,
     marginBottom: 6,
