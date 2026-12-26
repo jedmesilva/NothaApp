@@ -11,7 +11,7 @@ import {
   Pressable,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Feather } from '@expo/vector-icons';
+import { Minus, Plus, Info } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import { BackButton, InfoRows } from '@/components/ds';
@@ -192,7 +192,7 @@ export default function NovoEmprestimoScreen() {
                 disabled={valorCentavos <= VALOR_MIN_CENTAVOS}
                 activeOpacity={0.7}
               >
-                <Feather name="minus" size={16} color="#fff" />
+                <Minus size={16} color="#fff" strokeWidth={2.2} />
               </TouchableOpacity>
               <TouchableOpacity
                 style={[s.stepperBtn, valorCentavos >= limiteCentavos && s.stepperBtnDisabled]}
@@ -200,7 +200,7 @@ export default function NovoEmprestimoScreen() {
                 disabled={valorCentavos >= limiteCentavos}
                 activeOpacity={0.7}
               >
-                <Feather name="plus" size={16} color="#fff" />
+                <Plus size={16} color="#fff" strokeWidth={2.2} />
               </TouchableOpacity>
             </View>
           </View>
@@ -273,7 +273,7 @@ export default function NovoEmprestimoScreen() {
                   disabled={numPeriodos <= ciclo.min}
                   activeOpacity={0.7}
                 >
-                  <Feather name="minus" size={16} color={C.ink} />
+                  <Minus size={16} color={C.ink} strokeWidth={2.2} />
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[s.prazoStepperBtn, numPeriodos >= ciclo.max && s.stepperBtnDisabled]}
@@ -281,7 +281,7 @@ export default function NovoEmprestimoScreen() {
                   disabled={numPeriodos >= ciclo.max}
                   activeOpacity={0.7}
                 >
-                  <Feather name="plus" size={16} color={C.ink} />
+                  <Plus size={16} color={C.ink} strokeWidth={2.2} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -372,7 +372,7 @@ export default function NovoEmprestimoScreen() {
         <Pressable style={s.modalScrim} onPress={() => setTaxaInfoVisible(false)}>
           <Pressable style={s.modalCard} onPress={() => {}}>
             <View style={s.modalHeader}>
-              <Feather name="info" size={16} color={C.ink} />
+              <Info size={16} color={C.ink} strokeWidth={2} />
               <Text style={s.modalTitle}>Como a taxa é definida</Text>
             </View>
             <Text style={s.modalBody}>

@@ -3,7 +3,7 @@ import {
   View, Text, TouchableOpacity, StyleSheet, TextInput,
 } from 'react-native';
 import { router } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { Info } from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import {
   ScreenContainer,
@@ -72,7 +72,7 @@ export default function SaqueValorScreen() {
         </View>
 
         <View style={s.saldoRow}>
-          <Feather name="info" size={13} color={excedeSaldo ? '#F87171' : C.onDarkSoft} />
+          <Info size={13} color={excedeSaldo ? '#F87171' : C.onDarkSoft} strokeWidth={2} />
           <Text style={[s.saldoText, excedeSaldo && s.saldoError]}>
             {excedeSaldo
               ? `Saldo insuficiente — disponível R$ ${formatBRL(SALDO_CONTA)}`

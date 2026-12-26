@@ -26,12 +26,12 @@ export function parcelasLabel(ciclo: string, n: number): string {
   return `${n} ${parcela}${adjetivo ? ` ${adjetivo}` : ''}`;
 }
 
-export const STATUS_META: Record<string, { label: string; iconName: string; iconSet: string }> = {
-  analise: { label: 'Em análise', iconName: 'clock', iconSet: 'Feather' },
-  captacao: { label: 'Em captação', iconName: 'users', iconSet: 'Feather' },
-  ativo: { label: 'Ativo', iconName: 'zap', iconSet: 'Feather' },
-  atrasado: { label: 'Atrasado', iconName: 'alert-triangle', iconSet: 'Feather' },
-  quitado: { label: 'Quitado', iconName: 'check-circle', iconSet: 'Feather' },
+export const STATUS_META: Record<string, { label: string; iconName: string; iconSet: 'Lucide' }> = {
+  analise: { label: 'Em análise', iconName: 'Clock', iconSet: 'Lucide' },
+  captacao: { label: 'Em captação', iconName: 'Users', iconSet: 'Lucide' },
+  ativo: { label: 'Ativo', iconName: 'Zap', iconSet: 'Lucide' },
+  atrasado: { label: 'Atrasado', iconName: 'AlertTriangle', iconSet: 'Lucide' },
+  quitado: { label: 'Quitado', iconName: 'CheckCircle2', iconSet: 'Lucide' },
 };
 
 export interface Emprestimo {

@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TouchableOpacity, StyleSheet, StyleProp, ViewStyle } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { ArrowLeft } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { palette as C } from '@/constants/theme';
 
@@ -32,7 +32,7 @@ export function BackButton({
       accessibilityRole="button"
       accessibilityLabel="Voltar"
     >
-      <Feather name="arrow-left" size={size} color={color} />
+      <ArrowLeft size={size} color={color} strokeWidth={2} />
     </TouchableOpacity>
   );
 }

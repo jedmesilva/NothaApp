@@ -9,7 +9,7 @@ import {
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Feather } from '@expo/vector-icons';
+import { ChevronUp, ChevronDown, Info, Check, HelpCircle } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CICLO_META, formatBRL, addDays, formatData, formatDataShort } from '@/data/loans';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
@@ -171,7 +171,9 @@ export default function EmprestimoDetalheScreen() {
           >
             <DetailLabel style={{ marginBottom: 0 }}>Pagamento</DetailLabel>
             <View style={s.sectionChevron} pointerEvents="none">
-              <Feather name={showVencimentos ? 'chevron-up' : 'chevron-down'} size={18} color={C.inkFaint} />
+              {showVencimentos
+                ? <ChevronUp size={18} color={C.inkFaint} strokeWidth={2} />
+                : <ChevronDown size={18} color={C.inkFaint} strokeWidth={2} />}
             </View>
           </TouchableOpacity>
 
@@ -202,7 +204,7 @@ export default function EmprestimoDetalheScreen() {
               {/* Aviso de datas estimadas */}
               {!jaConcedido && (
                 <View style={s.previsaoAviso}>
-                  <Feather name="info" size={13} color={C.inkFaint} style={{ marginTop: 1 }} />
+                  <Info size={13} color={C.inkFaint} strokeWidth={2} style={{ marginTop: 1 }} />
                   <Text style={s.previsaoAvisoText}>
                     As datas dos vencimentos serão confirmadas após a conclusão da captação.
                   </Text>
@@ -235,7 +237,7 @@ export default function EmprestimoDetalheScreen() {
                     </View>
                     {isPaga ? (
                       <View style={s.statusTag}>
-                        <Feather name="check" size={14} color={C.inkSoft} />
+                        <Check size={14} color={C.inkSoft} strokeWidth={2.2} />
                         <Text style={s.statusTagText}>Pago</Text>
                       </View>
                     ) : (
@@ -287,7 +289,7 @@ export default function EmprestimoDetalheScreen() {
             },
           })}
         >
-          <Feather name="help-circle" size={16} color={C.inkSoft} />
+          <HelpCircle size={16} color={C.inkSoft} strokeWidth={2} />
           <Text style={s.helpText}>Precisa de ajuda com esse empréstimo?</Text>
         </TouchableOpacity>
       </ScrollView>

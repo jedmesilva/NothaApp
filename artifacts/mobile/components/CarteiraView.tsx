@@ -11,7 +11,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Feather } from '@expo/vector-icons';
+import { TrendingUp, Clock, ChevronRight } from 'lucide-react-native';
 import { router } from 'expo-router';
 import Svg, { Path, Circle, Defs, LinearGradient as SvgLinearGradient, Stop } from 'react-native-svg';
 import { formatBRL } from '@/data/loans';
@@ -221,7 +221,7 @@ export default function CarteiraView() {
     return (
       <View style={g.wrap}>
         <View style={g.iconWrap}>
-          <Feather name="trending-up" size={28} color={C.ink} />
+          <TrendingUp size={28} color={C.ink} strokeWidth={2} />
         </View>
         <Text style={g.title}>Seja um credor</Text>
         <Text style={g.body}>
@@ -250,7 +250,7 @@ export default function CarteiraView() {
     return (
       <View style={g.wrap}>
         <View style={[g.iconWrap, { backgroundColor: C.chipMuted }]}>
-          <Feather name="clock" size={28} color={C.inkSoft} />
+          <Clock size={28} color={C.inkSoft} strokeWidth={2} />
         </View>
         <Text style={g.title}>Perfil em análise</Text>
         <Text style={g.body}>
@@ -289,7 +289,7 @@ export default function CarteiraView() {
                   {ativosCount} {ativosCount === 1 ? 'ativo' : 'ativos'}
                 </Text>
               </View>
-              <Feather name="chevron-right" size={22} color="rgba(255,255,255,0.45)" style={{ flexShrink: 0, marginLeft: 8 }} />
+              <ChevronRight size={22} color="rgba(255,255,255,0.45)" strokeWidth={2} style={{ flexShrink: 0, marginLeft: 8 }} />
             </TouchableOpacity>
 
             {hasInvestments && (

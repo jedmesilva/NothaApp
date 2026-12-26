@@ -3,7 +3,7 @@ import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Feather } from '@expo/vector-icons';
+import { SlidersHorizontal, Check, X } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { formatBRL } from '@/data/loans';
 import type { Oferta } from '@/data/ofertas';
@@ -144,7 +144,7 @@ export default function OfertasView() {
               activeOpacity={0.85}
               accessibilityLabel="Filtrar ofertas"
             >
-              <Feather name="sliders" size={18} color={filtersActive ? '#fff' : C.ink} />
+              <SlidersHorizontal size={18} color={filtersActive ? '#fff' : C.ink} strokeWidth={2} />
               {filtersActive && <View style={s.filterBadge} />}
             </TouchableOpacity>
           </View>
@@ -218,7 +218,7 @@ export default function OfertasView() {
                     activeOpacity={0.85}
                     disabled={isResponding}
                   >
-                    <Feather name="check" size={18} color="#fff" />
+                    <Check size={18} color="#fff" strokeWidth={2.5} />
                     <Text style={s.aceitarBtnText}>Aceitar oferta</Text>
                   </TouchableOpacity>
                 </TouchableOpacity>
@@ -237,7 +237,7 @@ export default function OfertasView() {
         <View style={s.modalHeader}>
           <Text style={s.modalTitle}>Filtrar ofertas</Text>
           <TouchableOpacity style={s.modalClose} onPress={() => setModalOpen(false)} activeOpacity={0.8}>
-            <Feather name="x" size={16} color={C.ink} />
+            <X size={16} color={C.ink} strokeWidth={2.2} />
           </TouchableOpacity>
         </View>
 

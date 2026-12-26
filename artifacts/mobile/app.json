@@ -15,10 +15,12 @@
     },
     "ios": {
       "bundleIdentifier": "com.notha.app",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "backgroundColor": "#F3F4F6"
     },
     "android": {
-      "package": "com.notha.app"
+      "package": "com.notha.app",
+      "backgroundColor": "#F3F4F6"
     },
     "web": {
       "favicon": "./assets/images/icon.png"

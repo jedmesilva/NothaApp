@@ -16,7 +16,7 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { X, Clock, Check } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useOfertaOverlay } from '@/contexts/OfertaOverlayContext';
@@ -149,7 +149,7 @@ export default function GlobalOfertaOverlay() {
         activeOpacity={0.8}
         hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
       >
-        <Feather name="x" size={18} color="#fff" />
+        <X size={18} color="#fff" strokeWidth={2.2} />
       </TouchableOpacity>
 
       <Animated.View
@@ -169,7 +169,7 @@ export default function GlobalOfertaOverlay() {
             <View style={s.topRow}>
               <Eyebrow style={{ marginBottom: 0 }}>Rendimento</Eyebrow>
               <View style={[s.countdownBadge, isUrgent && s.countdownBadgeUrgent]}>
-                <Feather name="clock" size={11} color={isUrgent ? C.red : C.inkFaint} />
+                <Clock size={11} color={isUrgent ? C.red : C.inkFaint} strokeWidth={2} />
                 <Text style={[s.countdownText, isUrgent && s.countdownTextUrgent]}>
                   {secondsLeft}s
                 </Text>
@@ -228,7 +228,7 @@ export default function GlobalOfertaOverlay() {
 
         {/* Accept button — pinned at bottom */}
         <TouchableOpacity style={s.acceptBtn} onPress={handleAccept} activeOpacity={0.85}>
-          <Feather name="check" size={18} color="#fff" />
+          <Check size={18} color="#fff" strokeWidth={2.5} />
           <Text style={s.acceptBtnText}>Aceitar oferta</Text>
         </TouchableOpacity>
       </Animated.View>

@@ -23,6 +23,35 @@ const loginSchema = z.object({
   password: z.string().min(1, "Senha obrigatória"),
 });
 
+const checkEmailSchema = z.object({
+  email: z.string().trim().email("E-mail inválido"),
+});
+
+// POST /api/auth/check-email
+router.post("/check-email", async (req, res) => {
+  const parsed = checkEmailSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "E-mail inválido" });
+    return;
+  }
+
+  const email = parsed.data.email.toLowerCase();
+
+  if (!hasDatabase) {
+    const exists = memoryStore.users.some((u) => u.email.toLowerCase() === email);
+    res.json({ exists });
+    return;
+  }
+
+  const existing = await db
+    .select({ id: usersTable.id })
+    .from(usersTable)
+    .where(eq(usersTable.email, email))
+    .limit(1);
+
+  res.json({ exists: existing.length > 0 });
+});
+
 // POST /api/auth/register
 router.post("/register", async (req, res) => {
   const parsed = registerSchema.safeParse(req.body);

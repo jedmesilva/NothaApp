@@ -1,141 +1,267 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity,
-  StyleSheet, KeyboardAvoidingView, Platform,
-  ScrollView, Keyboard,
+  ActivityIndicator,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthDraft } from '@/contexts/AuthDraftContext';
-import { palette as C, fonts, fontSize, spacing } from '@/constants/theme';
-import {
-  LightCard, TextField, PasswordField, DarkButton, AlertBanner, BodyText,
-} from '@/components/ds';
+import { AlertBanner, BackButton } from '@/components/ds';
+import { fonts, palette as C } from '@/constants/theme';
+
+const BRAND_INK = '#15301f';
+const BORDER_COLOR = '#d3d6d5';
+const MUTED_GREEN = '#526a5e';
+const PLACEHOLDER_COLOR = '#8f95a3';
 
 export default function RegisterScreen() {
+  const insets = useSafeAreaInsets();
   const { register } = useAuth();
   const { name, email, password, setName, setEmail, setPassword, resetDraft } = useAuthDraft();
-  const insets = useSafeAreaInsets();
+
+  const nameRef = useRef<TextInput>(null);
   const emailRef = useRef<TextInput>(null);
   const passwordRef = useRef<TextInput>(null);
 
-  const [error, setError] = useState('');
+  const [focusedField, setFocusedField] = useState<'name' | 'email' | 'password' | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      nameRef.current?.focus();
+    }, 260);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleRegister = async () => {
     if (loading) return;
-    if (!name.trim() || !email.trim() || !password) {
-      setError('Preencha todos os campos.');
+
+    const cleanName = name.trim();
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (!cleanName || !cleanEmail || !password) {
+      setError('Preencha todos os campos para criar sua conta.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setError('Digite um e-mail válido.');
+      emailRef.current?.focus();
       return;
     }
     if (password.length < 8) {
       setError('A senha deve ter ao menos 8 caracteres.');
+      passwordRef.current?.focus();
       return;
     }
+
     Keyboard.dismiss();
     setError('');
     setLoading(true);
     try {
-      await register(name.trim(), email.trim().toLowerCase(), password);
+      await register(cleanName, cleanEmail, password);
       resetDraft();
-    } catch (e: any) {
-      setError(e.message ?? 'Erro ao criar conta. Tente novamente.');
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : 'Erro ao criar conta. Tente novamente.';
+      setError(msg);
     } finally {
       setLoading(false);
     }
   };
 
+  const handleSwitchToLogin = () => {
+    if (email.trim()) {
+      router.replace('/(auth)/password');
+    } else {
+      router.replace('/(auth)/login');
+    }
+  };
+
+  const topPad = (Platform.OS === 'web' ? 20 : insets.top) + 10;
+  const botPad = Math.max(insets.bottom, 16) + 24;
+
   return (
     <KeyboardAvoidingView
       style={s.kav}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}
     >
+      <StatusBar style="dark" />
       <ScrollView
         style={s.screen}
-        contentContainerStyle={[
-          s.content,
-          {
-            paddingTop: Math.max(insets.top, 16) + 28,
-            paddingBottom: Math.max(insets.bottom, 16) + 32,
-          },
-        ]}
+        contentContainerStyle={[s.content, { paddingTop: topPad, paddingBottom: botPad }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={s.inner}>
-          {/* Marca */}
-          <View style={s.brand}>
-            <Text style={s.brandName}>notha</Text>
-            <BodyText size={fontSize.md}>Crie sua conta</BodyText>
+        <View style={s.col}>
+          <View style={s.topBar}>
+            <BackButton color={BRAND_INK} />
           </View>
 
-          {/* Formulário */}
-          <LightCard style={s.card}>
-            <TextField
-              label="Nome completo"
-              placeholder="Seu nome"
-              value={name}
-              onChangeText={setName}
-              autoCapitalize="words"
-              autoCorrect={false}
-              autoComplete="name"
-              textContentType="name"
-              editable={!loading}
-              returnKeyType="next"
-              submitBehavior="submit"
-              onSubmitEditing={() => emailRef.current?.focus()}
-            />
+          <Text style={s.title}>Crie sua conta</Text>
+          <Text style={s.subtitle}>
+            Preencha seus dados para começar na Notha.
+          </Text>
 
-            <TextField
-              ref={emailRef}
-              label="E-mail"
-              placeholder="seu@email.com"
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="email"
-              textContentType="emailAddress"
-              editable={!loading}
-              returnKeyType="next"
-              submitBehavior="submit"
-              onSubmitEditing={() => passwordRef.current?.focus()}
-              containerStyle={s.fieldGap}
-            />
+          <View style={s.fieldBlock}>
+            <Text style={s.label}>Nome completo</Text>
+            <View
+              style={[
+                s.inputPill,
+                focusedField === 'name' && s.inputPillFocused,
+              ]}
+            >
+              <User size={18} color={BRAND_INK} strokeWidth={2} />
+              <TextInput
+                ref={nameRef}
+                style={s.input}
+                placeholder="Seu nome completo"
+                placeholderTextColor={PLACEHOLDER_COLOR}
+                selectionColor={BRAND_INK}
+                value={name}
+                onChangeText={(text) => {
+                  setName(text);
+                  if (error) setError('');
+                }}
+                onFocus={() => setFocusedField('name')}
+                onBlur={() => setFocusedField(null)}
+                onSubmitEditing={() => {
+                  if (email.trim()) {
+                    passwordRef.current?.focus();
+                  } else {
+                    emailRef.current?.focus();
+                  }
+                }}
+                autoCapitalize="words"
+                autoCorrect={false}
+                autoComplete="name"
+                textContentType="name"
+                returnKeyType="next"
+                editable={!loading}
+                accessibilityLabel="Nome completo"
+              />
+            </View>
+          </View>
 
-            <PasswordField
-              ref={passwordRef}
-              label="Senha"
-              placeholder="Mínimo 8 caracteres"
-              value={password}
-              onChangeText={setPassword}
-              autoComplete="new-password"
-              textContentType="newPassword"
-              editable={!loading}
-              returnKeyType="done"
-              submitBehavior="blurAndSubmit"
-              onSubmitEditing={handleRegister}
-              containerStyle={s.fieldGap}
-            />
+          <View style={s.fieldBlock}>
+            <Text style={s.label}>E-mail</Text>
+            <View
+              style={[
+                s.inputPill,
+                focusedField === 'email' && s.inputPillFocused,
+              ]}
+            >
+              <Mail size={18} color={BRAND_INK} strokeWidth={2} />
+              <TextInput
+                ref={emailRef}
+                style={s.input}
+                placeholder="seu@email.com"
+                placeholderTextColor={PLACEHOLDER_COLOR}
+                selectionColor={BRAND_INK}
+                value={email}
+                onChangeText={(text) => {
+                  setEmail(text);
+                  if (error) setError('');
+                }}
+                onFocus={() => setFocusedField('email')}
+                onBlur={() => setFocusedField(null)}
+                onSubmitEditing={() => passwordRef.current?.focus()}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="email"
+                textContentType="emailAddress"
+                returnKeyType="next"
+                editable={!loading}
+                accessibilityLabel="E-mail"
+              />
+            </View>
+          </View>
 
-            {error ? (
-              <AlertBanner variant="error" message={error} style={s.errorBanner} />
-            ) : null}
+          <View style={s.fieldBlock}>
+            <Text style={s.label}>Senha</Text>
+            <View
+              style={[
+                s.inputPill,
+                focusedField === 'password' && s.inputPillFocused,
+                !!error && password.length > 0 && password.length < 8 && s.inputPillError,
+              ]}
+            >
+              <Lock size={18} color={BRAND_INK} strokeWidth={2} />
+              <TextInput
+                ref={passwordRef}
+                style={s.input}
+                placeholder="Mínimo 8 caracteres"
+                placeholderTextColor={PLACEHOLDER_COLOR}
+                selectionColor={BRAND_INK}
+                value={password}
+                onChangeText={(text) => {
+                  setPassword(text);
+                  if (error) setError('');
+                }}
+                onFocus={() => setFocusedField('password')}
+                onBlur={() => setFocusedField(null)}
+                onSubmitEditing={handleRegister}
+                secureTextEntry={!showPassword}
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="new-password"
+                textContentType="newPassword"
+                returnKeyType="done"
+                editable={!loading}
+                accessibilityLabel="Senha"
+              />
+              <TouchableOpacity
+                onPress={() => setShowPassword((prev) => !prev)}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                accessibilityLabel={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                style={s.eyeBtn}
+              >
+                {showPassword ? (
+                  <EyeOff size={18} color={MUTED_GREEN} strokeWidth={2} />
+                ) : (
+                  <Eye size={18} color={MUTED_GREEN} strokeWidth={2} />
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
 
-            <DarkButton
-              label="Criar conta"
-              onPress={handleRegister}
-              loading={loading}
-              style={s.submitBtn}
-            />
-          </LightCard>
+          {error ? (
+            <AlertBanner variant="error" message={error} style={s.errorBanner} />
+          ) : null}
 
-          {/* Rodapé */}
+          <TouchableOpacity
+            style={[s.submitBtn, loading && s.submitBtnDisabled]}
+            onPress={handleRegister}
+            activeOpacity={0.85}
+            disabled={loading}
+            accessibilityRole="button"
+          >
+            {loading ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <Text style={s.submitBtnText}>Criar conta</Text>
+            )}
+          </TouchableOpacity>
+
           <View style={s.footer}>
-            <BodyText size={fontSize['sm+']}>Já tem conta?</BodyText>
-            <TouchableOpacity onPress={() => router.replace('/(auth)/login')} activeOpacity={0.7}>
+            <Text style={s.footerText}>Já tem conta?</Text>
+            <TouchableOpacity
+              onPress={handleSwitchToLogin}
+              activeOpacity={0.7}
+              disabled={loading}
+            >
               <Text style={s.footerLink}>Entrar</Text>
             </TouchableOpacity>
           </View>
@@ -146,19 +272,125 @@ export default function RegisterScreen() {
 }
 
 const s = StyleSheet.create({
-  kav:     { flex: 1, backgroundColor: C.bg },
-  screen:  { flex: 1, backgroundColor: C.bg },
-  content: { paddingHorizontal: spacing[5], flexGrow: 1, justifyContent: 'center' },
-  inner:   { width: '100%', maxWidth: 440, alignSelf: 'center' },
-
-  brand:     { marginBottom: spacing[8] },
-  brandName: { fontFamily: fonts.display, fontSize: 36, color: C.ink, letterSpacing: -1, marginBottom: 6, includeFontPadding: false },
-
-  card:        { marginHorizontal: 0, marginBottom: 0, padding: spacing[5] },
-  fieldGap:    { marginTop: spacing[4] },
-  errorBanner: { marginTop: spacing[4] },
-  submitBtn:   { marginTop: spacing[5] },
-
-  footer:     { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: spacing[6] },
-  footerLink: { fontFamily: fonts.bold, fontSize: fontSize['sm+'], color: C.ink, includeFontPadding: false },
+  kav: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  screen: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  content: {
+    paddingHorizontal: 20,
+    flexGrow: 1,
+  },
+  col: {
+    width: '100%',
+    maxWidth: 400,
+    alignSelf: 'center',
+  },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 18,
+  },
+  title: {
+    fontFamily: fonts.semibold,
+    fontSize: 32,
+    lineHeight: 38,
+    letterSpacing: -0.8,
+    color: BRAND_INK,
+    includeFontPadding: false,
+  },
+  subtitle: {
+    marginTop: 8,
+    fontFamily: fonts.regular,
+    fontSize: 15,
+    lineHeight: 21,
+    color: MUTED_GREEN,
+  },
+  fieldBlock: {
+    marginTop: 20,
+  },
+  label: {
+    fontFamily: fonts.medium,
+    fontSize: 13,
+    color: MUTED_GREEN,
+    marginBottom: 8,
+    paddingLeft: 4,
+    includeFontPadding: false,
+  },
+  inputPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    height: 54,
+    paddingHorizontal: 18,
+    borderWidth: 1,
+    borderColor: BORDER_COLOR,
+    borderRadius: 999,
+    backgroundColor: '#FFFFFF',
+  },
+  inputPillFocused: {
+    borderColor: BRAND_INK,
+  },
+  inputPillError: {
+    borderColor: C.red,
+  },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    height: '100%',
+    fontFamily: fonts.regular,
+    fontSize: 16,
+    color: BRAND_INK,
+    paddingVertical: 0,
+    outlineWidth: 0,
+  },
+  eyeBtn: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -6,
+  },
+  errorBanner: {
+    marginTop: 18,
+  },
+  submitBtn: {
+    marginTop: 26,
+    height: 54,
+    borderRadius: 999,
+    backgroundColor: BRAND_INK,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  submitBtnDisabled: {
+    opacity: 0.72,
+  },
+  submitBtnText: {
+    fontFamily: fonts.semibold,
+    fontSize: 16.5,
+    color: '#FFFFFF',
+    includeFontPadding: false,
+  },
+  footer: {
+    marginTop: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  footerText: {
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    color: MUTED_GREEN,
+    includeFontPadding: false,
+  },
+  footerLink: {
+    fontFamily: fonts.semibold,
+    fontSize: 14,
+    color: BRAND_INK,
+    includeFontPadding: false,
+  },
 });

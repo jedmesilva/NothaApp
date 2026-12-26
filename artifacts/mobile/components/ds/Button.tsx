@@ -17,8 +17,44 @@ import {
   ViewStyle,
   TextStyle,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import {
+  type LucideIcon,
+  ArrowDown,
+  Plus,
+  ArrowUp,
+  ArrowRight,
+  Copy,
+  Check,
+  CheckCircle2,
+  AlertTriangle,
+  Info,
+} from 'lucide-react-native';
 import { palette as C, radii, fontSize, fonts, spacing } from '@/constants/theme';
+
+function renderLucideOrNamed(
+  icon: LucideIcon | string | undefined,
+  size: number,
+  color: string,
+) {
+  if (!icon) return null;
+  if (typeof icon !== 'string') {
+    const Component = icon;
+    return <Component size={size} color={color} strokeWidth={2} />;
+  }
+  const map: Record<string, LucideIcon> = {
+    'arrow-down': ArrowDown,
+    'arrow-up': ArrowUp,
+    'arrow-right': ArrowRight,
+    plus: Plus,
+    copy: Copy,
+    check: Check,
+    'check-circle': CheckCircle2,
+    'alert-triangle': AlertTriangle,
+    info: Info,
+  };
+  const Comp = map[icon.toLowerCase()] ?? Plus;
+  return <Comp size={size} color={color} strokeWidth={2} />;
+}
 
 // ---------------------------------------------------------------------------
 // PrimaryButton — white on dark hero card
@@ -48,7 +84,7 @@ export function PrimaryButton({ label, onPress, disabled, style }: PrimaryButton
 type DarkButtonProps = {
   label: string;
   onPress?: () => void;
-  icon?: string;
+  icon?: LucideIcon | string;
   disabled?: boolean;
   loading?: boolean;
   variant?: 'dark' | 'success';
@@ -79,9 +115,9 @@ export function DarkButton({
     >
       {loading ? (
         <ActivityIndicator size="small" color="#fff" />
-      ) : icon ? (
-        <Feather name={icon as any} size={16} color={disabled ? C.inkFaint : '#fff'} />
-      ) : null}
+      ) : (
+        renderLucideOrNamed(icon, 16, disabled ? C.inkFaint : '#fff')
+      )}
       <Text style={[s.darkText, disabled && !loading && s.darkTextDisabled]}>{label}</Text>
     </TouchableOpacity>
   );
@@ -93,7 +129,7 @@ export function DarkButton({
 type GhostButtonProps = {
   label: string;
   onPress?: () => void;
-  icon?: string;
+  icon?: LucideIcon | string;
   disabled?: boolean;
   filled?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -115,7 +151,7 @@ export function GhostButton({
       disabled={disabled}
       activeOpacity={0.75}
     >
-      {icon && <Feather name={icon as any} size={16} color={filled ? C.ink : C.inkSoft} />}
+      {renderLucideOrNamed(icon, 16, filled ? C.ink : C.inkSoft)}
       <Text style={[s.ghostText, filled && s.ghostFilledText, textStyle]}>{label}</Text>
     </TouchableOpacity>
   );
@@ -125,7 +161,7 @@ export function GhostButton({
 // ActionButton — Sacar / Depositar (icon + label, fills available space)
 // ---------------------------------------------------------------------------
 type ActionButtonProps = {
-  icon: string;
+  icon: LucideIcon | string;
   label: string;
   onPress?: () => void;
   /** 'light' = light bg on a white card; 'dark' = semi-transparent on dark card */
@@ -140,7 +176,7 @@ export function ActionButton({ icon, label, onPress, context = 'light', style }:
       onPress={onPress}
       activeOpacity={0.8}
     >
-      <Feather name={icon as any} size={17} color={dark ? '#fff' : C.ink} />
+      {renderLucideOrNamed(icon, 17, dark ? '#fff' : C.ink)}
       <Text style={[s.actionText, { color: dark ? '#fff' : C.ink }]}>{label}</Text>
     </TouchableOpacity>
   );

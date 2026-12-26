@@ -4,7 +4,16 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import {
+  Clock,
+  ArrowUpRight,
+  ArrowDownLeft,
+  TrendingUp,
+  CheckCircle2,
+  User,
+  BellOff,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import { BackButton } from '@/components/ds';
 
@@ -121,13 +130,13 @@ const NOTIFICACOES_MOCK: Secao[] = [
 // ---------------------------------------------------------------------------
 // Helpers visuais por tipo
 // ---------------------------------------------------------------------------
-const KIND_META: Record<NotifKind, { icon: string; urgente: boolean }> = {
-  vencimento:    { icon: 'clock',          urgente: true  },
-  transferencia: { icon: 'arrow-up-right', urgente: false },
-  deposito:      { icon: 'arrow-down-left',urgente: false },
-  oferta:        { icon: 'trending-up',    urgente: false },
-  emprestimo:    { icon: 'check-circle',   urgente: false },
-  conta:         { icon: 'user',           urgente: false },
+const KIND_META: Record<NotifKind, { Icon: LucideIcon; urgente: boolean }> = {
+  vencimento:    { Icon: Clock,         urgente: true  },
+  transferencia: { Icon: ArrowUpRight,  urgente: false },
+  deposito:      { Icon: ArrowDownLeft, urgente: false },
+  oferta:        { Icon: TrendingUp,    urgente: false },
+  emprestimo:    { Icon: CheckCircle2,  urgente: false },
+  conta:         { Icon: User,          urgente: false },
 };
 
 // ---------------------------------------------------------------------------
@@ -152,10 +161,10 @@ function NotifItem({
     >
       {/* Ícone */}
       <View style={[s.iconWrap, meta.urgente && s.iconWrapUrgente]}>
-        <Feather
-          name={meta.icon as any}
+        <meta.Icon
           size={16}
           color={meta.urgente ? C.amber : C.ink}
+          strokeWidth={2}
         />
       </View>
 
@@ -258,7 +267,7 @@ export default function NotificacoesScreen() {
         ListEmptyComponent={
           <View style={s.vazio}>
             <View style={s.vazioIcon}>
-              <Feather name="bell-off" size={26} color={C.inkFaint} />
+              <BellOff size={26} color={C.inkFaint} strokeWidth={1.8} />
             </View>
             <Text style={s.vazioTitulo}>Tudo em dia</Text>
             <Text style={s.vazioDesc}>Nenhuma notificação por aqui ainda.</Text>

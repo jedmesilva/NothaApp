@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, TouchableOpacity, Text, StyleSheet, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Feather } from '@expo/vector-icons';
+import { Home, Tag } from 'lucide-react-native';
 import { useArea, type InvestirTab } from '@/contexts/AreaContext';
 import { palette as C, fonts, fontSize, radii } from '@/constants/theme';
 
@@ -19,12 +19,12 @@ const INVESTIR_TABS: TabDef[] = [
   {
     id: 'carteira',
     label: 'Início',
-    icon: (a) => <Feather name="home" size={19} color={a ? WHITE : WHITE_MID} />,
+    icon: (a) => <Home size={19} color={a ? WHITE : WHITE_MID} strokeWidth={2} />,
   },
   {
     id: 'ofertas',
     label: 'Ofertas',
-    icon: (a) => <Feather name="tag" size={19} color={a ? WHITE : WHITE_MID} />,
+    icon: (a) => <Tag size={19} color={a ? WHITE : WHITE_MID} strokeWidth={2} />,
   },
 ];
 

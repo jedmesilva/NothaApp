@@ -25,7 +25,8 @@
     "typecheck": "npm run typecheck:libs && npm run typecheck --workspace=artifacts/api-server"
   },
   "dependencies": {
-    "@replit/connectors-sdk": "^0.4.1"
+    "@replit/connectors-sdk": "^0.4.1",
+    "lucide-react-native": "^1.96.0"
   },
   "devDependencies": {
     "prettier": "^3.9.5",

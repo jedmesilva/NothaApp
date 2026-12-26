@@ -5,7 +5,14 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, router } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import {
+  KeyRound,
+  CheckCircle2,
+  Mail,
+  Smartphone,
+  User,
+  ChevronRight,
+} from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import {
   ScreenContainer,
@@ -106,7 +113,7 @@ export default function SaquePixScreen() {
             <TextField
               ref={inputRef}
               surface="card"
-              leftIcon="key"
+              leftIcon={KeyRound}
               clearable
               value={chave}
               onChangeText={setChave}
@@ -121,7 +128,7 @@ export default function SaquePixScreen() {
 
           {podeConfirmar && (
             <View style={s.tipoRow}>
-              <Feather name="check-circle" size={13} color={C.inkSoft} />
+              <CheckCircle2 size={13} color={C.inkSoft} strokeWidth={2} />
               <BodyText size={fontSize.xs}>Tipo detectado: {detectarTipo(chave)}</BodyText>
             </View>
           )}
@@ -142,21 +149,21 @@ export default function SaquePixScreen() {
                   activeOpacity={0.7}
                 >
                   <View style={s.historicoIcon}>
-                    <Feather
-                      name={
-                        item.tipo === 'Email' ? 'mail' :
-                        item.tipo === 'Celular' ? 'smartphone' :
-                        item.tipo === 'CPF' || item.tipo === 'CNPJ' ? 'user' : 'key'
-                      }
-                      size={15}
-                      color={C.ink}
-                    />
+                    {item.tipo === 'Email' ? (
+                      <Mail size={15} color={C.ink} strokeWidth={2} />
+                    ) : item.tipo === 'Celular' ? (
+                      <Smartphone size={15} color={C.ink} strokeWidth={2} />
+                    ) : item.tipo === 'CPF' || item.tipo === 'CNPJ' ? (
+                      <User size={15} color={C.ink} strokeWidth={2} />
+                    ) : (
+                      <KeyRound size={15} color={C.ink} strokeWidth={2} />
+                    )}
                   </View>
                   <View style={s.historicoMeta}>
                     <Text style={s.historicoLabel} numberOfLines={1}>{item.label}</Text>
                     <BodyText size={fontSize.sm} color={C.inkFaint}>{item.tipo}</BodyText>
                   </View>
-                  <Feather name="chevron-right" size={16} color={C.inkFaint} />
+                  <ChevronRight size={16} color={C.inkFaint} strokeWidth={2} />
                 </TouchableOpacity>
               ))}
             </LightCard>

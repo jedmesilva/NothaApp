@@ -8,7 +8,7 @@
  */
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Clock, Users, Zap, AlertTriangle, CheckCircle2, XCircle, type LucideIcon } from 'lucide-react-native';
 import { palette as C, radii, fontSize, fonts } from '@/constants/theme';
 
 /** Retorna sufixo de tempo relativo a partir de um ISO string, ex: "há 3 dias" */
@@ -57,13 +57,13 @@ const DARK_STYLES: Record<LoanStatus, BadgeStyle> = {
   cancelado: { bg: 'transparent',   color: C.onDarkMid, border: 'rgba(255,255,255,0.3)' },
 };
 
-const ICON_NAME: Record<LoanStatus, string> = {
-  analise:   'clock',
-  captacao:  'users',
-  ativo:     'zap',
-  atrasado:  'alert-triangle',
-  quitado:   'check-circle',
-  cancelado: 'x-circle',
+const ICONS: Record<LoanStatus, LucideIcon> = {
+  analise:   Clock,
+  captacao:  Users,
+  ativo:     Zap,
+  atrasado:  AlertTriangle,
+  quitado:   CheckCircle2,
+  cancelado: XCircle,
 };
 
 const STATUS_LABEL: Record<LoanStatus, string> = {
@@ -78,7 +78,7 @@ const STATUS_LABEL: Record<LoanStatus, string> = {
 export function StatusBadge({ status, context = 'light', label, createdAt }: Props) {
   const map   = context === 'dark' ? DARK_STYLES : LIGHT_STYLES;
   const style = map[status] ?? map.analise;
-  const icon  = ICON_NAME[status] ?? 'clock';
+  const IconComponent = ICONS[status] ?? Clock;
 
   // Para analise/captacao com createdAt: "Em captação há 3 dias"
   const base = label ?? STATUS_LABEL[status] ?? status;
@@ -94,7 +94,7 @@ export function StatusBadge({ status, context = 'light', label, createdAt }: Pro
         style.border ? { borderWidth: 1, borderColor: style.border } : undefined,
       ]}
     >
-      <Feather name={icon as any} size={13} color={style.color} />
+      <IconComponent size={13} color={style.color} strokeWidth={2.2} />
       <Text style={[s.label, { color: style.color }]}>{text}</Text>
     </View>
   );

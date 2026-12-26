@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Pencil } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
 import {
@@ -13,6 +13,7 @@ import {
   BodyText,
   SeloBadge,
   BadgeProgressBar,
+  getSeloIconComponent,
 } from '@/components/ds';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProfile } from '@/hooks/useProfile';
@@ -49,7 +50,7 @@ export default function PerfilScreen() {
             accessibilityRole="button"
             accessibilityLabel="Editar dados"
           >
-            <Feather name="edit-2" size={20} color={C.ink} />
+            <Pencil size={19} color={C.ink} strokeWidth={2} />
           </TouchableOpacity>
         }
       />
@@ -108,13 +109,14 @@ export default function PerfilScreen() {
               <LightCard style={s.upcomingCard}>
                 {upcoming.map((badge, idx) => {
                   const pct = badge.meta > 0 ? Math.min(100, Math.round((badge.atual / badge.meta) * 100)) : 0;
+                  const UpcomingIcon = getSeloIconComponent(badge.icon);
                   return (
                     <View
                       key={badge.id}
                       style={[s.upcomingRow, idx > 0 && s.upcomingRowBorder]}
                     >
                       <View style={s.dashedIcon}>
-                        <MaterialCommunityIcons name={badge.icon} size={20} color={C.inkSoft} />
+                        <UpcomingIcon size={20} color={C.inkSoft} strokeWidth={1.8} />
                       </View>
                       <View style={s.upcomingMeta}>
                         <View style={s.upcomingTop}>

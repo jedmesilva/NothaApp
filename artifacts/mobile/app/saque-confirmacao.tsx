@@ -4,7 +4,15 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, router } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import {
+  Mail,
+  Smartphone,
+  User,
+  KeyRound,
+  Zap,
+  Check,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { palette as C, fonts, fontSize, spacing } from '@/constants/theme';
 import {
   ScreenContainer,
@@ -33,11 +41,11 @@ function detectarTipo(chave: string): string {
   return 'Chave Pix';
 }
 
-function iconePorTipo(tipo: string): React.ComponentProps<typeof Feather>['name'] {
-  if (tipo === 'E-mail') return 'mail';
-  if (tipo === 'Celular') return 'smartphone';
-  if (tipo === 'CPF' || tipo === 'CNPJ') return 'user';
-  return 'key';
+function iconePorTipo(tipo: string): LucideIcon {
+  if (tipo === 'E-mail') return Mail;
+  if (tipo === 'Celular') return Smartphone;
+  if (tipo === 'CPF' || tipo === 'CNPJ') return User;
+  return KeyRound;
 }
 
 // Em produção: lookup via API do Banco Central (DICT)
@@ -58,7 +66,7 @@ export default function SaqueConfirmacaoScreen() {
   const valorReais = valorCentavos / 100;
   const chave = params.chave ?? '';
   const tipo = detectarTipo(chave);
-  const icone = iconePorTipo(tipo);
+  const DestinatarioIcon = iconePorTipo(tipo);
   const dados = dadosFicticiosPorChave(chave);
 
   const { dataFormatada, horaFormatada } = useMemo(() => {
@@ -109,7 +117,7 @@ export default function SaqueConfirmacaoScreen() {
             R$ {formatBRL(valorReais)}
           </BigValue>
           <View style={s.instanteRow}>
-            <Feather name="zap" size={13} color={C.onDarkSoft} />
+            <Zap size={13} color={C.onDarkSoft} strokeWidth={2} />
             <BodyText size={fontSize.sm} color={C.onDarkSoft}>
               Transferência Pix instantânea
             </BodyText>
@@ -120,7 +128,7 @@ export default function SaqueConfirmacaoScreen() {
           <SectionTitle style={s.sectionLabel}>Para</SectionTitle>
           <LightCard style={s.destinatarioCard}>
             <View style={s.destinatarioIconWrap}>
-              <Feather name={icone} size={20} color={C.ink} />
+              <DestinatarioIcon size={20} color={C.ink} strokeWidth={2} />
             </View>
             <View style={s.destinatarioInfo}>
               <Text style={s.destinatarioNome}>{dados.nome}</Text>
@@ -168,7 +176,7 @@ export default function SaqueConfirmacaoScreen() {
           />
           <DarkButton
             label={loading ? 'Processando...' : 'Confirmar saque'}
-            icon="check"
+            icon={Check}
             onPress={handleConfirmar}
             loading={loading}
             style={{ flex: 2 }}

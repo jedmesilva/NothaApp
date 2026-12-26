@@ -17,7 +17,7 @@
  */
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Info } from 'lucide-react-native';
 import { palette as C, fontSize, fonts } from '@/constants/theme';
 
 export type InfoRowItem = {
@@ -48,7 +48,7 @@ export function InfoRows({ items, style }: Props) {
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   activeOpacity={0.6}
                 >
-                  <Feather name="info" size={14} color={C.inkFaint} />
+                  <Info size={14} color={C.inkFaint} strokeWidth={2} />
                 </TouchableOpacity>
               )}
             </View>

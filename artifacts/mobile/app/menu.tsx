@@ -1,7 +1,16 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Feather } from '@expo/vector-icons';
+import {
+  ChevronRight,
+  LogOut,
+  DollarSign,
+  Shield,
+  Bell,
+  Settings,
+  HelpCircle,
+  FileText,
+} from 'lucide-react-native';
 import { router } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
 import {
@@ -53,18 +62,18 @@ export default function MenuScreen() {
   };
 
   const contaItems: MenuListItem[] = [
-    { id: 'saldo', label: 'Saldo e extrato', icon: 'dollar-sign', onPress: () => router.push('/conta' as any) },
-    { id: 'seguranca', label: 'Segurança', icon: 'shield', onPress: () => router.push('/seguranca' as any) },
+    { id: 'saldo', label: 'Saldo e extrato', icon: DollarSign, onPress: () => router.push('/conta' as any) },
+    { id: 'seguranca', label: 'Segurança', icon: Shield, onPress: () => router.push('/seguranca' as any) },
   ];
 
   const appItems: MenuListItem[] = [
-    { id: 'notificacoes', label: 'Notificações', icon: 'bell', onPress: () => router.push('/notificacoes' as any) },
-    { id: 'configuracoes', label: 'Configurações', icon: 'settings', onPress: () => soon('Configurações') },
+    { id: 'notificacoes', label: 'Notificações', icon: Bell, onPress: () => router.push('/notificacoes' as any) },
+    { id: 'configuracoes', label: 'Configurações', icon: Settings, onPress: () => soon('Configurações') },
   ];
 
   const suporteItems: MenuListItem[] = [
-    { id: 'ajuda', label: 'Ajuda', icon: 'help-circle', onPress: () => router.push('/emprestimo-ajuda' as any) },
-    { id: 'termos', label: 'Termos e privacidade', icon: 'file-text', onPress: () => soon('Termos e privacidade') },
+    { id: 'ajuda', label: 'Ajuda', icon: HelpCircle, onPress: () => router.push('/emprestimo-ajuda' as any) },
+    { id: 'termos', label: 'Termos e privacidade', icon: FileText, onPress: () => soon('Termos e privacidade') },
   ];
 
   return (
@@ -87,7 +96,7 @@ export default function MenuScreen() {
                   <Text style={s.profileName} numberOfLines={1}>{displayName}</Text>
                   <Text style={s.profileSub}>Ver perfil</Text>
                 </View>
-                <Feather name="chevron-right" size={20} color="#FFFFFF" />
+                <ChevronRight size={20} color="#FFFFFF" strokeWidth={2} />
               </View>
 
               <View style={s.badgeRow}>
@@ -108,7 +117,7 @@ export default function MenuScreen() {
             disabled={loggingOut}
             accessibilityRole="button"
           >
-            <Feather name="log-out" size={18} color={C.red} />
+            <LogOut size={18} color={C.red} strokeWidth={2} />
             <Text style={s.logoutText}>Sair da conta</Text>
           </TouchableOpacity>
         </View>

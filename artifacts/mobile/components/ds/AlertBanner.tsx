@@ -12,7 +12,7 @@
  */
 import React from 'react';
 import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { AlertTriangle, AlertCircle, Info, type LucideIcon } from 'lucide-react-native';
 import { palette as C, radii, fonts, fontSize } from '@/constants/theme';
 
 export type AlertBannerVariant = 'error' | 'warning' | 'info';
@@ -27,28 +27,28 @@ type Props = {
 const CONFIG: Record<AlertBannerVariant, {
   bg: string;
   border: string;
-  icon: string;
+  Icon: LucideIcon;
   iconColor: string;
   textColor: string;
 }> = {
   error: {
     bg:        C.redBg,
     border:    'rgba(192,57,43,0.18)',
-    icon:      'alert-triangle',
+    Icon:      AlertTriangle,
     iconColor: C.red,
     textColor: C.red,
   },
   warning: {
     bg:        C.amberBg,
     border:    'rgba(180,120,0,0.18)',
-    icon:      'alert-circle',
+    Icon:      AlertCircle,
     iconColor: C.amber,
     textColor: C.amber,
   },
   info: {
     bg:        C.chipMuted,
     border:    C.line,
-    icon:      'info',
+    Icon:      Info,
     iconColor: C.inkFaint,
     textColor: C.inkSoft,
   },
@@ -56,9 +56,10 @@ const CONFIG: Record<AlertBannerVariant, {
 
 export function AlertBanner({ variant = 'error', title, message, style }: Props) {
   const cfg = CONFIG[variant];
+  const IconComponent = cfg.Icon;
   return (
     <View style={[s.banner, { backgroundColor: cfg.bg, borderColor: cfg.border }, style]}>
-      <Feather name={cfg.icon as any} size={16} color={cfg.iconColor} style={s.icon} />
+      <IconComponent size={16} color={cfg.iconColor} strokeWidth={2} style={s.icon} />
       <View style={{ flex: 1 }}>
         {title && (
           <Text style={[s.title, { color: cfg.textColor }]}>{title}</Text>

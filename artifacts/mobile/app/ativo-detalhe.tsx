@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { ChevronUp, ChevronDown, Info, Check } from 'lucide-react-native';
 import { useInvestorPositions, getPosStatus } from '@/hooks/useInvestorPositions';
 import type { InstallmentSummary } from '@/hooks/useInvestorPositions';
 import { useToast } from '@/contexts/ToastContext';
@@ -293,7 +293,9 @@ export default function AtivoDetalheScreen() {
             >
               <DetailLabel style={{ marginBottom: 0 }}>Pagamento</DetailLabel>
               <View style={s.sectionChevron} pointerEvents="none">
-                <Feather name={showPrevisao ? 'chevron-up' : 'chevron-down'} size={18} color={C.inkFaint} />
+                {showPrevisao
+                  ? <ChevronUp size={18} color={C.inkFaint} strokeWidth={2} />
+                  : <ChevronDown size={18} color={C.inkFaint} strokeWidth={2} />}
               </View>
             </TouchableOpacity>
 
@@ -306,7 +308,7 @@ export default function AtivoDetalheScreen() {
             {showPrevisao && (
               <View style={s.expandedContent}>
                 <View style={s.previsaoAviso}>
-                  <Feather name="info" size={13} color={C.inkFaint} style={{ marginTop: 1 }} />
+                  <Info size={13} color={C.inkFaint} strokeWidth={2} style={{ marginTop: 1 }} />
                   <Text style={s.previsaoAvisoText}>
                     As datas dos vencimentos serão confirmadas após a conclusão da captação.
                   </Text>
@@ -338,7 +340,9 @@ export default function AtivoDetalheScreen() {
             >
               <DetailLabel style={{ marginBottom: 0 }}>Pagamento</DetailLabel>
               <View style={s.sectionChevron} pointerEvents="none">
-                <Feather name={showVencimentos ? 'chevron-up' : 'chevron-down'} size={18} color={C.inkFaint} />
+                {showVencimentos
+                  ? <ChevronUp size={18} color={C.inkFaint} strokeWidth={2} />
+                  : <ChevronDown size={18} color={C.inkFaint} strokeWidth={2} />}
               </View>
             </TouchableOpacity>
 
@@ -380,7 +384,7 @@ export default function AtivoDetalheScreen() {
                       <View style={[s.statusTag, isAtrasada && s.statusTagAtrasada]}>
                         {isRecebida ? (
                           <>
-                            <Feather name="check" size={14} color={C.inkSoft} />
+                            <Check size={14} color={C.inkSoft} strokeWidth={2.2} />
                             <Text style={s.statusTagText}>Recebido</Text>
                           </>
                         ) : isAtrasada ? (

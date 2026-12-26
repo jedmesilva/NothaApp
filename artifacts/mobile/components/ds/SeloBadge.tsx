@@ -7,7 +7,14 @@
 import React from 'react';
 import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import Svg, { Polygon, Circle } from 'react-native-svg';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import {
+  HandCoins,
+  Clock,
+  Layers,
+  TrendingUp,
+  Users,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { palette as C, radii } from '@/constants/theme';
 
 const SERRILHA_POINTS = Array.from({ length: 48 }, (_, i) => {
@@ -16,7 +23,34 @@ const SERRILHA_POINTS = Array.from({ length: 48 }, (_, i) => {
   return `${50 + r * Math.cos(a)},${50 + r * Math.sin(a)}`;
 }).join(' ');
 
-export type SeloIconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+export type SeloIconName =
+  | 'hand-coins'
+  | 'clock'
+  | 'layers'
+  | 'trending-up'
+  | 'users'
+  | 'hand-coin-outline'
+  | 'clock-outline'
+  | 'layers-outline'
+  | 'account-group-outline'
+  | LucideIcon;
+
+export const SELO_ICONS: Record<string, LucideIcon> = {
+  'hand-coins': HandCoins,
+  'hand-coin-outline': HandCoins,
+  clock: Clock,
+  'clock-outline': Clock,
+  layers: Layers,
+  'layers-outline': Layers,
+  'trending-up': TrendingUp,
+  users: Users,
+  'account-group-outline': Users,
+};
+
+export function getSeloIconComponent(icon: SeloIconName): LucideIcon {
+  if (typeof icon !== 'string') return icon;
+  return SELO_ICONS[icon] ?? HandCoins;
+}
 
 type SeloBadgeProps = {
   icon: SeloIconName;
@@ -25,6 +59,8 @@ type SeloBadgeProps = {
 };
 
 export function SeloBadge({ icon, size = 80, iconSize = 28 }: SeloBadgeProps) {
+  const IconComponent = getSeloIconComponent(icon);
+
   return (
     <View style={[s.sealWrap, { width: size, height: size }]}>
       <Svg viewBox="0 0 100 100" width={size} height={size}>
@@ -46,7 +82,7 @@ export function SeloBadge({ icon, size = 80, iconSize = 28 }: SeloBadgeProps) {
         />
       </Svg>
       <View style={s.sealIcon} pointerEvents="none">
-        <MaterialCommunityIcons name={icon} size={iconSize} color={C.goldInk} />
+        <IconComponent size={iconSize} color={C.goldInk} strokeWidth={2} />
       </View>
     </View>
   );

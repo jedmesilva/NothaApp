@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { SlidersHorizontal, X } from 'lucide-react-native';
 import { formatBRL } from '@/data/loans';
 import { useInvestorPositions, getPosStatus } from '@/hooks/useInvestorPositions';
 import type { InvestorPosition } from '@/hooks/useInvestorPositions';
@@ -116,7 +116,7 @@ export default function AtivosScreen() {
             onPress={openModal}
             activeOpacity={0.8}
           >
-            <Feather name="sliders" size={18} color={filtersActive ? '#fff' : C.ink} />
+            <SlidersHorizontal size={18} color={filtersActive ? '#fff' : C.ink} strokeWidth={2} />
             {filtersActive && <View style={s.filterBadge} />}
           </TouchableOpacity>
         </View>
@@ -237,7 +237,7 @@ export default function AtivosScreen() {
         <View style={s.modalHeader}>
           <ScreenTitle style={{ letterSpacing: -0.3 }}>Filtrar posições</ScreenTitle>
           <TouchableOpacity style={s.modalClose} onPress={() => setModalOpen(false)}>
-            <Feather name="x" size={16} color={C.ink} />
+            <X size={16} color={C.ink} strokeWidth={2} />
           </TouchableOpacity>
         </View>
 

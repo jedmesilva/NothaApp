@@ -1,143 +1,461 @@
-import React, { useState, useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity,
-  StyleSheet, KeyboardAvoidingView, Platform,
-  ScrollView, Keyboard,
+  ActivityIndicator,
+  Image,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { useAuth } from '@/contexts/AuthContext';
+import { StatusBar } from 'expo-status-bar';
+import Svg, { Path } from 'react-native-svg';
+import { ArrowRight, Mail, Phone, X } from 'lucide-react-native';
 import { useAuthDraft } from '@/contexts/AuthDraftContext';
-import { palette as C, fonts, fontSize, spacing } from '@/constants/theme';
-import {
-  LightCard, TextField, PasswordField, DarkButton, AlertBanner, BodyText,
-} from '@/components/ds';
+import { useToast } from '@/contexts/ToastContext';
+import { apiFetch } from '@/lib/apiClient';
+import { ModalSheet } from '@/components/ds';
+import { fonts, palette as C } from '@/constants/theme';
+
+const BRAND_INK = '#15301f';
+const BORDER_COLOR = '#d3d6d5';
+const DIVIDER_COLOR = '#dde0de';
+const MUTED_GREEN = '#526a5e';
+const TERMS_COLOR = '#55695f';
+const PLACEHOLDER_COLOR = '#8f95a3';
+
+const AUTH_LOGO = require('@/assets/images/auth-logo.png');
+const AUTH_ART = require('@/assets/images/auth-art.jpg');
+
+function GoogleIcon() {
+  return (
+    <Svg width={18} height={18} viewBox="0 0 48 48">
+      <Path
+        fill="#EA4335"
+        d="M24 9.5c3.5 0 6.700 1.2 9.200 3.600l6.850-6.850C35.900 2.4 30.500 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"
+      />
+      <Path
+        fill="#4285F4"
+        d="M46.980 24.550c0-1.570-.150-3.090-.380-4.550H24v9.020h12.940c-.580 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"
+      />
+      <Path
+        fill="#FBBC05"
+        d="M10.530 28.590c-.480-1.450-.760-2.990-.760-4.590s.270-3.140.760-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24s.920 7.540 2.560 10.780l7.970-6.190z"
+      />
+      <Path
+        fill="#34A853"
+        d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"
+      />
+    </Svg>
+  );
+}
 
 export default function LoginScreen() {
-  const { login } = useAuth();
-  const { email, password, setEmail, setPassword, resetDraft } = useAuthDraft();
   const insets = useSafeAreaInsets();
-  const passwordRef = useRef<TextInput>(null);
+  const { width, height } = useWindowDimensions();
+  const { email, setEmail } = useAuthDraft();
+  const { showToast } = useToast();
+  const emailRef = useRef<TextInput>(null);
 
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [emailError, setEmailError] = useState('');
+  const [legalDoc, setLegalDoc] = useState<'termos' | 'privacidade' | null>(null);
 
-  const handleLogin = async () => {
-    if (loading) return;
-    if (!email.trim() || !password) {
-      setError('Preencha e-mail e senha.');
+  const trimmedEmail = email.trim().toLowerCase();
+  const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
+
+  const handleGoogle = () => {
+    Keyboard.dismiss();
+    showToast({
+      title: 'Em breve',
+      subtitle: 'O acesso com conta Google estará disponível em breve.',
+    });
+  };
+
+  const handlePhone = () => {
+    Keyboard.dismiss();
+    showToast({
+      title: 'Em breve',
+      subtitle: 'O acesso por telefone estará disponível em breve.',
+    });
+  };
+
+  const handleEmailContinue = async () => {
+    if (checking) return;
+
+    if (!trimmedEmail) {
+      setEmailError('Digite seu e-mail para continuar.');
+      emailRef.current?.focus();
       return;
     }
+
+    if (!isValidEmail) {
+      setEmailError('Digite um e-mail válido.');
+      emailRef.current?.focus();
+      return;
+    }
+
     Keyboard.dismiss();
-    setError('');
-    setLoading(true);
+    setEmailError('');
+    setEmail(trimmedEmail);
+    setChecking(true);
+
     try {
-      await login(email.trim().toLowerCase(), password);
-      resetDraft();
-      // AuthContext atualiza o user → Stack.Protected troca automaticamente para (tabs)
-    } catch (e: any) {
-      setError(e.message ?? 'Erro ao entrar. Tente novamente.');
+      const res = await apiFetch<{ exists: boolean }>('/api/auth/check-email', {
+        method: 'POST',
+        body: JSON.stringify({ email: trimmedEmail }),
+      });
+
+      if (res.exists) {
+        router.push('/(auth)/password');
+      } else {
+        router.push('/(auth)/register');
+      }
+    } catch {
+      // Caso a verificação falhe offline/temporariamente, segue para a tela de senha
+      router.push('/(auth)/password');
     } finally {
-      setLoading(false);
+      setChecking(false);
     }
   };
+
+  const topPad = (Platform.OS === 'web' ? 20 : insets.top) + 18;
+  const botPad = Math.max(insets.bottom, 16) + 12;
+  const compactWidth = width < 360;
+  const centerVertically = Platform.OS === 'web' && height >= 900;
 
   return (
     <KeyboardAvoidingView
       style={s.kav}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}
     >
+      <StatusBar style="dark" />
       <ScrollView
         style={s.screen}
         contentContainerStyle={[
           s.content,
-          {
-            paddingTop: Math.max(insets.top, 16) + 28,
-            paddingBottom: Math.max(insets.bottom, 16) + 32,
-          },
+          { paddingTop: topPad, paddingBottom: botPad },
+          centerVertically && s.contentCentered,
         ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={s.inner}>
-          {/* Marca */}
-          <View style={s.brand}>
-            <Text style={s.brandName}>notha</Text>
-            <BodyText size={fontSize.md}>Bem-vindo de volta</BodyText>
+        <View style={s.col}>
+          <Image
+            source={AUTH_LOGO}
+            style={s.logo}
+            resizeMode="contain"
+            accessibilityLabel="Notha"
+          />
+
+          <View style={s.arteWrap}>
+            <Image
+              source={AUTH_ART}
+              style={s.arte}
+              resizeMode="cover"
+              accessibilityLabel="Pessoa atravessando uma corda segurada por duas mãos diante do sol"
+            />
           </View>
 
-          {/* Formulário */}
-          <LightCard style={s.card}>
-            <TextField
-              label="E-mail"
-              placeholder="seu@email.com"
+          <Text style={[s.slogan, compactWidth && s.sloganCompact]}>{'Dinheiro para\nir além'}</Text>
+
+          <TouchableOpacity
+            style={s.googleBtn}
+            onPress={handleGoogle}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+          >
+            <GoogleIcon />
+            <Text style={s.googleBtnText}>Continuar com Google</Text>
+          </TouchableOpacity>
+
+          <View style={s.ouRow}>
+            <View style={s.ouLine} />
+            <Text style={s.ouText}>Ou</Text>
+            <View style={s.ouLine} />
+          </View>
+
+          <View
+            style={[
+              s.emailWrap,
+              focused && s.emailWrapFocused,
+              !!emailError && s.emailWrapError,
+            ]}
+          >
+            <Mail size={19} color={BRAND_INK} strokeWidth={2} />
+            <TextInput
+              ref={emailRef}
+              style={s.emailInput}
+              placeholder="Digite seu e-mail"
+              placeholderTextColor={PLACEHOLDER_COLOR}
+              selectionColor={BRAND_INK}
               value={email}
-              onChangeText={setEmail}
+              onChangeText={(text) => {
+                setEmail(text);
+                if (emailError) setEmailError('');
+              }}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              onSubmitEditing={handleEmailContinue}
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
               autoComplete="email"
               textContentType="emailAddress"
-              editable={!loading}
-              returnKeyType="next"
-              submitBehavior="submit"
-              onSubmitEditing={() => passwordRef.current?.focus()}
+              returnKeyType="go"
+              editable={!checking}
+              accessibilityLabel="E-mail"
             />
-
-            <PasswordField
-              ref={passwordRef}
-              label="Senha"
-              placeholder="Mínimo 8 caracteres"
-              value={password}
-              onChangeText={setPassword}
-              autoComplete="password"
-              textContentType="password"
-              editable={!loading}
-              returnKeyType="done"
-              submitBehavior="blurAndSubmit"
-              onSubmitEditing={handleLogin}
-              containerStyle={s.fieldGap}
-            />
-
-            {error ? (
-              <AlertBanner variant="error" message={error} style={s.errorBanner} />
-            ) : null}
-
-            <DarkButton
-              label="Entrar"
-              onPress={handleLogin}
-              loading={loading}
-              style={s.submitBtn}
-            />
-          </LightCard>
-
-          {/* Rodapé */}
-          <View style={s.footer}>
-            <BodyText size={fontSize['sm+']}>Ainda não tem conta?</BodyText>
-            <TouchableOpacity onPress={() => router.replace('/(auth)/register')} activeOpacity={0.7}>
-              <Text style={s.footerLink}>Criar conta</Text>
+            <TouchableOpacity
+              style={s.sendBtn}
+              onPress={handleEmailContinue}
+              activeOpacity={0.82}
+              disabled={checking}
+              accessibilityRole="button"
+              accessibilityLabel="Continuar com e-mail"
+            >
+              {checking ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <ArrowRight size={20} color="#FFFFFF" strokeWidth={2} />
+              )}
             </TouchableOpacity>
           </View>
+
+          {emailError ? <Text style={s.errorText}>{emailError}</Text> : null}
+
+          <TouchableOpacity
+            style={s.phoneBtn}
+            onPress={handlePhone}
+            activeOpacity={0.75}
+            accessibilityRole="button"
+          >
+            <Phone size={18} color={BRAND_INK} strokeWidth={2} />
+            <Text style={s.phoneBtnText}>Continuar com telefone</Text>
+          </TouchableOpacity>
+
+          <Text style={s.termos}>
+            Ao continuar, você aceita os{' '}
+            <Text style={s.termosLink} onPress={() => setLegalDoc('termos')}>
+              Termos
+            </Text>{' '}
+            e a{'\n'}
+            <Text style={s.termosLink} onPress={() => setLegalDoc('privacidade')}>
+              Política de privacidade
+            </Text>
+            .
+          </Text>
         </View>
       </ScrollView>
+
+      <ModalSheet
+        visible={legalDoc !== null}
+        onClose={() => setLegalDoc(null)}
+        bgColor="#FFFFFF"
+      >
+        <View style={s.sheetHeader}>
+          <Text style={s.sheetTitle}>
+            {legalDoc === 'termos' ? 'Termos de uso' : 'Política de privacidade'}
+          </Text>
+          <TouchableOpacity
+            onPress={() => setLegalDoc(null)}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            accessibilityLabel="Fechar"
+          >
+            <X size={20} color={BRAND_INK} strokeWidth={2} />
+          </TouchableOpacity>
+        </View>
+        <Text style={s.sheetBody}>
+          {legalDoc === 'termos'
+            ? 'Ao criar ou acessar sua conta na Notha, você concorda em utilizar a plataforma de forma responsável, fornecendo informações verdadeiras e mantendo seus dados de acesso em segurança. Todas as operações de crédito e investimento seguem as condições exibidas antes da confirmação.'
+            : 'A Notha coleta apenas os dados necessários para autenticação, verificação de identidade e operação da sua conta. Suas informações são protegidas e nunca são compartilhadas sem base legal ou sua autorização.'}
+        </Text>
+      </ModalSheet>
     </KeyboardAvoidingView>
   );
 }
 
 const s = StyleSheet.create({
-  kav:     { flex: 1, backgroundColor: C.bg },
-  screen:  { flex: 1, backgroundColor: C.bg },
-  content: { paddingHorizontal: spacing[5], flexGrow: 1, justifyContent: 'center' },
-  inner:   { width: '100%', maxWidth: 440, alignSelf: 'center' },
-
-  brand:     { marginBottom: spacing[8] },
-  brandName: { fontFamily: fonts.display, fontSize: 36, color: C.ink, letterSpacing: -1, marginBottom: 6, includeFontPadding: false },
-
-  card:        { marginHorizontal: 0, marginBottom: 0, padding: spacing[5] },
-  fieldGap:    { marginTop: spacing[4] },
-  errorBanner: { marginTop: spacing[4] },
-  submitBtn:   { marginTop: spacing[5] },
-
-  footer:     { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: spacing[6] },
-  footerLink: { fontFamily: fonts.bold, fontSize: fontSize['sm+'], color: C.ink, includeFontPadding: false },
+  kav: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  screen: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  content: {
+    paddingHorizontal: 20,
+    flexGrow: 1,
+  },
+  contentCentered: {
+    justifyContent: 'center',
+  },
+  col: {
+    width: '100%',
+    maxWidth: 400,
+    alignSelf: 'center',
+  },
+  logo: {
+    width: 108,
+    height: 27,
+    alignSelf: 'flex-start',
+  },
+  arteWrap: {
+    width: '100%',
+    aspectRatio: 1,
+    borderRadius: 32,
+    marginTop: 22,
+    overflow: 'hidden',
+    backgroundColor: '#DDE4EA',
+  },
+  arte: {
+    width: '100%',
+    height: '100%',
+  },
+  slogan: {
+    marginTop: 24,
+    fontFamily: fonts.semibold,
+    fontSize: 38,
+    lineHeight: 45,
+    letterSpacing: -1,
+    color: BRAND_INK,
+    includeFontPadding: false,
+  },
+  sloganCompact: {
+    fontSize: 33,
+    lineHeight: 39,
+  },
+  googleBtn: {
+    marginTop: 26,
+    height: 54,
+    borderRadius: 999,
+    backgroundColor: '#000000',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 9,
+  },
+  googleBtnText: {
+    fontFamily: fonts.semibold,
+    fontSize: 16.5,
+    color: '#FFFFFF',
+    includeFontPadding: false,
+  },
+  ouRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 13,
+    marginVertical: 18,
+  },
+  ouLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: DIVIDER_COLOR,
+  },
+  ouText: {
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    color: MUTED_GREEN,
+    includeFontPadding: false,
+  },
+  emailWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    height: 54,
+    paddingLeft: 20,
+    paddingRight: 7,
+    borderWidth: 1,
+    borderColor: BORDER_COLOR,
+    borderRadius: 999,
+    backgroundColor: '#FFFFFF',
+  },
+  emailWrapFocused: {
+    borderColor: BRAND_INK,
+  },
+  emailWrapError: {
+    borderColor: C.red,
+  },
+  emailInput: {
+    flex: 1,
+    minWidth: 0,
+    height: '100%',
+    fontFamily: fonts.regular,
+    fontSize: 16,
+    color: BRAND_INK,
+    paddingVertical: 0,
+    outlineWidth: 0,
+  },
+  sendBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: BRAND_INK,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  errorText: {
+    marginTop: 6,
+    paddingLeft: 20,
+    fontFamily: fonts.medium,
+    fontSize: 12.5,
+    color: C.red,
+  },
+  phoneBtn: {
+    marginTop: 12,
+    height: 54,
+    borderWidth: 1,
+    borderColor: BORDER_COLOR,
+    borderRadius: 999,
+    backgroundColor: '#FFFFFF',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 9,
+  },
+  phoneBtnText: {
+    fontFamily: fonts.semibold,
+    fontSize: 16.5,
+    color: BRAND_INK,
+    includeFontPadding: false,
+  },
+  termos: {
+    marginTop: 24,
+    textAlign: 'center',
+    fontFamily: fonts.regular,
+    fontSize: 12.5,
+    lineHeight: 17,
+    color: TERMS_COLOR,
+  },
+  termosLink: {
+    fontFamily: fonts.medium,
+    color: BRAND_INK,
+  },
+  sheetHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 14,
+  },
+  sheetTitle: {
+    fontFamily: fonts.semibold,
+    fontSize: 18,
+    color: BRAND_INK,
+  },
+  sheetBody: {
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    lineHeight: 21,
+    color: TERMS_COLOR,
+  },
 });

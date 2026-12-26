@@ -11,7 +11,7 @@
  */
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { ChevronRight } from 'lucide-react-native';
 import { palette as C, radii, fontSize, fonts } from '@/constants/theme';
 import { LightCard } from './Card';
 
@@ -48,7 +48,7 @@ export function ContaCard({ variant, valor, onPress, style }: ContaCardProps) {
         </View>
         <View style={s.ctaWrap}>
           <Text style={s.ctaText} numberOfLines={1}>{cta}</Text>
-          <Feather name="chevron-right" size={14} color={C.inkSoft} />
+          <ChevronRight size={14} color={C.inkSoft} strokeWidth={2} />
         </View>
       </TouchableOpacity>
     </LightCard>

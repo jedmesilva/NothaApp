@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { SlidersHorizontal, X } from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import { BackButton, Chip, ModalSheet } from '@/components/ds';
 import { LoanCard } from '@/components/LoanCard';
@@ -110,7 +110,7 @@ export default function EmprestimosScreen() {
             onPress={openModal}
             activeOpacity={0.8}
           >
-            <Feather name="sliders" size={18} color={filtersActive ? '#fff' : C.ink} />
+            <SlidersHorizontal size={18} color={filtersActive ? '#fff' : C.ink} strokeWidth={2} />
             {filtersActive && <View style={st.filterBadge} />}
           </TouchableOpacity>
         </View>
@@ -155,7 +155,7 @@ export default function EmprestimosScreen() {
         <View style={st.modalHeader}>
           <Text style={st.modalTitle}>Filtrar empréstimos</Text>
           <TouchableOpacity style={st.modalClose} onPress={() => setModalOpen(false)}>
-            <Feather name="x" size={16} color={C.ink} />
+            <X size={16} color={C.ink} strokeWidth={2} />
           </TouchableOpacity>
         </View>
 

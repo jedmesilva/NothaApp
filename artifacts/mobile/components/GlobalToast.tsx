@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, Animated, Pressable,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { X, Check } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import type { ToastState } from '@/contexts/ToastContext';
@@ -82,7 +82,7 @@ export default function GlobalToast({ toast, onClose }: Props) {
         <View style={s.row}>
           {/* Ícone */}
           <View style={s.iconWrap}>
-            <Feather name="check" size={17} color="#fff" strokeWidth={2.8} />
+            <Check size={17} color="#fff" strokeWidth={2.8} />
           </View>
 
           {/* Textos */}
@@ -110,7 +110,7 @@ export default function GlobalToast({ toast, onClose }: Props) {
               activeOpacity={0.7}
               hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
             >
-              <Feather name="x" size={15} color={C.inkFaint} />
+              <X size={15} color={C.inkFaint} strokeWidth={2.2} />
             </TouchableOpacity>
           )}
         </View>

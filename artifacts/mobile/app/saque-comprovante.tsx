@@ -1,7 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import {
+  Clock,
+  CheckCircle2,
+  AlertCircle,
+  XCircle,
+  X,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { palette as C, fontSize, radii, spacing } from '@/constants/theme';
 import {
   ScreenContainer,
@@ -20,7 +27,7 @@ import { formatBRL } from '@/data/loans';
 type StatusTransferencia = 'pendente' | 'concluida' | 'recusada' | 'cancelada';
 
 const STATUS_META: Record<StatusTransferencia, {
-  icon: React.ComponentProps<typeof Feather>['name'];
+  Icon: LucideIcon;
   label: string;
   desc: string;
   iconBg: string;
@@ -28,7 +35,7 @@ const STATUS_META: Record<StatusTransferencia, {
   shortLabel: string;
 }> = {
   pendente: {
-    icon: 'clock',
+    Icon: Clock,
     label: 'Transferência pendente',
     desc: 'Seu saque foi enviado e está sendo processado. Em geral leva até 30 minutos.',
     iconBg: C.chipUrgent,
@@ -36,7 +43,7 @@ const STATUS_META: Record<StatusTransferencia, {
     shortLabel: 'Pendente',
   },
   concluida: {
-    icon: 'check-circle',
+    Icon: CheckCircle2,
     label: 'Transferência concluída',
     desc: 'O dinheiro já foi enviado para a chave Pix informada.',
     iconBg: C.chipUrgent,
@@ -44,7 +51,7 @@ const STATUS_META: Record<StatusTransferencia, {
     shortLabel: 'Concluída',
   },
   recusada: {
-    icon: 'alert-circle',
+    Icon: AlertCircle,
     label: 'Transferência recusada',
     desc: 'O banco destino recusou a transferência. Verifique a chave Pix e tente novamente.',
     iconBg: C.redBg,
@@ -52,7 +59,7 @@ const STATUS_META: Record<StatusTransferencia, {
     shortLabel: 'Recusada',
   },
   cancelada: {
-    icon: 'x-circle',
+    Icon: XCircle,
     label: 'Transferência cancelada',
     desc: 'Esta transferência foi cancelada. Seu saldo foi estornado.',
     iconBg: C.redBg,
@@ -98,7 +105,7 @@ export default function SaqueComprovanteScreen() {
             style={s.fecharBtn}
             accessibilityLabel="Fechar comprovante"
           >
-            <Feather name="x" size={18} color={C.ink} />
+            <X size={18} color={C.ink} strokeWidth={2.2} />
           </TouchableOpacity>
         }
       />
@@ -106,7 +113,7 @@ export default function SaqueComprovanteScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scrollContent}>
         <LightCard style={s.statusCard}>
           <View style={[s.statusIcon, { backgroundColor: meta.iconBg }]}>
-            <Feather name={meta.icon} size={28} color={meta.iconColor} />
+            <meta.Icon size={28} color={meta.iconColor} strokeWidth={2} />
           </View>
           <SectionTitle style={s.statusLabel}>{meta.label}</SectionTitle>
           <BodyText size={fontSize.md} style={s.statusDesc}>{meta.desc}</BodyText>

@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Feather } from '@expo/vector-icons';
+import { ChevronRight, Calendar, Check } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWallet } from '@/hooks/useWallet';
 import { useLoans } from '@/hooks/useLoans';
@@ -163,12 +163,12 @@ export default function CreditoHome() {
                         : `${activeLoans.length} ${activeLoans.length === 1 ? 'empréstimo' : 'empréstimos'} em aberto`}
                 </BodyText>
               </View>
-              <Feather name="chevron-right" size={20} color={C.inkFaint} style={s.heroChevron} />
+              <ChevronRight size={20} color={C.inkFaint} strokeWidth={2} style={s.heroChevron} />
             </View>
 
             {proximoVencimentoGeral && (
               <View style={s.proximoVencRow}>
-                <Feather name="calendar" size={14} color={C.inkFaint} />
+                <Calendar size={14} color={C.inkFaint} strokeWidth={2} />
                 <BodyText color={C.inkSoft} style={{ flex: 1, flexShrink: 1 }}>
                   Próximo vencimento{' '}
                   <Text style={{ fontFamily: fonts.bold, color: C.ink }}>
@@ -188,7 +188,7 @@ export default function CreditoHome() {
                 />
               ) : hasActive && hasAnyPastDueDate ? (
                 <View style={s.statusEmDia}>
-                  <Feather name="check" size={14} color={C.ink} />
+                  <Check size={14} color={C.ink} strokeWidth={2.5} />
                   <Text style={s.statusEmDiaText}>Em dia</Text>
                 </View>
               ) : null

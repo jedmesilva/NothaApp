@@ -11,7 +11,7 @@
  */
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Check, ChevronUp, ChevronDown } from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import { formatDataComAno, formatBRL } from '@/data/loans';
 
@@ -89,7 +89,7 @@ export function Timeline({ events }: Props) {
                 isCurrent && s.dotCurrent,
                 isPending && s.dotPending,
               ]}>
-                {isDone    && <Feather name="check" size={11} color="#fff" />}
+                {isDone    && <Check size={11} color="#fff" strokeWidth={3} />}
                 {isCurrent && <View style={s.dotCurrentCore} />}
               </View>
               {!isLast && <View style={[s.line, isDone && s.lineDone]} />}
@@ -120,12 +120,11 @@ export function Timeline({ events }: Props) {
                 )}
 
                 {hasSubEvents && (
-                  <Feather
-                    name={isExpanded ? 'chevron-up' : 'chevron-down'}
-                    size={14}
-                    color={C.inkFaint}
-                    style={{ marginLeft: 'auto' }}
-                  />
+                  isExpanded ? (
+                    <ChevronUp size={14} color={C.inkFaint} strokeWidth={2} style={{ marginLeft: 'auto' }} />
+                  ) : (
+                    <ChevronDown size={14} color={C.inkFaint} strokeWidth={2} style={{ marginLeft: 'auto' }} />
+                  )
                 )}
               </TouchableOpacity>
 
@@ -189,7 +188,7 @@ export function Timeline({ events }: Props) {
                         </View>
 
                         {/* Status */}
-                        {isPaid && <Feather name="check" size={14} color={C.inkSoft} />}
+                        {isPaid && <Check size={14} color={C.inkSoft} strokeWidth={2.5} />}
                         {isOverdue && (
                           <Text style={s.subOverdueTag}>Em atraso</Text>
                         )}

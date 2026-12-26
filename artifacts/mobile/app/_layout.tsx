@@ -1,9 +1,17 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator, Animated, Easing } from 'react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { DefaultTheme, ParamListBase, StackNavigationState, ThemeProvider } from '@react-navigation/native';
+import {
+  createStackNavigator,
+  CardStyleInterpolators,
+  type StackNavigationOptions,
+  type StackNavigationEventMap,
+  type StackCardStyleInterpolator,
+} from '@react-navigation/stack';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { AreaProvider } from '@/contexts/AreaContext';
 import { ToastProvider } from '@/contexts/ToastContext';
@@ -25,10 +33,107 @@ import {
   SpaceGrotesk_600SemiBold,
   SpaceGrotesk_700Bold,
 } from '@expo-google-fonts/space-grotesk';
-import { Stack } from 'expo-router';
+import { withLayoutContext } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { palette as C } from '@/constants/theme';
+
+// JS Stack via withLayoutContext garante transições sincronizadas (entrada e saída
+// ao mesmo tempo em 60fps no driver nativo), evitando o bug do react-native-screens
+// no Android Fabric em que a tela some antes da próxima entrar ao voltar.
+const { Navigator } = createStackNavigator();
+const Stack = withLayoutContext<
+  StackNavigationOptions,
+  typeof Navigator,
+  StackNavigationState<ParamListBase>,
+  StackNavigationEventMap
+>(Navigator);
+
+const navTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    background: C.bg,
+    card: C.bg,
+  },
+};
+
+const transitionSpec: StackNavigationOptions['transitionSpec'] = {
+  open: {
+    animation: 'timing',
+    config: { duration: 260, easing: Easing.out(Easing.cubic) },
+  },
+  close: {
+    animation: 'timing',
+    config: { duration: 230, easing: Easing.out(Easing.cubic) },
+  },
+};
+
+// Menu entra e sai pela esquerda; quando outra tela abre pela direita por cima do menu,
+// o menu recua suavemente para a esquerda acompanhando a transição.
+const slideFromLeftInterpolator: StackCardStyleInterpolator = ({
+  current,
+  next,
+  inverted,
+  layouts: { screen },
+}) => {
+  const translateFocused = Animated.multiply(
+    current.progress.interpolate({
+      inputRange: [0, 1],
+      outputRange: [-screen.width, 0],
+      extrapolate: 'clamp',
+    }),
+    inverted,
+  );
+  const translateUnfocused = next
+    ? Animated.multiply(
+        next.progress.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0, screen.width * -0.3],
+          extrapolate: 'clamp',
+        }),
+        inverted,
+      )
+    : 0;
+  const overlayOpacity = current.progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 0.06],
+    extrapolate: 'clamp',
+  });
+
+  return {
+    cardStyle: {
+      transform: [
+        { translateX: translateFocused },
+        { translateX: translateUnfocused },
+      ],
+    },
+    overlayStyle: { opacity: overlayOpacity },
+  };
+};
+
+const fromRightOptions: StackNavigationOptions = {
+  cardStyleInterpolator: CardStyleInterpolators.forHorizontalIOS,
+  gestureDirection: 'horizontal',
+  gestureEnabled: true,
+};
+
+const fromLeftOptions: StackNavigationOptions = {
+  cardStyleInterpolator: slideFromLeftInterpolator,
+  gestureDirection: 'horizontal-inverted',
+  gestureEnabled: true,
+};
+
+const fromBottomOptions: StackNavigationOptions = {
+  cardStyleInterpolator: CardStyleInterpolators.forVerticalIOS,
+  gestureDirection: 'vertical',
+  gestureEnabled: true,
+};
+
+const fadeOptions: StackNavigationOptions = {
+  cardStyleInterpolator: CardStyleInterpolators.forFadeFromCenter,
+  gestureEnabled: false,
+};
 
 SplashScreen.preventAutoHideAsync();
 
@@ -75,57 +180,61 @@ function RootLayoutNav({ fontsReady }: { fontsReady: boolean }) {
           <AreaProvider>
             <View style={{ flex: 1, backgroundColor: C.bg }}>
               <StatusBar style="dark" />
-              <Stack
-                screenOptions={{
-                  headerShown: false,
-                  headerBackTitle: 'Back',
-                  animation: 'slide_from_right',
-                  animationDuration: 240,
-                  gestureEnabled: true,
-                  contentStyle: { backgroundColor: C.bg },
-                }}
-              >
-                <Stack.Protected guard={!user}>
-                  <Stack.Screen name="(auth)" options={{ headerShown: false, animation: 'fade' }} />
-                </Stack.Protected>
+              <ThemeProvider value={navTheme}>
+                <Stack
+                  screenOptions={{
+                    headerShown: false,
+                    transitionSpec,
+                    cardShadowEnabled: false,
+                    cardOverlayEnabled: true,
+                    detachPreviousScreen: false,
+                    freezeOnBlur: false,
+                    cardStyle: { backgroundColor: C.bg },
+                    ...fromRightOptions,
+                  }}
+                >
+                  <Stack.Protected guard={!user}>
+                    <Stack.Screen name="(auth)" options={{ headerShown: false, ...fadeOptions }} />
+                  </Stack.Protected>
 
-                <Stack.Protected guard={!!user}>
-                  <Stack.Screen name="(tabs)"                options={{ headerShown: false, animation: 'fade' }} />
+                  <Stack.Protected guard={!!user}>
+                    <Stack.Screen name="(tabs)"                options={{ headerShown: false, ...fadeOptions }} />
 
-                  {/* Menu: abre e fecha pela esquerda (mesmo lado do avatar) */}
-                  <Stack.Screen name="menu"                  options={{ headerShown: false, animation: 'slide_from_left' }} />
+                    {/* Menu: abre e fecha pela esquerda (mesmo lado do avatar) */}
+                    <Stack.Screen name="menu"                  options={{ headerShown: false, ...fromLeftOptions }} />
 
-                  {/* Notificações e navegação interna: abrem pela direita */}
-                  <Stack.Screen name="notificacoes"          options={{ headerShown: false, animation: 'slide_from_right' }} />
-                  <Stack.Screen name="perfil"                options={{ headerShown: false, animation: 'slide_from_right' }} />
-                  <Stack.Screen name="dados-pessoais"        options={{ headerShown: false, animation: 'slide_from_right' }} />
-                  <Stack.Screen name="editar-dados-pessoais" options={{ headerShown: false, animation: 'slide_from_right' }} />
-                  <Stack.Screen name="endereco"              options={{ headerShown: false, animation: 'slide_from_right' }} />
-                  <Stack.Screen name="seguranca"             options={{ headerShown: false, animation: 'slide_from_right' }} />
-                  <Stack.Screen name="emprestimos"           options={{ headerShown: false, animation: 'slide_from_right' }} />
-                  <Stack.Screen name="emprestimo-detalhe"    options={{ headerShown: false, animation: 'slide_from_right' }} />
-                  <Stack.Screen name="emprestimo-ajuda"      options={{ headerShown: false, animation: 'slide_from_right' }} />
-                  <Stack.Screen name="emprestimo-atividades" options={{ headerShown: false, animation: 'slide_from_right' }} />
-                  <Stack.Screen name="ativos"                options={{ headerShown: false, animation: 'slide_from_right' }} />
-                  <Stack.Screen name="ativo-detalhe"         options={{ headerShown: false, animation: 'slide_from_right' }} />
-                  <Stack.Screen name="ativo-atividades"      options={{ headerShown: false, animation: 'slide_from_right' }} />
-                  <Stack.Screen name="oferta-detalhe"        options={{ headerShown: false, animation: 'slide_from_right' }} />
-                  <Stack.Screen name="oferta-atividades"     options={{ headerShown: false, animation: 'slide_from_right' }} />
-                  <Stack.Screen name="conta"                 options={{ headerShown: false, animation: 'slide_from_right' }} />
-                  <Stack.Screen name="aceite-contrato"       options={{ headerShown: false, animation: 'slide_from_right' }} />
-                  <Stack.Screen name="contrato-leitura"      options={{ headerShown: false, animation: 'slide_from_right' }} />
-                  <Stack.Screen name="saque-pix"             options={{ headerShown: false, animation: 'slide_from_right' }} />
-                  <Stack.Screen name="saque-confirmacao"     options={{ headerShown: false, animation: 'slide_from_right' }} />
+                    {/* Notificações e navegação interna: abrem pela direita */}
+                    <Stack.Screen name="notificacoes"          options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="perfil"                options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="dados-pessoais"        options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="editar-dados-pessoais" options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="endereco"              options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="seguranca"             options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="emprestimos"           options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="emprestimo-detalhe"    options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="emprestimo-ajuda"      options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="emprestimo-atividades" options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="ativos"                options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="ativo-detalhe"         options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="ativo-atividades"      options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="oferta-detalhe"        options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="oferta-atividades"     options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="conta"                 options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="aceite-contrato"       options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="contrato-leitura"      options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="saque-pix"             options={{ headerShown: false, ...fromRightOptions }} />
+                    <Stack.Screen name="saque-confirmacao"     options={{ headerShown: false, ...fromRightOptions }} />
 
-                  {/* Fluxos de ação/entrada: sobem de baixo */}
-                  <Stack.Screen name="novo-emprestimo"       options={{ headerShown: false, animation: 'slide_from_bottom' }} />
-                  <Stack.Screen name="depositar"             options={{ headerShown: false, animation: 'slide_from_bottom' }} />
-                  <Stack.Screen name="saque-valor"           options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+                    {/* Fluxos de ação/entrada: sobem de baixo */}
+                    <Stack.Screen name="novo-emprestimo"       options={{ headerShown: false, ...fromBottomOptions }} />
+                    <Stack.Screen name="depositar"             options={{ headerShown: false, ...fromBottomOptions }} />
+                    <Stack.Screen name="saque-valor"           options={{ headerShown: false, ...fromBottomOptions }} />
 
-                  {/* Comprovante final: transição suave */}
-                  <Stack.Screen name="saque-comprovante"     options={{ headerShown: false, animation: 'fade' }} />
-                </Stack.Protected>
-              </Stack>
+                    {/* Comprovante final: transição suave */}
+                    <Stack.Screen name="saque-comprovante"     options={{ headerShown: false, ...fadeOptions }} />
+                  </Stack.Protected>
+                </Stack>
+              </ThemeProvider>
 
               <GlobalToast toast={toast} onClose={() => setToast(null)} />
               {!!user && <GlobalOfertaOverlay />}

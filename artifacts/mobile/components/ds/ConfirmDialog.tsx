@@ -25,7 +25,7 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { AlertTriangle, HelpCircle } from 'lucide-react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -100,11 +100,11 @@ export function ConfirmDialog({
         <Animated.View style={[s.card, cardStyle]}>
           {/* Ícone decorativo */}
           <View style={[s.iconWrap, isDanger && s.iconWrapDanger]}>
-            <Feather
-              name={isDanger ? 'alert-triangle' : 'help-circle'}
-              size={24}
-              color={isDanger ? C.red : C.inkSoft}
-            />
+            {isDanger ? (
+              <AlertTriangle size={24} color={C.red} strokeWidth={2} />
+            ) : (
+              <HelpCircle size={24} color={C.inkSoft} strokeWidth={2} />
+            )}
           </View>
 
           <Text style={s.title}>{title}</Text>

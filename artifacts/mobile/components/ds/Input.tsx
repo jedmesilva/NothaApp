@@ -17,7 +17,7 @@ import {
   TextStyle,
   TextInputProps,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { XCircle, Eye, EyeOff, type LucideIcon } from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 
 export type TextFieldProps = Omit<TextInputProps, 'style'> & {
@@ -26,7 +26,7 @@ export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   hint?: string;
   /** 'subtle' = C.bg (inside white cards); 'card' = C.card (directly on C.bg) */
   surface?: 'subtle' | 'card';
-  leftIcon?: React.ComponentProps<typeof Feather>['name'];
+  leftIcon?: LucideIcon | string;
   rightSlot?: React.ReactNode;
   clearable?: boolean;
   containerStyle?: StyleProp<ViewStyle>;
@@ -84,12 +84,14 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
         ]}
       >
         {leftIcon ? (
-          <Feather
-            name={leftIcon}
-            size={16}
-            color={focused ? C.ink : C.inkFaint}
-            style={s.leftIcon}
-          />
+          typeof leftIcon !== 'string' ? (
+            React.createElement(leftIcon, {
+              size: 16,
+              color: focused ? C.ink : C.inkFaint,
+              strokeWidth: 2,
+              style: s.leftIcon,
+            })
+          ) : null
         ) : null}
 
         <TextInput
@@ -113,7 +115,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
             accessibilityLabel="Limpar campo"
             style={s.accessoryBtn}
           >
-            <Feather name="x-circle" size={16} color={C.inkFaint} />
+            <XCircle size={16} color={C.inkFaint} strokeWidth={2} />
           </TouchableOpacity>
         ) : null}
 
@@ -154,7 +156,11 @@ export const PasswordField = forwardRef<TextInput, PasswordFieldProps>(function 
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel={visible ? 'Ocultar senha' : 'Mostrar senha'}
         >
-          <Feather name={visible ? 'eye-off' : 'eye'} size={18} color={C.inkSoft} />
+          {visible ? (
+            <EyeOff size={18} color={C.inkSoft} strokeWidth={2} />
+          ) : (
+            <Eye size={18} color={C.inkSoft} strokeWidth={2} />
+          )}
         </TouchableOpacity>
       }
       {...rest}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, TextInput, StyleSheet, ViewStyle } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Search } from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii } from '@/constants/theme';
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
 export function SearchBar({ value, onChangeText, placeholder = 'Buscar', style }: Props) {
   return (
     <View style={[s.wrap, style]}>
-      <Feather name="search" size={17} color={C.inkFaint} />
+      <Search size={18} color={C.inkFaint} strokeWidth={2} />
       <TextInput
         style={s.input}
         placeholder={placeholder}

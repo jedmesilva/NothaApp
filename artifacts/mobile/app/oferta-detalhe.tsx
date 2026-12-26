@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { ChevronUp, ChevronDown, Info, Check } from 'lucide-react-native';
 import { useInvestorOffers, useRespondToOffer } from '@/hooks/useInvestorOffers';
 import { useToast } from '@/contexts/ToastContext';
 import { useAdjustedAmounts } from '@/contexts/AdjustedAmountsContext';
@@ -282,7 +282,9 @@ export default function OfertaDetalheScreen() {
             >
               <DetailLabel style={{ marginBottom: 0 }}>Pagamento</DetailLabel>
               <View style={s.sectionChevron} pointerEvents="none">
-                <Feather name={showPrevisao ? 'chevron-up' : 'chevron-down'} size={18} color={C.inkFaint} />
+                {showPrevisao
+                  ? <ChevronUp size={18} color={C.inkFaint} strokeWidth={2} />
+                  : <ChevronDown size={18} color={C.inkFaint} strokeWidth={2} />}
               </View>
             </TouchableOpacity>
 
@@ -295,7 +297,7 @@ export default function OfertaDetalheScreen() {
             {showPrevisao && (
               <View style={s.expandedContent}>
                 <View style={s.previsaoAviso}>
-                  <Feather name="info" size={13} color={C.inkFaint} style={{ marginTop: 1 }} />
+                  <Info size={13} color={C.inkFaint} strokeWidth={2} style={{ marginTop: 1 }} />
                   <Text style={s.previsaoAvisoText}>
                     As datas dos vencimentos serão confirmadas após a conclusão da captação.
                   </Text>
@@ -382,7 +384,7 @@ export default function OfertaDetalheScreen() {
             activeOpacity={0.85}
             disabled={isResponding}
           >
-            <Feather name="check" size={18} color="#fff" />
+            <Check size={18} color="#fff" strokeWidth={2.2} />
             <Text style={s.footerBtnText}>Aceitar oferta</Text>
           </TouchableOpacity>
         </View>

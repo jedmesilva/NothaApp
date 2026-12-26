@@ -40,7 +40,7 @@ export type { InfoRowItem } from './InfoRows';
 export { TextField, PasswordField, InlineField } from './Input';
 export type { TextFieldProps, PasswordFieldProps, InlineFieldProps } from './Input';
 export { ScreenContainer, ScreenTopBar, BottomActionBar } from './ScreenLayout';
-export { SeloBadge, BadgeProgressBar } from './SeloBadge';
+export { SeloBadge, BadgeProgressBar, getSeloIconComponent } from './SeloBadge';
 export type { SeloIconName } from './SeloBadge';
 export { MenuGroupCard } from './MenuList';
 export type { MenuListItem } from './MenuList';

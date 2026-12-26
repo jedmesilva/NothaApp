@@ -10,7 +10,7 @@
  */
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Check, AlertTriangle, Clock, Calendar, type LucideIcon } from 'lucide-react-native';
 import { palette as C, radii, fonts, fontSize } from '@/constants/theme';
 
 export type InstallmentBadgeVariant = 'default' | 'paid' | 'overdue' | 'proxima' | 'future';
@@ -23,23 +23,23 @@ type Props = {
 
 const CONFIG: Record<InstallmentBadgeVariant, {
   bg: string;
-  icon?: string;
+  Icon?: LucideIcon;
   iconColor: string;
 }> = {
   default:  { bg: C.chipMuted,  iconColor: C.inkSoft },
-  paid:     { bg: C.ink,        icon: 'check',          iconColor: '#fff' },
-  overdue:  { bg: C.red,        icon: 'alert-triangle', iconColor: '#fff' },
-  proxima:  { bg: C.amberBg,    icon: 'clock',          iconColor: C.amber },
-  future:   { bg: C.chipMuted,  icon: 'calendar',       iconColor: C.inkFaint },
+  paid:     { bg: C.ink,        Icon: Check,         iconColor: '#fff' },
+  overdue:  { bg: C.red,        Icon: AlertTriangle, iconColor: '#fff' },
+  proxima:  { bg: C.amberBg,    Icon: Clock,         iconColor: C.amber },
+  future:   { bg: C.chipMuted,  Icon: Calendar,      iconColor: C.inkFaint },
 };
 
 export function InstallmentBadge({ variant, label }: Props) {
-  const { bg, icon, iconColor } = CONFIG[variant];
+  const { bg, Icon, iconColor } = CONFIG[variant];
 
   return (
     <View style={[s.badge, { backgroundColor: bg }]}>
-      {icon ? (
-        <Feather name={icon as any} size={16} color={iconColor} />
+      {Icon ? (
+        <Icon size={16} color={iconColor} strokeWidth={2.2} />
       ) : (
         <Text style={[s.label, { color: iconColor }]}>{label}</Text>
       )}

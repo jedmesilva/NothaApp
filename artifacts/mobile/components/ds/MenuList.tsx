@@ -3,15 +3,53 @@
  */
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, StyleProp, ViewStyle } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import {
+  ChevronRight,
+  CreditCard,
+  Shield,
+  Bell,
+  Settings,
+  HelpCircle,
+  FileText,
+  User,
+  MapPin,
+  Lock,
+  Phone,
+  Mail,
+  Smartphone,
+  KeyRound,
+  ShieldCheck,
+  DollarSign,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+
+const MENU_ICON_FALLBACKS: Record<string, LucideIcon> = {
+  'credit-card': CreditCard,
+  shield: Shield,
+  bell: Bell,
+  settings: Settings,
+  'help-circle': HelpCircle,
+  'file-text': FileText,
+  user: User,
+  'map-pin': MapPin,
+  lock: Lock,
+  phone: Phone,
+  mail: Mail,
+  smartphone: Smartphone,
+  key: KeyRound,
+  'shield-check': ShieldCheck,
+  'dollar-sign': DollarSign,
+  wallet: Wallet,
+};
 
 export type MenuListItem = {
   id: string;
   label: string;
   subtitle?: string;
   value?: string;
-  icon: React.ComponentProps<typeof Feather>['name'];
+  icon: LucideIcon | string;
   showChevron?: boolean;
   onPress?: () => void;
 };
@@ -30,10 +68,13 @@ export function MenuGroupCard({ title, items, style }: MenuGroupCardProps) {
         {items.map((item, idx) => {
           const interactive = !!item.onPress;
           const showChevron = item.showChevron ?? interactive;
+          const IconComponent = typeof item.icon !== 'string'
+            ? item.icon
+            : (MENU_ICON_FALLBACKS[item.icon] ?? HelpCircle);
 
           const content = (
             <>
-              <Feather name={item.icon} size={20} color={C.ink} style={s.icon} />
+              <IconComponent size={20} color={C.ink} strokeWidth={2} style={s.icon} />
               <View style={s.textWrap}>
                 <Text style={s.label} numberOfLines={1}>{item.label}</Text>
                 {item.subtitle ? (
@@ -44,7 +85,7 @@ export function MenuGroupCard({ title, items, style }: MenuGroupCardProps) {
                 <Text style={s.value} numberOfLines={1}>{item.value}</Text>
               ) : null}
               {showChevron ? (
-                <Feather name="chevron-right" size={18} color={C.inkSoft} style={s.chevron} />
+                <ChevronRight size={18} color={C.inkSoft} strokeWidth={2} style={s.chevron} />
               ) : null}
             </>
           );

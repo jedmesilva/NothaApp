@@ -9,14 +9,21 @@ import {
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Feather } from '@expo/vector-icons';
+import {
+  FileText,
+  MessageCircle,
+  HelpCircle,
+  ChevronRight,
+  XCircle,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import { BackButton, ConfirmDialog } from '@/components/ds';
 import { useCancelLoan } from '@/hooks/useLoans';
 
 type HelpOption = {
-  icon: string;
+  Icon: LucideIcon;
   label: string;
   description: string;
   onPress: () => void;
@@ -57,19 +64,19 @@ export default function EmprestimoAjudaScreen() {
 
   const mainOptions: HelpOption[] = [
     {
-      icon: 'file-text',
+      Icon: FileText,
       label: 'Ver contrato',
       description: 'Acesse os termos e condições do seu empréstimo.',
       onPress: () => router.push('/contrato-leitura'),
     },
     {
-      icon: 'message-circle',
+      Icon: MessageCircle,
       label: 'Falar com suporte',
       description: 'Entre em contato com nossa equipe de atendimento.',
       onPress: () => Alert.alert('Em breve', 'O chat de suporte estará disponível em breve.'),
     },
     {
-      icon: 'help-circle',
+      Icon: HelpCircle,
       label: 'Dúvidas frequentes',
       description: 'Respostas para as perguntas mais comuns sobre empréstimos.',
       onPress: () => Alert.alert('Em breve', 'A central de ajuda estará disponível em breve.'),
@@ -102,13 +109,13 @@ export default function EmprestimoAjudaScreen() {
                 activeOpacity={0.75}
               >
                 <View style={s.optionIconWrap}>
-                  <Feather name={opt.icon as any} size={18} color={C.ink} />
+                  <opt.Icon size={18} color={C.ink} strokeWidth={2} />
                 </View>
                 <View style={s.optionText}>
                   <Text style={s.optionLabel}>{opt.label}</Text>
                   <Text style={s.optionDesc}>{opt.description}</Text>
                 </View>
-                <Feather name="chevron-right" size={16} color={C.inkFaint} />
+                <ChevronRight size={16} color={C.inkFaint} strokeWidth={2} />
               </TouchableOpacity>
             ))}
           </View>
@@ -126,7 +133,7 @@ export default function EmprestimoAjudaScreen() {
                 disabled={cancelLoan.isPending}
               >
                 <View style={[s.optionIconWrap, s.optionIconDanger]}>
-                  <Feather name="x-circle" size={18} color={C.red} />
+                  <XCircle size={18} color={C.red} strokeWidth={2} />
                 </View>
                 <View style={s.optionText}>
                   <Text style={[s.optionLabel, s.optionLabelDanger]}>
@@ -139,7 +146,7 @@ export default function EmprestimoAjudaScreen() {
                   </Text>
                 </View>
                 {!cancelLoan.isPending && (
-                  <Feather name="chevron-right" size={16} color={C.red} />
+                  <ChevronRight size={16} color={C.red} strokeWidth={2} />
                 )}
               </TouchableOpacity>
             </View>

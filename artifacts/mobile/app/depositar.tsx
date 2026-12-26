@@ -4,7 +4,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { ArrowDownCircle, Mail, Check, Copy } from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import { BackButton } from '@/components/ds';
 
@@ -86,7 +86,7 @@ export default function DepositarScreen() {
         {/* Instrução */}
         <View style={s.instrucaoCard}>
           <View style={s.instrucaoIcon}>
-            <Feather name="arrow-down-circle" size={20} color={C.ink} />
+            <ArrowDownCircle size={20} color={C.ink} strokeWidth={2} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={s.instrucaoTitulo}>Como depositar</Text>
@@ -115,14 +115,18 @@ export default function DepositarScreen() {
         {/* Chave Pix copiável */}
         <TouchableOpacity style={s.chaveCard} onPress={copiarChave} activeOpacity={0.8}>
           <View style={s.chaveIconWrap}>
-            <Feather name="mail" size={18} color={C.ink} />
+            <Mail size={18} color={C.ink} strokeWidth={2} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={s.chaveTipo}>E-mail</Text>
             <Text style={s.chaveValor}>{CHAVE_PIX}</Text>
           </View>
           <View style={[s.copiarBtn, copiado && s.copiarBtnActive]}>
-            <Feather name={copiado ? 'check' : 'copy'} size={15} color={copiado ? '#fff' : C.ink} />
+            {copiado ? (
+              <Check size={15} color="#fff" strokeWidth={2.5} />
+            ) : (
+              <Copy size={15} color={C.ink} strokeWidth={2} />
+            )}
             <Text style={[s.copiarText, copiado && s.copiarTextActive]}>
               {copiado ? 'Copiado!' : 'Copiar'}
             </Text>

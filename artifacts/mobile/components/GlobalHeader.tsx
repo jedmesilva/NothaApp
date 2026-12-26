@@ -14,7 +14,7 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Bell } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useArea } from '@/contexts/AreaContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -112,7 +112,7 @@ export default function GlobalHeader() {
           activeOpacity={0.75}
           accessibilityLabel="Notificações"
         >
-          <Ionicons name="notifications-outline" size={19} color={C.ink} />
+          <Bell size={21} color={C.ink} strokeWidth={2} />
         </TouchableOpacity>
       </View>
     </View>

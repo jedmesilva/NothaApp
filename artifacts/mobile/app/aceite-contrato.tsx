@@ -10,7 +10,7 @@ import {
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Feather } from '@expo/vector-icons';
+import { FileText, Download, ChevronRight } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import { BackButton, InfoRows } from '@/components/ds';
@@ -159,12 +159,12 @@ export default function AceiteContratoScreen() {
             <View style={s.contractTopRow}>
               <View style={s.contractTitleGroup}>
                 <View style={s.contractIconBadge}>
-                  <Feather name="file-text" size={15} color={C.ink} />
+                  <FileText size={15} color={C.ink} strokeWidth={2} />
                 </View>
                 <Text style={s.contractTitle}>Termos e condições</Text>
               </View>
               <TouchableOpacity style={s.downloadBtn} activeOpacity={0.7}>
-                <Feather name="download" size={14} color={C.inkSoft} />
+                <Download size={14} color={C.inkSoft} strokeWidth={2} />
                 <Text style={s.downloadText}>PDF</Text>
               </TouchableOpacity>
             </View>
@@ -179,7 +179,7 @@ export default function AceiteContratoScreen() {
               activeOpacity={0.8}
             >
               <Text style={s.contractNavText}>Ler contrato completo</Text>
-              <Feather name="chevron-right" size={16} color={C.inkFaint} />
+              <ChevronRight size={16} color={C.inkFaint} strokeWidth={2} />
             </TouchableOpacity>
           </View>
         </View>
