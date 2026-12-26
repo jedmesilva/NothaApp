@@ -16,6 +16,7 @@ import {
   LayoutChangeEvent,
 } from 'react-native';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { useOptionalArea } from '@/contexts/AreaContext';
 
 const THUMB_SIZE   = 28;   // diâmetro do thumb
 const TRACK_HEIGHT = 5;
@@ -55,6 +56,10 @@ export default function ValueSlider({
   const onChangeRef   = useRef(onChange);
   const grantTouchX   = useRef(0);   // locationX do ponto de toque inicial
 
+  const areaCtx       = useOptionalArea();
+  const gestureLock   = useRef(areaCtx?.isGestureLocked ?? null);
+  gestureLock.current = areaCtx?.isGestureLocked ?? null;
+
   currentCents.current = valueCents;
   minRef.current       = minCents;
   maxRef.current       = maxCents;
@@ -79,6 +84,7 @@ export default function ValueSlider({
       onMoveShouldSetPanResponder:         () => true,
 
       onPanResponderGrant: (evt) => {
+        if (gestureLock.current) gestureLock.current.value = true;
         // locationX = posição do dedo dentro do trackWrap
         const lx = evt.nativeEvent.locationX;
         grantTouchX.current = lx;
@@ -99,7 +105,12 @@ export default function ValueSlider({
         }
       },
 
-      onPanResponderRelease: () => {},
+      onPanResponderRelease: () => {
+        if (gestureLock.current) gestureLock.current.value = false;
+      },
+      onPanResponderTerminate: () => {
+        if (gestureLock.current) gestureLock.current.value = false;
+      },
     }),
   ).current;
 

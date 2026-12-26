@@ -9,6 +9,8 @@ interface AreaContextValue {
   investirTab: InvestirTab;
   /** Progresso contínuo do pager horizontal: 0 = Crédito, 1 = Investir */
   scrollProgress: SharedValue<number>;
+  /** Bloqueia gestos de borda do pager enquanto um slider interno está sendo arrastado */
+  isGestureLocked: SharedValue<boolean>;
   /** Atualiza área React e sincroniza scrollProgress (uso fora do gesto de drag) */
   setArea: (area: Area) => void;
   /** Atualiza apenas o estado React da área (uso ao finalizar drag já sincronizado pelo scroll) */
@@ -27,6 +29,7 @@ export function AreaProvider({ children }: { children: React.ReactNode }) {
   const [area, setAreaState] = useState<Area>('credito');
   const [investirTab, setInvestirTab] = useState<InvestirTab>('carteira');
   const scrollProgress = useSharedValue(0);
+  const isGestureLocked = useSharedValue(false);
   const scrollFnRef = useRef<((a: Area) => void) | null>(null);
 
   const setArea = useCallback((a: Area) => {
@@ -57,6 +60,7 @@ export function AreaProvider({ children }: { children: React.ReactNode }) {
         area,
         investirTab,
         scrollProgress,
+        isGestureLocked,
         setArea,
         commitArea,
         setInvestirTab,
@@ -67,6 +71,10 @@ export function AreaProvider({ children }: { children: React.ReactNode }) {
       {children}
     </AreaContext.Provider>
   );
+}
+
+export function useOptionalArea() {
+  return useContext(AreaContext);
 }
 
 export function useArea() {
