@@ -10,6 +10,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TriangleAlert, CircleAlert } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
+import { useArea } from '@/contexts/AreaContext';
 import { useWallet } from '@/hooks/useWallet';
 import { useLoans } from '@/hooks/useLoans';
 import { useBorrowerProfile } from '@/hooks/useBorrowerProfile';
@@ -43,11 +44,12 @@ function LoanGroupHeader({ titulo, quantidade }: { titulo: string; quantidade: n
 export default function CreditoHome() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const { setCreditoTab } = useArea();
   const { data: walletData, isLoading: walletLoading } = useWallet();
   const { data: borrowerData, isLoading: borrowerLoading } = useBorrowerProfile();
   const { data: allLoans } = useLoans();
 
-  const bottomPadCredito = Math.max(insets.bottom, 16) + spacing[6];
+  const bottomPadCredito = spacing[6];
   const hoje = useMemo(() => new Date(), []);
 
   const borrowerProfile  = borrowerData?.profile ?? null;
@@ -159,7 +161,7 @@ export default function CreditoHome() {
 
         {/* Saldo / depósito em conta */}
         {!walletLoading && walletData && (
-          <ContaCard variant="saldo" valor={saldoConta} onPress={() => router.push('/conta' as any)} />
+          <ContaCard variant="saldo" valor={saldoConta} onPress={() => setCreditoTab('saldo')} />
         )}
 
         {/* Meus Empréstimos (Resumo + Grupos por status conforme DS v2.4) */}
@@ -172,7 +174,7 @@ export default function CreditoHome() {
           ativos={activeLoans.length}
           emAnalise={pendingLoans.length}
           hoje={hoje}
-          onAbrir={() => router.push('/emprestimos' as any)}
+          onAbrir={() => setCreditoTab('emprestimos')}
           onPagar={() => {
             if (parcelaPrincipal) {
               router.push({

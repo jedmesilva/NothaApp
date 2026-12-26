@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import express, { type Express } from "express";
 import cors from "cors";
@@ -97,11 +98,6 @@ const EXPO_MIME_TYPES: Record<string, string> = {
   ".map": "application/json",
 };
 
-const mobileDistDir = resolveExistingDir(
-  mobileBaseCandidates.map((base) => path.join(base, "dist")),
-  "index.html",
-);
-
 if (expoStaticDir && expoMobileDir) {
   let appName = "notha";
   try {
@@ -182,24 +178,69 @@ if (expoStaticDir && expoMobileDir) {
   });
 }
 
-if (mobileDistDir) {
-  app.use(express.static(mobileDistDir, { index: false }));
-  app.use((req, res, next) => {
-    if (
-      req.method !== "GET" ||
-      req.path === "/api" ||
-      req.path.startsWith("/api/")
-    ) {
-      next();
-      return;
-    }
-    res.sendFile(path.join(mobileDistDir, "index.html"));
+function findMobileDistDir(): string | undefined {
+  return resolveExistingDir(
+    mobileBaseCandidates.map((base) => path.join(base, "dist")),
+    "index.html",
+  );
+}
+
+let webBuildStarted = false;
+function triggerWebBuildIfNeeded(): void {
+  if (webBuildStarted || process.env.NODE_ENV === "production") return;
+  const mobileRoot = resolveExistingDir(mobileBaseCandidates, "package.json");
+  if (!mobileRoot) return;
+  webBuildStarted = true;
+  logger.info("Web bundle missing — building Expo web app in background");
+  const child = spawn("npm", ["run", "build:web"], {
+    cwd: mobileRoot,
+    stdio: "ignore",
   });
-} else {
-  app.get("/", (_req, res) => {
-    res.json({ service: "notha-api", status: "ok" });
+  child.on("exit", (code) => {
+    logger.info({ code }, "Background Expo web build finished");
   });
 }
+
+if (!findMobileDistDir()) {
+  triggerWebBuildIfNeeded();
+}
+
+app.use((req, res, next) => {
+  if (
+    req.method !== "GET" ||
+    req.path === "/api" ||
+    req.path.startsWith("/api/")
+  ) {
+    next();
+    return;
+  }
+
+  const distDir = findMobileDistDir();
+  if (!distDir) {
+    triggerWebBuildIfNeeded();
+    res
+      .status(200)
+      .setHeader("content-type", "text/html; charset=utf-8")
+      .send(
+        '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="refresh" content="3"><title>Notha</title></head><body style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;color:#15301f">Preparando interface web...</body></html>',
+      );
+    return;
+  }
+
+  const safePath = path.normalize(req.path).replace(/^(\.\.(\/|\\|$))+/, "");
+  const assetPath = path.join(distDir, safePath);
+  if (
+    safePath !== "/" &&
+    assetPath.startsWith(distDir) &&
+    fs.existsSync(assetPath) &&
+    !fs.statSync(assetPath).isDirectory()
+  ) {
+    res.sendFile(assetPath);
+    return;
+  }
+
+  res.sendFile(path.join(distDir, "index.html"));
+});
 
 // Global error handler — always returns JSON
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

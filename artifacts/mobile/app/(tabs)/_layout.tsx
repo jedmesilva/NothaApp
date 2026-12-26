@@ -24,6 +24,8 @@ import Animated, {
 import GlobalHeader from '@/components/GlobalHeader';
 import BottomNav from '@/components/BottomNav';
 import CreditoHome from '@/components/CreditoHome';
+import MeusEmprestimosView from '@/components/MeusEmprestimosView';
+import SaldoView from '@/components/SaldoView';
 import CarteiraView from '@/components/CarteiraView';
 import OfertasView from '@/components/OfertasView';
 import MenuView from '@/components/MenuView';
@@ -47,6 +49,7 @@ export default function TabLayout() {
   const pathname = usePathname();
   const {
     area,
+    creditoTab,
     investirTab,
     scrollProgress,
     isGestureLocked,
@@ -59,6 +62,8 @@ export default function TabLayout() {
 
   const [measuredWidth, setMeasuredWidth] = useState(0);
   const [openPanelState, setOpenPanelState] = useState<ActivePanel>('none');
+  const [hasVisitedEmprestimos, setHasVisitedEmprestimos] = useState(false);
+  const [hasVisitedSaldo, setHasVisitedSaldo] = useState(false);
   const [hasVisitedOfertas, setHasVisitedOfertas] = useState(false);
   const appliedInitialAreaRef = useRef(false);
 
@@ -89,6 +94,15 @@ export default function TabLayout() {
   useEffect(() => {
     pageWidthSV.value = pageWidth;
   }, [pageWidth, pageWidthSV]);
+
+  useEffect(() => {
+    if (creditoTab === 'emprestimos' && !hasVisitedEmprestimos) {
+      setHasVisitedEmprestimos(true);
+    }
+    if (creditoTab === 'saldo' && !hasVisitedSaldo) {
+      setHasVisitedSaldo(true);
+    }
+  }, [creditoTab, hasVisitedEmprestimos, hasVisitedSaldo]);
 
   useEffect(() => {
     if (investirTab === 'ofertas' && !hasVisitedOfertas) {
@@ -609,12 +623,25 @@ export default function TabLayout() {
                 style={s.pager}
                 contentContainerStyle={[s.pagerContent, { width: pageWidth * 2 }]}
               >
-                {/* Página 1: Crédito */}
+                {/* Página 1: Crédito (Início + Meus empréstimos + Saldo + BottomNav) */}
                 <View style={[s.page, { width: pageWidth }]}>
-                  <CreditoHome />
+                  <View style={[s.tabPane, creditoTab !== 'inicio' && s.hidden]}>
+                    <CreditoHome />
+                  </View>
+                  {hasVisitedEmprestimos && (
+                    <View style={[s.tabPane, creditoTab !== 'emprestimos' && s.hidden]}>
+                      <MeusEmprestimosView />
+                    </View>
+                  )}
+                  {hasVisitedSaldo && (
+                    <View style={[s.tabPane, creditoTab !== 'saldo' && s.hidden]}>
+                      <SaldoView />
+                    </View>
+                  )}
+                  <BottomNav mode="credito" />
                 </View>
 
-                {/* Página 2: Investimento (Início + Ofertas + BottomNav deslizam juntos) */}
+                {/* Página 2: Investimento (Início + Ofertas + BottomNav) */}
                 <View style={[s.page, { width: pageWidth }]}>
                   <View style={[s.tabPane, investirTab !== 'carteira' && s.hidden]}>
                     <CarteiraView />
@@ -624,7 +651,7 @@ export default function TabLayout() {
                       <OfertasView />
                     </View>
                   )}
-                  <BottomNav />
+                  <BottomNav mode="investir" />
                 </View>
               </Animated.ScrollView>
             </GestureDetector>

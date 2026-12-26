@@ -2,11 +2,13 @@ import React, { createContext, useContext, useState, useRef, useCallback } from 
 import { useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 
 export type Area = 'credito' | 'investir';
+export type CreditoTab = 'inicio' | 'emprestimos' | 'saldo';
 export type InvestirTab = 'carteira' | 'ofertas';
 export type SidePanel = 'menu' | 'notificacoes';
 
 interface AreaContextValue {
   area: Area;
+  creditoTab: CreditoTab;
   investirTab: InvestirTab;
   /** Progresso contínuo do pager horizontal: 0 = Crédito, 1 = Investir */
   scrollProgress: SharedValue<number>;
@@ -16,6 +18,8 @@ interface AreaContextValue {
   setArea: (area: Area) => void;
   /** Atualiza apenas o estado React da área (uso ao finalizar drag já sincronizado pelo scroll) */
   commitArea: (area: Area) => void;
+  /** Alterna a aba ativa dentro da área Crédito (Início, Meus empréstimos ou Saldo) */
+  setCreditoTab: (tab: CreditoTab) => void;
   /** Alterna a aba ativa dentro da área Investir (Início/Carteira ou Ofertas) */
   setInvestirTab: (tab: InvestirTab) => void;
   /** Registrado pelo (tabs)/_layout.tsx para animar o scroll ao trocar de área pelo toggle */
@@ -32,6 +36,7 @@ const AreaContext = createContext<AreaContextValue | null>(null);
 
 export function AreaProvider({ children }: { children: React.ReactNode }) {
   const [area, setAreaState] = useState<Area>('credito');
+  const [creditoTab, setCreditoTab] = useState<CreditoTab>('inicio');
   const [investirTab, setInvestirTab] = useState<InvestirTab>('carteira');
   const scrollProgress = useSharedValue(0);
   const isGestureLocked = useSharedValue(false);
@@ -74,11 +79,13 @@ export function AreaProvider({ children }: { children: React.ReactNode }) {
     <AreaContext.Provider
       value={{
         area,
+        creditoTab,
         investirTab,
         scrollProgress,
         isGestureLocked,
         setArea,
         commitArea,
+        setCreditoTab,
         setInvestirTab,
         registerScrollTo,
         scrollToArea,

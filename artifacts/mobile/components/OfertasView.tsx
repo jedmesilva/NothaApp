@@ -37,7 +37,7 @@ const CICLO_KEY: Record<string, string> = {
 export default function OfertasView() {
   const { showToast } = useToast();
   const insets = useSafeAreaInsets();
-  const bottomPad = Math.max(insets.bottom, 12) + layout.bottomNavHeight + spacing[8];
+  const bottomPad = spacing[6];
 
   const [classificacaoFilter, setClassificacaoFilter] = useState('todos');
   const [cicloFilter,         setCicloFilter]         = useState('todos');

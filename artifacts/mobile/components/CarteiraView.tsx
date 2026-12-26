@@ -64,7 +64,7 @@ export default function CarteiraView() {
   const [dataFim, setDataFim]       = useState('');
   const { user } = useAuth();
 
-  const bottomPad = Math.max(insets.bottom, 12) + layout.bottomNavHeight + spacing[8];
+  const bottomPad = spacing[6];
 
   const handleChartLayout = useCallback((e: LayoutChangeEvent) => {
     const w = Math.floor(e.nativeEvent.layout.width);
