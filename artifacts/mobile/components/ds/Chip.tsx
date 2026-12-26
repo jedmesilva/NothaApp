@@ -2,8 +2,9 @@
  * Chip — pill-shaped toggle (Notha DS v2.1: #15301f active, #d3d6d5 border inactive).
  */
 import React from 'react';
-import { Text, TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
+import { Text, StyleSheet, ViewStyle } from 'react-native';
 import { palette as C, radii, fontSize, fonts } from '@/constants/theme';
+import { ScalePressable } from './ScalePressable';
 
 type Props = {
   label: string;
@@ -16,7 +17,7 @@ type Props = {
 export function Chip({ label, active = false, onPress, variant = 'default', style }: Props) {
   const isOutlined = variant === 'outlined';
   return (
-    <TouchableOpacity
+    <ScalePressable
       style={[
         s.chip,
         isOutlined ? s.outlined : s.plain,
@@ -24,12 +25,12 @@ export function Chip({ label, active = false, onPress, variant = 'default', styl
         style,
       ]}
       onPress={onPress}
-      activeOpacity={0.8}
+      accessibilityRole="button"
     >
       <Text style={[s.label, active ? s.labelActive : isOutlined ? s.labelOutlined : s.labelPlain]}>
         {label}
       </Text>
-    </TouchableOpacity>
+    </ScalePressable>
   );
 }
 

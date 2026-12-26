@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet,
+  View, Text, ScrollView, StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SlidersHorizontal, Check, X } from 'lucide-react-native';
@@ -9,7 +9,7 @@ import { formatBRL } from '@/data/loans';
 import type { Oferta } from '@/data/ofertas';
 import { useInvestorOffers, useRespondToOffer } from '@/hooks/useInvestorOffers';
 import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
-import { PoolBar, PoolLegend, Chip, ModalSheet, DarkButton, GhostButton, Eyebrow, DetailLabel, StatusBadge } from '@/components/ds';
+import { PoolBar, PoolLegend, Chip, ModalSheet, DarkButton, GhostButton, Eyebrow, DetailLabel, StatusBadge, ScalePressable } from '@/components/ds';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SearchBar } from '@/components/SearchBar';
 import { useToast } from '@/contexts/ToastContext';
@@ -138,15 +138,15 @@ export default function OfertasView() {
               placeholder="Buscar por número da oferta"
               style={s.searchField}
             />
-            <TouchableOpacity
+            <ScalePressable
+              variant="small"
               style={[s.filterBtn, filtersActive && s.filterBtnActive]}
               onPress={openModal}
-              activeOpacity={0.85}
               accessibilityLabel="Filtrar ofertas"
             >
               <SlidersHorizontal size={18} color={filtersActive ? '#fff' : C.ink} strokeWidth={2} />
               {filtersActive && <View style={s.filterBadge} />}
-            </TouchableOpacity>
+            </ScalePressable>
           </View>
 
           <View style={s.cardsList}>
@@ -165,7 +165,7 @@ export default function OfertasView() {
               const pctOfertaClamped = Math.max(0, pctTotal - pctCaptado);
 
               return (
-                <TouchableOpacity key={o.id} style={s.card} activeOpacity={0.92} onPress={() => router.push(`/oferta-detalhe?id=${o.id}` as any)}>
+                <ScalePressable key={o.id} style={s.card} onPress={() => router.push(`/oferta-detalhe?id=${o.id}` as any)}>
                   <View style={s.cardTopRow}>
                     <Eyebrow style={{ marginBottom: 0 }}>Rendimento</Eyebrow>
                     <StatusBadge status="captacao" createdAt={o.fundingStartedAt} />
@@ -212,16 +212,15 @@ export default function OfertasView() {
                     parcelasTotal={o.parcelasTotal}
                   />
 
-                  <TouchableOpacity
+                  <ScalePressable
                     style={[s.aceitarBtn, isResponding && { opacity: 0.6 }]}
                     onPress={(e) => { e.stopPropagation?.(); handleAceitar(o); }}
-                    activeOpacity={0.85}
                     disabled={isResponding}
                   >
                     <Check size={18} color="#fff" strokeWidth={2.5} />
                     <Text style={s.aceitarBtnText}>Aceitar oferta</Text>
-                  </TouchableOpacity>
-                </TouchableOpacity>
+                  </ScalePressable>
+                </ScalePressable>
               );
             })}
           </View>
@@ -236,9 +235,9 @@ export default function OfertasView() {
       >
         <View style={s.modalHeader}>
           <Text style={s.modalTitle}>Filtrar ofertas</Text>
-          <TouchableOpacity style={s.modalClose} onPress={() => setModalOpen(false)} activeOpacity={0.8}>
+          <ScalePressable variant="small" style={s.modalClose} onPress={() => setModalOpen(false)}>
             <X size={16} color={C.ink} strokeWidth={2.2} />
-          </TouchableOpacity>
+          </ScalePressable>
         </View>
 
         <DetailLabel>Classificação</DetailLabel>

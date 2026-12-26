@@ -8,7 +8,6 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,7 +16,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthDraft } from '@/contexts/AuthDraftContext';
-import { AlertBanner, BackButton } from '@/components/ds';
+import { AlertBanner, BackButton, ScalePressable } from '@/components/ds';
 import { fonts, palette as C } from '@/constants/theme';
 
 const BRAND_INK = '#15301f';
@@ -116,10 +115,9 @@ export default function RegisterScreen() {
           </Text>
 
           {hasInitialEmail ? (
-            <TouchableOpacity
+            <ScalePressable
               style={s.emailChip}
               onPress={() => router.back()}
-              activeOpacity={0.75}
               accessibilityRole="button"
               accessibilityLabel="Trocar e-mail"
             >
@@ -128,7 +126,7 @@ export default function RegisterScreen() {
                 {email.trim().toLowerCase()}
               </Text>
               <Text style={s.changeText}>Trocar</Text>
-            </TouchableOpacity>
+            </ScalePressable>
           ) : null}
 
           <View style={s.fieldBlock}>
@@ -241,7 +239,8 @@ export default function RegisterScreen() {
                 editable={!loading}
                 accessibilityLabel="Senha"
               />
-              <TouchableOpacity
+              <ScalePressable
+                variant="small"
                 onPress={() => setShowPassword((prev) => !prev)}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 accessibilityLabel={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
@@ -252,7 +251,7 @@ export default function RegisterScreen() {
                 ) : (
                   <Eye size={18} color={MUTED_GREEN} strokeWidth={2} />
                 )}
-              </TouchableOpacity>
+              </ScalePressable>
             </View>
           </View>
 
@@ -260,10 +259,9 @@ export default function RegisterScreen() {
             <AlertBanner variant="error" message={error} style={s.errorBanner} />
           ) : null}
 
-          <TouchableOpacity
+          <ScalePressable
             style={[s.submitBtn, loading && s.submitBtnDisabled]}
             onPress={handleRegister}
-            activeOpacity={0.85}
             disabled={loading}
             accessibilityRole="button"
           >
@@ -272,17 +270,16 @@ export default function RegisterScreen() {
             ) : (
               <Text style={s.submitBtnText}>Criar conta</Text>
             )}
-          </TouchableOpacity>
+          </ScalePressable>
 
           <View style={s.footer}>
             <Text style={s.footerText}>Já tem conta?</Text>
-            <TouchableOpacity
+            <ScalePressable
               onPress={handleSwitchToLogin}
-              activeOpacity={0.7}
               disabled={loading}
             >
               <Text style={s.footerLink}>Entrar</Text>
-            </TouchableOpacity>
+            </ScalePressable>
           </View>
         </View>
       </ScrollView>

@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
   Platform,
@@ -19,7 +18,7 @@ import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme
 import {
   BackButton, StatusBadge, PoolBar, PoolLegend, DetailGrid,
   InstallmentBadge, AlertBanner, GhostButton,
-  Eyebrow, DetailLabel, ScreenTitle, SectionTitle,
+  Eyebrow, DetailLabel, ScreenTitle, SectionTitle, ScalePressable,
 } from '@/components/ds';
 import { PaymentProgress } from '@/components/PaymentProgress';
 import { OfferPaymentHint } from '@/components/OfferPaymentHint';
@@ -286,10 +285,9 @@ export default function AtivoDetalheScreen() {
         {/* ── Pagamento (captação) ── */}
         {!jaConcedido && (
           <View style={s.vencimentosCard}>
-            <TouchableOpacity
+            <ScalePressable
               style={s.sectionHeader}
               onPress={() => setShowPrevisao((v) => !v)}
-              activeOpacity={0.8}
             >
               <DetailLabel style={{ marginBottom: 0 }}>Pagamento</DetailLabel>
               <View style={s.sectionChevron} pointerEvents="none">
@@ -297,7 +295,7 @@ export default function AtivoDetalheScreen() {
                   ? <ChevronUp size={18} color={C.inkFaint} strokeWidth={2} />
                   : <ChevronDown size={18} color={C.inkFaint} strokeWidth={2} />}
               </View>
-            </TouchableOpacity>
+            </ScalePressable>
 
             <OfferPaymentHint
               ciclo={ciclo}
@@ -333,10 +331,9 @@ export default function AtivoDetalheScreen() {
         {/* ── Vencimentos reais (colapsável) ── */}
         {jaConcedido && (
           <View style={s.vencimentosCard}>
-            <TouchableOpacity
+            <ScalePressable
               style={s.sectionHeader}
               onPress={() => setShowVencimentos((v) => !v)}
-              activeOpacity={0.8}
             >
               <DetailLabel style={{ marginBottom: 0 }}>Pagamento</DetailLabel>
               <View style={s.sectionChevron} pointerEvents="none">
@@ -344,7 +341,7 @@ export default function AtivoDetalheScreen() {
                   ? <ChevronUp size={18} color={C.inkFaint} strokeWidth={2} />
                   : <ChevronDown size={18} color={C.inkFaint} strokeWidth={2} />}
               </View>
-            </TouchableOpacity>
+            </ScalePressable>
 
             {/* Bar section: sempre visível */}
             <PaymentProgress
@@ -424,13 +421,12 @@ export default function AtivoDetalheScreen() {
         <Text style={s.contratoId}>Contrato Nº {contratoId}</Text>
 
         {/* ── Registro de atividades ── */}
-        <TouchableOpacity
+        <ScalePressable
           style={s.atividadesBtn}
-          activeOpacity={0.7}
           onPress={() => router.push({ pathname: '/ativo-atividades', params: { id: id ?? '' } })}
         >
           <Text style={s.atividadesBtnText}>Registro de atividades</Text>
-        </TouchableOpacity>
+        </ScalePressable>
 
         {/* ── Ajuda ── */}
         <GhostButton

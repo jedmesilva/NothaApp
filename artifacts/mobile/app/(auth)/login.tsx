@@ -9,7 +9,6 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -21,7 +20,7 @@ import { ArrowRight, Mail, Phone, X } from 'lucide-react-native';
 import { useAuthDraft } from '@/contexts/AuthDraftContext';
 import { useToast } from '@/contexts/ToastContext';
 import { apiFetch } from '@/lib/apiClient';
-import { ModalSheet } from '@/components/ds';
+import { ModalSheet, ScalePressable } from '@/components/ds';
 import { fonts, palette as C } from '@/constants/theme';
 
 const BRAND_INK = '#15301f';
@@ -167,15 +166,14 @@ export default function LoginScreen() {
 
           <Text style={[s.slogan, compactWidth && s.sloganCompact]}>{'Dinheiro para\nir além'}</Text>
 
-          <TouchableOpacity
+          <ScalePressable
             style={s.googleBtn}
             onPress={handleGoogle}
-            activeOpacity={0.85}
             accessibilityRole="button"
           >
             <GoogleIcon />
             <Text style={s.googleBtnText}>Continuar com Google</Text>
-          </TouchableOpacity>
+          </ScalePressable>
 
           <View style={s.ouRow}>
             <View style={s.ouLine} />
@@ -214,10 +212,10 @@ export default function LoginScreen() {
               editable={!checking}
               accessibilityLabel="E-mail"
             />
-            <TouchableOpacity
+            <ScalePressable
+              variant="small"
               style={s.sendBtn}
               onPress={handleEmailContinue}
-              activeOpacity={0.82}
               disabled={checking}
               accessibilityRole="button"
               accessibilityLabel="Continuar com e-mail"
@@ -227,20 +225,19 @@ export default function LoginScreen() {
               ) : (
                 <ArrowRight size={20} color="#FFFFFF" strokeWidth={2} />
               )}
-            </TouchableOpacity>
+            </ScalePressable>
           </View>
 
           {emailError ? <Text style={s.errorText}>{emailError}</Text> : null}
 
-          <TouchableOpacity
+          <ScalePressable
             style={s.phoneBtn}
             onPress={handlePhone}
-            activeOpacity={0.75}
             accessibilityRole="button"
           >
             <Phone size={18} color={BRAND_INK} strokeWidth={2} />
             <Text style={s.phoneBtnText}>Continuar com telefone</Text>
-          </TouchableOpacity>
+          </ScalePressable>
 
           <Text style={s.termos}>
             Ao continuar, você aceita os{' '}
@@ -265,13 +262,14 @@ export default function LoginScreen() {
           <Text style={s.sheetTitle}>
             {legalDoc === 'termos' ? 'Termos de uso' : 'Política de privacidade'}
           </Text>
-          <TouchableOpacity
+          <ScalePressable
+            variant="small"
             onPress={() => setLegalDoc(null)}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             accessibilityLabel="Fechar"
           >
             <X size={20} color={BRAND_INK} strokeWidth={2} />
-          </TouchableOpacity>
+          </ScalePressable>
         </View>
         <Text style={s.sheetBody}>
           {legalDoc === 'termos'

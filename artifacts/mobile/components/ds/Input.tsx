@@ -10,7 +10,6 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
   StyleSheet,
   StyleProp,
   ViewStyle,
@@ -19,6 +18,7 @@ import {
 } from 'react-native';
 import { XCircle, Eye, EyeOff, type LucideIcon } from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
+import { ScalePressable } from './ScalePressable';
 
 export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   label?: string;
@@ -110,15 +110,16 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
         />
 
         {showClear ? (
-          <TouchableOpacity
+          <ScalePressable
+            variant="small"
             onPress={() => onChangeText('')}
-            activeOpacity={0.7}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityLabel="Limpar campo"
+            accessibilityRole="button"
             style={s.accessoryBtn}
           >
             <XCircle size={18} color={C.inkFaint} strokeWidth={2} />
-          </TouchableOpacity>
+          </ScalePressable>
         ) : null}
 
         {rightSlot}
@@ -152,18 +153,20 @@ export const PasswordField = forwardRef<TextInput, PasswordFieldProps>(function 
       autoCorrect={autoCorrect}
       secureTextEntry={!visible}
       rightSlot={
-        <TouchableOpacity
+        <ScalePressable
+          variant="small"
           style={s.accessoryBtn}
           onPress={() => setVisible((prev) => !prev)}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel={visible ? 'Ocultar senha' : 'Mostrar senha'}
+          accessibilityRole="button"
         >
           {visible ? (
             <EyeOff size={18} color={C.inkSoft} strokeWidth={2} />
           ) : (
             <Eye size={18} color={C.inkSoft} strokeWidth={2} />
           )}
-        </TouchableOpacity>
+        </ScalePressable>
       }
       {...rest}
     />

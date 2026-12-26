@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
   Platform,
@@ -15,7 +14,7 @@ import { formatBRL } from '@/data/loans';
 import { useInvestorPositions, getPosStatus } from '@/hooks/useInvestorPositions';
 import type { InvestorPosition } from '@/hooks/useInvestorPositions';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton, StatusBadge, PoolBar, DetailGrid, Chip, ModalSheet, Eyebrow, DetailLabel, ScreenTitle } from '@/components/ds';
+import { BackButton, StatusBadge, PoolBar, DetailGrid, Chip, ModalSheet, Eyebrow, DetailLabel, ScreenTitle, ScalePressable } from '@/components/ds';
 import { SearchBar } from '@/components/SearchBar';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { PaymentProgress } from '@/components/PaymentProgress';
@@ -111,14 +110,14 @@ export default function AtivosScreen() {
             placeholder="Buscar por número do contrato"
             style={s.searchField}
           />
-          <TouchableOpacity
+          <ScalePressable
+            variant="small"
             style={[s.filterBtn, filtersActive && s.filterBtnActive]}
             onPress={openModal}
-            activeOpacity={0.8}
           >
             <SlidersHorizontal size={18} color={filtersActive ? '#fff' : C.ink} strokeWidth={2} />
             {filtersActive && <View style={s.filterBadge} />}
-          </TouchableOpacity>
+          </ScalePressable>
         </View>
 
         {/* Cards */}
@@ -149,14 +148,13 @@ export default function AtivosScreen() {
           const isAtrasado = posStatus === 'atrasado';
 
           return (
-            <TouchableOpacity
+            <ScalePressable
               key={pos.id}
               style={[
                 s.posCard,
                 isAtrasado && s.posCardAtrasado,
                 isCaptacao && s.posCardCaptacao,
               ]}
-              activeOpacity={0.85}
               onPress={() => router.push(`/ativo-detalhe?id=${pos.id}` as any)}
             >
               <View style={s.posTopRow}>
@@ -221,7 +219,7 @@ export default function AtivosScreen() {
                   valorTotal={totalComRetorno}
                 />
               )}
-            </TouchableOpacity>
+            </ScalePressable>
           );
         })}
         </View>{/* /cardsList */}
@@ -236,9 +234,9 @@ export default function AtivosScreen() {
       >
         <View style={s.modalHeader}>
           <ScreenTitle style={{ letterSpacing: -0.3 }}>Filtrar posições</ScreenTitle>
-          <TouchableOpacity style={s.modalClose} onPress={() => setModalOpen(false)}>
+          <ScalePressable variant="small" style={s.modalClose} onPress={() => setModalOpen(false)}>
             <X size={16} color={C.ink} strokeWidth={2} />
-          </TouchableOpacity>
+          </ScalePressable>
         </View>
 
         <DetailLabel>Status</DetailLabel>
@@ -255,20 +253,18 @@ export default function AtivosScreen() {
         </View>
 
         <View style={s.modalFooter}>
-          <TouchableOpacity
+          <ScalePressable
             style={s.footerBtnGhost}
             onPress={() => setDraftFilter('todas')}
-            activeOpacity={0.8}
           >
             <Text style={s.footerBtnGhostText}>Limpar</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </ScalePressable>
+          <ScalePressable
             style={s.footerBtnSolid}
             onPress={() => { setActiveFilter(draftFilter); setModalOpen(false); }}
-            activeOpacity={0.85}
           >
             <Text style={s.footerBtnSolidText}>Aplicar filtros</Text>
-          </TouchableOpacity>
+          </ScalePressable>
         </View>
       </ModalSheet>
     </View>

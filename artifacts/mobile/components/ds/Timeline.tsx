@@ -10,10 +10,11 @@
  * individuais quando expandido.
  */
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Check, ChevronUp, ChevronDown } from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import { formatDataComAno, formatBRL } from '@/data/loans';
+import { ScalePressable } from './ScalePressable';
 
 // ─── Tipos ───────────────────────────────────────────────────────────────────
 
@@ -99,10 +100,9 @@ export function Timeline({ events }: Props) {
             <View style={s.content}>
 
               {/* Cabeçalho do passo */}
-              <TouchableOpacity
+              <ScalePressable
                 disabled={!hasSubEvents}
                 onPress={() => toggle(i)}
-                activeOpacity={0.7}
                 style={s.labelRow}
               >
                 <Text style={[
@@ -126,7 +126,7 @@ export function Timeline({ events }: Props) {
                     <ChevronDown size={14} color={C.inkFaint} strokeWidth={2} style={{ marginLeft: 'auto' }} />
                   )
                 )}
-              </TouchableOpacity>
+              </ScalePressable>
 
               {/* Barra de progresso mini — só quando há progresso real */}
               {isProgress && !allPaid && pctBar > 0 && (

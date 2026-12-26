@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   ActivityIndicator,
   Alert,
   StyleSheet,
@@ -13,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FileText, Download, ChevronRight } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton, InfoRows } from '@/components/ds';
+import { BackButton, InfoRows, ScalePressable } from '@/components/ds';
 import { useCreateLoan } from '@/hooks/useLoans';
 import type { CreateLoanInput } from '@/hooks/useLoans';
 
@@ -163,34 +162,32 @@ export default function AceiteContratoScreen() {
                 </View>
                 <Text style={s.contractTitle}>Termos e condições</Text>
               </View>
-              <TouchableOpacity style={s.downloadBtn} activeOpacity={0.7}>
+              <ScalePressable variant="small" style={s.downloadBtn}>
                 <Download size={14} color={C.inkSoft} strokeWidth={2} />
                 <Text style={s.downloadText}>PDF</Text>
-              </TouchableOpacity>
+              </ScalePressable>
             </View>
 
             <Text style={s.contractPreview} numberOfLines={2}>
               {CONTRATO_PREVIEW}
             </Text>
 
-            <TouchableOpacity
+            <ScalePressable
               style={s.contractNavRow}
               onPress={handleLerContrato}
-              activeOpacity={0.8}
             >
               <Text style={s.contractNavText}>Ler contrato completo</Text>
               <ChevronRight size={16} color={C.inkFaint} strokeWidth={2} />
-            </TouchableOpacity>
+            </ScalePressable>
           </View>
         </View>
       </ScrollView>
 
       {/* Fixed CTA */}
       <View style={[s.ctaBar, { paddingBottom: Math.max(insets.bottom, 18) }]}>
-        <TouchableOpacity
+        <ScalePressable
           style={[s.ctaButton, createLoan.isPending && s.ctaButtonDisabled]}
           onPress={handleConfirmar}
-          activeOpacity={0.85}
           disabled={createLoan.isPending}
         >
           {createLoan.isPending ? (
@@ -198,7 +195,7 @@ export default function AceiteContratoScreen() {
           ) : (
             <Text style={s.ctaText}>Confirmar e solicitar</Text>
           )}
-        </TouchableOpacity>
+        </ScalePressable>
       </View>
     </View>
   );

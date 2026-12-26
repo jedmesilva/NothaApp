@@ -9,7 +9,6 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   Animated,
   Pressable,
@@ -24,7 +23,7 @@ import { useRespondToOffer } from '@/hooks/useInvestorOffers';
 import { useToast } from '@/contexts/ToastContext';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import { OfferPaymentHint } from '@/components/OfferPaymentHint';
-import { PoolBar, PoolLegend, Eyebrow, DetailLabel } from '@/components/ds';
+import { PoolBar, PoolLegend, Eyebrow, DetailLabel, ScalePressable } from '@/components/ds';
 import { useAdjustedAmounts } from '@/contexts/AdjustedAmountsContext';
 import { OfferMetricsBlock } from '@/components/OfferMetricsBlock';
 
@@ -143,14 +142,14 @@ export default function GlobalOfertaOverlay() {
       <Pressable style={StyleSheet.absoluteFill} onPress={handleDecline} />
 
       {/* Dismiss button — top-right, outside the sheet */}
-      <TouchableOpacity
+      <ScalePressable
+        variant="small"
         style={[s.dismissBtn, { top: dismissTop }]}
         onPress={handleDecline}
-        activeOpacity={0.8}
         hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
       >
         <X size={18} color="#fff" strokeWidth={2.2} />
-      </TouchableOpacity>
+      </ScalePressable>
 
       <Animated.View
         style={[s.sheet, { paddingBottom: bottomPad }, { transform: [{ translateY: sheetY }] }]}
@@ -161,8 +160,7 @@ export default function GlobalOfertaOverlay() {
           contentContainerStyle={s.scrollContent}
         >
           {/* ── Tap area for navigation ── */}
-          <TouchableOpacity
-            activeOpacity={0.9}
+          <ScalePressable
             onPress={() => { animateOut(); router.push(`/ativo-detalhe?id=${activeOffer.id}&source=oferta` as any); }}
           >
             {/* Eyebrow + countdown (same layout as eyebrow + score badge) */}
@@ -184,7 +182,7 @@ export default function GlobalOfertaOverlay() {
               R$ {formatBRL(retornoValor)} em {activeOffer.loan.termDays} dias
             </Text>
 
-          </TouchableOpacity>
+          </ScalePressable>
 
           {/* ── Divisor + 3 colunas: Investimento | Retorno | Prazo + Slider ── */}
           <View style={s.divider} />
@@ -227,10 +225,10 @@ export default function GlobalOfertaOverlay() {
         </ScrollView>
 
         {/* Accept button — pinned at bottom */}
-        <TouchableOpacity style={s.acceptBtn} onPress={handleAccept} activeOpacity={0.85}>
+        <ScalePressable style={s.acceptBtn} onPress={handleAccept}>
           <Check size={18} color="#fff" strokeWidth={2.5} />
           <Text style={s.acceptBtnText}>Aceitar oferta</Text>
-        </TouchableOpacity>
+        </ScalePressable>
       </Animated.View>
     </Animated.View>
   );

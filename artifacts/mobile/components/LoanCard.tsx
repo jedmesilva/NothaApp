@@ -6,7 +6,7 @@
  * selo semântico do DS v2.4 e detalhes técnicos recolhíveis ("Ver detalhes").
  */
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import {
   Zap,
@@ -27,7 +27,7 @@ import {
   type Emprestimo,
 } from '@/data/loans';
 import { palette as C, fonts, fontSize, radii, layout } from '@/constants/theme';
-import { DetailGrid } from '@/components/ds';
+import { DetailGrid, ScalePressable } from '@/components/ds';
 
 type Props = {
   loan: Emprestimo;
@@ -97,7 +97,7 @@ export function LoanCard({ loan }: Props) {
 
   return (
     <View style={[st.card, !jaConcedido && st.cardPendente]}>
-      <TouchableOpacity activeOpacity={0.85} onPress={openDetail}>
+      <ScalePressable onPress={openDetail} accessibilityRole="button">
         {/* Cabeçalho: eyebrow + selo */}
         <View style={st.headerRow}>
           <Text style={st.eyebrow}>Valor do empréstimo</Text>
@@ -145,13 +145,13 @@ export function LoanCard({ loan }: Props) {
             </View>
           )}
         </View>
-      </TouchableOpacity>
+      </ScalePressable>
 
       {/* Botão Ver detalhes / Ocultar detalhes */}
-      <TouchableOpacity
+      <ScalePressable
         style={st.detailsToggle}
-        activeOpacity={0.75}
         onPress={() => setAberto((v) => !v)}
+        accessibilityRole="button"
       >
         <Text style={st.detailsToggleText}>
           {aberto ? 'Ocultar detalhes' : 'Ver detalhes'}
@@ -162,11 +162,11 @@ export function LoanCard({ loan }: Props) {
           strokeWidth={2}
           style={aberto ? { transform: [{ rotate: '180deg' }] } : undefined}
         />
-      </TouchableOpacity>
+      </ScalePressable>
 
       {/* Grid de detalhes colapsável */}
       {aberto && (
-        <TouchableOpacity activeOpacity={0.85} onPress={openDetail}>
+        <ScalePressable onPress={openDetail} accessibilityRole="button">
           <DetailGrid
             style={st.detailGrid}
             items={[
@@ -183,7 +183,7 @@ export function LoanCard({ loan }: Props) {
               },
             ]}
           />
-        </TouchableOpacity>
+        </ScalePressable>
       )}
     </View>
   );

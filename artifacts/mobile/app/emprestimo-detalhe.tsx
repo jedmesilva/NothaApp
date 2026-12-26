@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
   Platform,
@@ -13,7 +12,7 @@ import { ChevronUp, ChevronDown, Info, Check, HelpCircle } from 'lucide-react-na
 import { router, useLocalSearchParams } from 'expo-router';
 import { CICLO_META, formatBRL, addDays, formatData, formatDataShort } from '@/data/loans';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton, StatusBadge, PoolBar, DetailGrid, InstallmentBadge, AlertBanner, DetailLabel } from '@/components/ds';
+import { BackButton, StatusBadge, PoolBar, DetailGrid, InstallmentBadge, AlertBanner, DetailLabel, ScalePressable } from '@/components/ds';
 import { PaymentProgress } from '@/components/PaymentProgress';
 import { OfferPaymentHint } from '@/components/OfferPaymentHint';
 import type { LoanStatus } from '@/components/ds';
@@ -164,10 +163,9 @@ export default function EmprestimoDetalheScreen() {
 
         {/* ── Pagamento (colapsável) ── */}
         <View style={s.vencimentosCard}>
-          <TouchableOpacity
+          <ScalePressable
             style={s.sectionHeader}
             onPress={() => setShowVencimentos((v) => !v)}
-            activeOpacity={0.8}
           >
             <DetailLabel style={{ marginBottom: 0 }}>Pagamento</DetailLabel>
             <View style={s.sectionChevron} pointerEvents="none">
@@ -175,7 +173,7 @@ export default function EmprestimoDetalheScreen() {
                 ? <ChevronUp size={18} color={C.inkFaint} strokeWidth={2} />
                 : <ChevronDown size={18} color={C.inkFaint} strokeWidth={2} />}
             </View>
-          </TouchableOpacity>
+          </ScalePressable>
 
           {/* Barra de progresso — sempre visível quando concedido */}
           {jaConcedido && (
@@ -241,9 +239,9 @@ export default function EmprestimoDetalheScreen() {
                         <Text style={s.statusTagText}>Pago</Text>
                       </View>
                     ) : (
-                      <TouchableOpacity style={[s.payBtn, isAtrasada && s.payBtnAtrasado]} activeOpacity={0.85}>
+                      <ScalePressable style={[s.payBtn, isAtrasada && s.payBtnAtrasado]}>
                         <Text style={s.payBtnText}>Pagar</Text>
-                      </TouchableOpacity>
+                      </ScalePressable>
                     )}
                   </View>
                 );
@@ -268,17 +266,15 @@ export default function EmprestimoDetalheScreen() {
 
         <Text style={s.contratoId}>Contrato Nº {contratoId ?? `EMP-${id}`}</Text>
 
-        <TouchableOpacity
+        <ScalePressable
           style={s.atividadesBtn}
-          activeOpacity={0.7}
           onPress={() => router.push({ pathname: '/emprestimo-atividades', params: { id: id ?? '' } })}
         >
           <Text style={s.atividadesBtnText}>Registro de atividades</Text>
-        </TouchableOpacity>
+        </ScalePressable>
 
-        <TouchableOpacity
+        <ScalePressable
           style={s.helpBtn}
-          activeOpacity={0.7}
           onPress={() => router.push({
             pathname: '/emprestimo-ajuda',
             params: {
@@ -291,7 +287,7 @@ export default function EmprestimoDetalheScreen() {
         >
           <HelpCircle size={16} color={C.inkSoft} strokeWidth={2} />
           <Text style={s.helpText}>Precisa de ajuda com esse empréstimo?</Text>
-        </TouchableOpacity>
+        </ScalePressable>
       </ScrollView>
 
     </View>

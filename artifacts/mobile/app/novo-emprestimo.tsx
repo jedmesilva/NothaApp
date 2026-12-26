@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   TextInput,
   StyleSheet,
   Platform,
@@ -14,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Minus, Plus, Info } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton, InfoRows } from '@/components/ds';
+import { BackButton, InfoRows, ScalePressable } from '@/components/ds';
 import ValueSlider from '@/components/ValueSlider';
 import StepSlider from '@/components/StepSlider';
 import { addDays, formatData } from '@/data/loans';
@@ -186,22 +185,22 @@ export default function NovoEmprestimoScreen() {
               />
             </View>
             <View style={s.stepperGroup}>
-              <TouchableOpacity
+              <ScalePressable
+                variant="small"
                 style={[s.stepperBtn, valorCentavos <= VALOR_MIN_CENTAVOS && s.stepperBtnDisabled]}
                 onPress={() => stepValor(-500)}
                 disabled={valorCentavos <= VALOR_MIN_CENTAVOS}
-                activeOpacity={0.7}
               >
                 <Minus size={16} color="#fff" strokeWidth={2.2} />
-              </TouchableOpacity>
-              <TouchableOpacity
+              </ScalePressable>
+              <ScalePressable
+                variant="small"
                 style={[s.stepperBtn, valorCentavos >= limiteCentavos && s.stepperBtnDisabled]}
                 onPress={() => stepValor(500)}
                 disabled={valorCentavos >= limiteCentavos}
-                activeOpacity={0.7}
               >
                 <Plus size={16} color="#fff" strokeWidth={2.2} />
-              </TouchableOpacity>
+              </ScalePressable>
             </View>
           </View>
 
@@ -229,16 +228,15 @@ export default function NovoEmprestimoScreen() {
               contentContainerStyle={{ gap: 8 }}
             >
               {CICLOS.map((c) => (
-                <TouchableOpacity
+                <ScalePressable
                   key={c.key}
                   style={[s.pill, cicloKey === c.key && s.pillActive]}
                   onPress={() => handleCicloChange(c.key)}
-                  activeOpacity={0.8}
                 >
                   <Text style={[s.pillText, cicloKey === c.key && s.pillTextActive]}>
                     {c.label}
                   </Text>
-                </TouchableOpacity>
+                </ScalePressable>
               ))}
             </ScrollView>
 
@@ -267,22 +265,22 @@ export default function NovoEmprestimoScreen() {
                 <Text style={s.prazoUnit}>{unidadeLabel(ciclo, numPeriodos)}</Text>
               </View>
               <View style={s.stepperGroup}>
-                <TouchableOpacity
+                <ScalePressable
+                  variant="small"
                   style={[s.prazoStepperBtn, numPeriodos <= ciclo.min && s.stepperBtnDisabled]}
                   onPress={() => setPrazo(numPeriodos - 1)}
                   disabled={numPeriodos <= ciclo.min}
-                  activeOpacity={0.7}
                 >
                   <Minus size={16} color={C.ink} strokeWidth={2.2} />
-                </TouchableOpacity>
-                <TouchableOpacity
+                </ScalePressable>
+                <ScalePressable
+                  variant="small"
                   style={[s.prazoStepperBtn, numPeriodos >= ciclo.max && s.stepperBtnDisabled]}
                   onPress={() => setPrazo(numPeriodos + 1)}
                   disabled={numPeriodos >= ciclo.max}
-                  activeOpacity={0.7}
                 >
                   <Plus size={16} color={C.ink} strokeWidth={2.2} />
-                </TouchableOpacity>
+                </ScalePressable>
               </View>
             </View>
 
@@ -305,16 +303,15 @@ export default function NovoEmprestimoScreen() {
               style={s.quickPillRow}
             >
               {ciclo.quick.map((n) => (
-                <TouchableOpacity
+                <ScalePressable
                   key={n}
                   style={[s.quickPill, numPeriodos === n && s.quickPillActive]}
                   onPress={() => setPrazo(n)}
-                  activeOpacity={0.8}
                 >
                   <Text style={[s.quickPillText, numPeriodos === n && s.quickPillTextActive]}>
                     {n} {unidadeLabel(ciclo, n)}
                   </Text>
-                </TouchableOpacity>
+                </ScalePressable>
               ))}
             </ScrollView>
           </View>
@@ -357,9 +354,9 @@ export default function NovoEmprestimoScreen() {
 
       {/* Fixed CTA */}
       <View style={[s.ctaBar, { paddingBottom: Math.max(insets.bottom, 18) }]}>
-        <TouchableOpacity style={s.ctaButton} onPress={handleSolicitar} activeOpacity={0.85}>
+        <ScalePressable style={s.ctaButton} onPress={handleSolicitar}>
           <Text style={s.ctaText}>Solicitar R$ {fmtBRL(valorReais)}</Text>
-        </TouchableOpacity>
+        </ScalePressable>
       </View>
 
       {/* Popover de informação sobre a taxa */}
@@ -378,13 +375,12 @@ export default function NovoEmprestimoScreen() {
             <Text style={s.modalBody}>
               A taxa aplicada é calculada com base na oferta de capital disponível no mercado.
             </Text>
-            <TouchableOpacity
+            <ScalePressable
               style={s.modalClose}
               onPress={() => setTaxaInfoVisible(false)}
-              activeOpacity={0.7}
             >
               <Text style={s.modalCloseText}>Entendi</Text>
-            </TouchableOpacity>
+            </ScalePressable>
           </Pressable>
         </Pressable>
       </Modal>

@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
+  View, Text, StyleSheet,
   TextInput, ScrollView, Animated,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,6 +26,7 @@ import {
   BodyText,
   TextField,
   DarkButton,
+  ScalePressable,
 } from '@/components/ds';
 import { formatBRL } from '@/data/loans';
 
@@ -139,14 +140,13 @@ export default function SaquePixScreen() {
             <SectionTitle style={s.sectionLabel}>Recentes</SectionTitle>
             <LightCard style={s.historicoCard}>
               {chavesHistorico.map((item, idx) => (
-                <TouchableOpacity
+                <ScalePressable
                   key={item.chave}
                   style={[
                     s.historicoRow,
                     idx === chavesHistorico.length - 1 && s.historicoRowLast,
                   ]}
                   onPress={() => selecionarHistorico(item)}
-                  activeOpacity={0.7}
                 >
                   <View style={s.historicoIcon}>
                     {item.tipo === 'Email' ? (
@@ -164,7 +164,7 @@ export default function SaquePixScreen() {
                     <BodyText size={fontSize.sm} color={C.inkFaint}>{item.tipo}</BodyText>
                   </View>
                   <ChevronRight size={16} color={C.inkFaint} strokeWidth={2} />
-                </TouchableOpacity>
+                </ScalePressable>
               ))}
             </LightCard>
           </View>

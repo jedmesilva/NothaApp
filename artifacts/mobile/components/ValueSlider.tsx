@@ -82,6 +82,7 @@ export default function ValueSlider({
       onMoveShouldSetPanResponderCapture:  () => true,
       onStartShouldSetPanResponder:        () => true,
       onMoveShouldSetPanResponder:         () => true,
+      onPanResponderTerminationRequest:    () => false,
 
       onPanResponderGrant: (evt) => {
         if (gestureLock.current) gestureLock.current.value = true;

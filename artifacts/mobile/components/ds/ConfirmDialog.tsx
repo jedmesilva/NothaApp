@@ -21,7 +21,6 @@ import {
   Modal,
   StyleSheet,
   Text,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
@@ -31,9 +30,9 @@ import Animated, {
   useAnimatedStyle,
   withSpring,
   withTiming,
-  runOnJS,
 } from 'react-native-reanimated';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { ScalePressable } from './ScalePressable';
 
 type Props = {
   visible: boolean;
@@ -116,28 +115,28 @@ export function ConfirmDialog({
           {/* Botões */}
           <View style={s.actions}>
             {/* Cancelar */}
-            <TouchableOpacity
+            <ScalePressable
               style={s.cancelBtn}
               onPress={onCancel}
-              activeOpacity={0.7}
               disabled={loading}
+              accessibilityRole="button"
             >
               <Text style={s.cancelText}>{cancelLabel}</Text>
-            </TouchableOpacity>
+            </ScalePressable>
 
             {/* Confirmar */}
-            <TouchableOpacity
+            <ScalePressable
               style={[s.confirmBtn, isDanger && s.confirmBtnDanger, loading && s.btnDisabled]}
               onPress={onConfirm}
-              activeOpacity={0.8}
               disabled={loading}
+              accessibilityRole="button"
             >
               {loading ? (
                 <ActivityIndicator color="#fff" size="small" />
               ) : (
                 <Text style={s.confirmText}>{confirmLabel}</Text>
               )}
-            </TouchableOpacity>
+            </ScalePressable>
           </View>
         </Animated.View>
       </View>

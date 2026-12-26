@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, TouchableOpacity, Text, StyleSheet, Platform } from 'react-native';
+import { View, Text, StyleSheet, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Home, Tag } from 'lucide-react-native';
 import { useArea, type InvestirTab } from '@/contexts/AreaContext';
 import { palette as C, fonts, fontSize, radii } from '@/constants/theme';
+import { ScalePressable } from '@/components/ds';
 
 type TabDef = {
   id: InvestirTab;
@@ -44,11 +45,10 @@ export default function BottomNav() {
         {INVESTIR_TABS.map((tab) => {
           const isActive = investirTab === tab.id;
           return (
-            <TouchableOpacity
+            <ScalePressable
               key={tab.id}
               style={[s.navItem, isActive && s.navItemActive]}
               onPress={() => setInvestirTab(tab.id)}
-              activeOpacity={0.8}
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
             >
@@ -56,7 +56,7 @@ export default function BottomNav() {
               <Text style={[s.navLabel, { color: isActive ? WHITE : WHITE_MID }]} numberOfLines={1}>
                 {tab.label}
               </Text>
-            </TouchableOpacity>
+            </ScalePressable>
           );
         })}
       </View>

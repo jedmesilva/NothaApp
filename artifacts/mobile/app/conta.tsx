@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   StyleSheet,
   Platform,
   ActivityIndicator,
@@ -12,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MoreVertical, ArrowDown, ArrowUp, Plus } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton, ActionRow, SectionTitle, Eyebrow } from '@/components/ds';
+import { BackButton, ActionRow, SectionTitle, Eyebrow, ScalePressable } from '@/components/ds';
 import { useToast } from '@/contexts/ToastContext';
 import { useWallet, TRANSACTION_LABELS, type WalletTransaction } from '@/hooks/useWallet';
 
@@ -42,16 +41,16 @@ export default function ContaScreen() {
       <View style={s.header}>
         <BackButton onPress={() => router.back()} />
         <Text style={s.title}>Saldo</Text>
-        <TouchableOpacity
+        <ScalePressable
+          variant="small"
           style={s.moreBtn}
           onPress={() => showToast({ title: 'Mais opções em breve', duration: 2200 })}
-          activeOpacity={0.65}
           hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
           accessibilityRole="button"
           accessibilityLabel="Mais opções"
         >
           <MoreVertical size={22} color={C.ink} strokeWidth={2} />
-        </TouchableOpacity>
+        </ScalePressable>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 28 }}>

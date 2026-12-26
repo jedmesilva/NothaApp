@@ -16,9 +16,10 @@
  *   />
  */
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
+import { View, Text, StyleSheet, ViewStyle } from 'react-native';
 import { Info } from 'lucide-react-native';
 import { palette as C, fontSize, fonts } from '@/constants/theme';
+import { ScalePressable } from './ScalePressable';
 
 export type InfoRowItem = {
   label: string;
@@ -43,13 +44,14 @@ export function InfoRows({ items, style }: Props) {
             <View style={s.labelGroup}>
               <Text style={s.label}>{item.label}</Text>
               {item.onInfo != null && (
-                <TouchableOpacity
+                <ScalePressable
+                  variant="small"
                   onPress={item.onInfo}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  activeOpacity={0.6}
+                  accessibilityRole="button"
                 >
                   <Info size={14} color={C.inkFaint} strokeWidth={2} />
-                </TouchableOpacity>
+                </ScalePressable>
               )}
             </View>
 

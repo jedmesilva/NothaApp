@@ -3,13 +3,14 @@ import { useSharedValue, withTiming, type SharedValue } from 'react-native-reani
 
 export type Area = 'credito' | 'investir';
 export type InvestirTab = 'carteira' | 'ofertas';
+export type SidePanel = 'menu' | 'notificacoes';
 
 interface AreaContextValue {
   area: Area;
   investirTab: InvestirTab;
   /** Progresso contínuo do pager horizontal: 0 = Crédito, 1 = Investir */
   scrollProgress: SharedValue<number>;
-  /** Bloqueia gestos de borda do pager enquanto um slider interno está sendo arrastado */
+  /** Bloqueia gestos horizontais do pager enquanto um slider interno está sendo arrastado */
   isGestureLocked: SharedValue<boolean>;
   /** Atualiza área React e sincroniza scrollProgress (uso fora do gesto de drag) */
   setArea: (area: Area) => void;
@@ -21,6 +22,10 @@ interface AreaContextValue {
   registerScrollTo: (fn: (a: Area) => void) => void;
   /** Chamado pelo GlobalHeader ou BottomNav ao trocar de área */
   scrollToArea: (a: Area) => void;
+  /** Registrado pelo (tabs)/_layout.tsx para deslizar até Menu ou Notificações quando adjacentes */
+  registerOpenPanel: (fn: (panel: SidePanel) => void) => void;
+  /** Abre o painel lateral Menu ou Notificações */
+  openPanel: (panel: SidePanel) => void;
 }
 
 const AreaContext = createContext<AreaContextValue | null>(null);
@@ -31,6 +36,7 @@ export function AreaProvider({ children }: { children: React.ReactNode }) {
   const scrollProgress = useSharedValue(0);
   const isGestureLocked = useSharedValue(false);
   const scrollFnRef = useRef<((a: Area) => void) | null>(null);
+  const openPanelFnRef = useRef<((panel: SidePanel) => void) | null>(null);
 
   const setArea = useCallback((a: Area) => {
     setAreaState(a);
@@ -54,6 +60,16 @@ export function AreaProvider({ children }: { children: React.ReactNode }) {
     }
   }, [scrollProgress]);
 
+  const registerOpenPanel = useCallback((fn: (panel: SidePanel) => void) => {
+    openPanelFnRef.current = fn;
+  }, []);
+
+  const openPanel = useCallback((panel: SidePanel) => {
+    if (openPanelFnRef.current) {
+      openPanelFnRef.current(panel);
+    }
+  }, []);
+
   return (
     <AreaContext.Provider
       value={{
@@ -66,6 +82,8 @@ export function AreaProvider({ children }: { children: React.ReactNode }) {
         setInvestirTab,
         registerScrollTo,
         scrollToArea,
+        registerOpenPanel,
+        openPanel,
       }}
     >
       {children}

@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
   Platform,
@@ -12,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SlidersHorizontal, X } from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton, Chip, ModalSheet } from '@/components/ds';
+import { BackButton, Chip, ModalSheet, ScalePressable } from '@/components/ds';
 import { LoanCard } from '@/components/LoanCard';
 import { SearchBar } from '@/components/SearchBar';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -107,14 +106,14 @@ export default function EmprestimosScreen() {
             placeholder="Buscar por número do contrato"
             style={st.searchField}
           />
-          <TouchableOpacity
+          <ScalePressable
+            variant="small"
             style={[st.filterBtn, filtersActive && st.filterBtnActive]}
             onPress={openModal}
-            activeOpacity={0.8}
           >
             <SlidersHorizontal size={18} color={filtersActive ? '#fff' : C.ink} strokeWidth={2} />
             {filtersActive && <View style={st.filterBadge} />}
-          </TouchableOpacity>
+          </ScalePressable>
         </View>
 
         {/* Cards */}
@@ -156,9 +155,9 @@ export default function EmprestimosScreen() {
       >
         <View style={st.modalHeader}>
           <Text style={st.modalTitle}>Filtrar empréstimos</Text>
-          <TouchableOpacity style={st.modalClose} onPress={() => setModalOpen(false)}>
+          <ScalePressable variant="small" style={st.modalClose} onPress={() => setModalOpen(false)}>
             <X size={16} color={C.ink} strokeWidth={2} />
-          </TouchableOpacity>
+          </ScalePressable>
         </View>
 
         <Text style={st.modalSectionLabel}>Status</Text>
@@ -175,20 +174,18 @@ export default function EmprestimosScreen() {
         </View>
 
         <View style={st.modalFooter}>
-          <TouchableOpacity
+          <ScalePressable
             style={st.footerBtnGhost}
             onPress={() => setDraftFilter('todos')}
-            activeOpacity={0.8}
           >
             <Text style={st.footerBtnGhostText}>Limpar</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </ScalePressable>
+          <ScalePressable
             style={st.footerBtnSolid}
             onPress={() => { setActiveFilter(draftFilter); setModalOpen(false); }}
-            activeOpacity={0.85}
           >
             <Text style={st.footerBtnSolidText}>Aplicar filtros</Text>
-          </TouchableOpacity>
+          </ScalePressable>
         </View>
       </ModalSheet>
     </View>

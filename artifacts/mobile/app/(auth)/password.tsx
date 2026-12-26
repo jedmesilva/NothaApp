@@ -8,7 +8,6 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,7 +16,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Eye, EyeOff, Lock, Mail, X } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthDraft } from '@/contexts/AuthDraftContext';
-import { AlertBanner, BackButton, ModalSheet } from '@/components/ds';
+import { AlertBanner, BackButton, ModalSheet, ScalePressable } from '@/components/ds';
 import { fonts, palette as C } from '@/constants/theme';
 
 const BRAND_INK = '#15301f';
@@ -107,10 +106,9 @@ export default function PasswordScreen() {
           </Text>
 
           {hasInitialEmail ? (
-            <TouchableOpacity
+            <ScalePressable
               style={s.emailChip}
               onPress={() => router.back()}
-              activeOpacity={0.75}
               accessibilityRole="button"
               accessibilityLabel="Trocar e-mail"
             >
@@ -119,7 +117,7 @@ export default function PasswordScreen() {
                 {email.trim().toLowerCase()}
               </Text>
               <Text style={s.changeText}>Trocar</Text>
-            </TouchableOpacity>
+            </ScalePressable>
           ) : (
             <View style={s.fieldBlock}>
               <Text style={s.label}>E-mail</Text>
@@ -189,7 +187,8 @@ export default function PasswordScreen() {
                 editable={!loading}
                 accessibilityLabel="Senha"
               />
-              <TouchableOpacity
+              <ScalePressable
+                variant="small"
                 onPress={() => setShowPassword((prev) => !prev)}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 accessibilityLabel={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
@@ -200,32 +199,30 @@ export default function PasswordScreen() {
                 ) : (
                   <Eye size={18} color={MUTED_GREEN} strokeWidth={2} />
                 )}
-              </TouchableOpacity>
+              </ScalePressable>
             </View>
           </View>
 
           <View style={s.forgotRow}>
-            <TouchableOpacity
+            <ScalePressable
               onPress={() => {
                 Keyboard.dismiss();
                 setForgotOpen(true);
               }}
-              activeOpacity={0.7}
               disabled={loading}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
               <Text style={s.forgotLink}>Esqueceu a senha?</Text>
-            </TouchableOpacity>
+            </ScalePressable>
           </View>
 
           {error ? (
             <AlertBanner variant="error" message={error} style={s.errorBanner} />
           ) : null}
 
-          <TouchableOpacity
+          <ScalePressable
             style={[s.submitBtn, loading && s.submitBtnDisabled]}
             onPress={handleLogin}
-            activeOpacity={0.85}
             disabled={loading}
             accessibilityRole="button"
           >
@@ -234,17 +231,16 @@ export default function PasswordScreen() {
             ) : (
               <Text style={s.submitBtnText}>Entrar</Text>
             )}
-          </TouchableOpacity>
+          </ScalePressable>
 
           <View style={s.footer}>
             <Text style={s.footerText}>Não tem conta?</Text>
-            <TouchableOpacity
+            <ScalePressable
               onPress={() => router.replace('/(auth)/register')}
-              activeOpacity={0.7}
               disabled={loading}
             >
               <Text style={s.footerLink}>Criar conta</Text>
-            </TouchableOpacity>
+            </ScalePressable>
           </View>
         </View>
       </ScrollView>
@@ -256,13 +252,14 @@ export default function PasswordScreen() {
       >
         <View style={s.sheetHeader}>
           <Text style={s.sheetTitle}>Recuperar senha</Text>
-          <TouchableOpacity
+          <ScalePressable
+            variant="small"
             onPress={() => setForgotOpen(false)}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             accessibilityLabel="Fechar"
           >
             <X size={20} color={BRAND_INK} strokeWidth={2} />
-          </TouchableOpacity>
+          </ScalePressable>
         </View>
         <Text style={s.sheetBody}>
           {email.trim()

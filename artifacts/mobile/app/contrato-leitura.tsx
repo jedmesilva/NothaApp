@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   StyleSheet,
   Platform,
   NativeScrollEvent,
@@ -12,7 +11,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton } from '@/components/ds';
+import { BackButton, ScalePressable } from '@/components/ds';
 
 // ---------------------------------------------------------------------------
 // Contract content
@@ -120,16 +119,15 @@ export default function ContratoLeituraScreen() {
 
       {/* Fixed CTA */}
       <View style={[s.ctaBar, { paddingBottom: Math.max(insets.bottom, 18) }]}>
-        <TouchableOpacity
+        <ScalePressable
           style={[s.ctaButton, !chegouAoFim && s.ctaButtonDisabled]}
           onPress={handleFechar}
           disabled={!chegouAoFim}
-          activeOpacity={0.85}
         >
           <Text style={[s.ctaText, !chegouAoFim && s.ctaTextDisabled]}>
             Li e fechar
           </Text>
-        </TouchableOpacity>
+        </ScalePressable>
         {!chegouAoFim && (
           <Text style={s.ctaHint}>Role até o final do contrato para fechar</Text>
         )}

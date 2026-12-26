@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Pencil } from 'lucide-react-native';
 import { router } from 'expo-router';
@@ -14,6 +14,7 @@ import {
   SeloBadge,
   BadgeProgressBar,
   getSeloIconComponent,
+  ScalePressable,
 } from '@/components/ds';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProfile } from '@/hooks/useProfile';
@@ -42,16 +43,16 @@ export default function PerfilScreen() {
         title="Perfil"
         onBack={() => router.back()}
         right={
-          <TouchableOpacity
+          <ScalePressable
+            variant="small"
             style={s.headerEditBtn}
             onPress={() => router.push('/dados-pessoais' as any)}
-            activeOpacity={0.65}
             hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
             accessibilityRole="button"
             accessibilityLabel="Editar dados"
           >
             <Pencil size={19} color={C.ink} strokeWidth={2} />
-          </TouchableOpacity>
+          </ScalePressable>
         }
       />
 

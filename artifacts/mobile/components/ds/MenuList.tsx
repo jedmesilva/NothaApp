@@ -2,7 +2,8 @@
  * MenuGroupCard — seção de menu agrupada (título + card plano com itens e divisórias).
  */
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { ScalePressable } from './ScalePressable';
 import {
   ChevronRight,
   CreditCard,
@@ -99,15 +100,14 @@ export function MenuGroupCard({ title, items, style }: MenuGroupCardProps) {
           }
 
           return (
-            <TouchableOpacity
+            <ScalePressable
               key={item.id}
               style={[s.row, idx > 0 && s.rowBorder]}
               onPress={item.onPress}
-              activeOpacity={0.7}
               accessibilityRole="button"
             >
               {content}
-            </TouchableOpacity>
+            </ScalePressable>
           );
         })}
       </View>

@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   ScrollView,
   Alert,
   StyleSheet,
@@ -19,7 +18,7 @@ import {
 } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton, ConfirmDialog } from '@/components/ds';
+import { BackButton, ConfirmDialog, ScalePressable } from '@/components/ds';
 import { useCancelLoan } from '@/hooks/useLoans';
 
 type HelpOption = {
@@ -102,11 +101,10 @@ export default function EmprestimoAjudaScreen() {
           <Text style={s.sectionLabel}>O que você precisa?</Text>
           <View style={s.optionsCard}>
             {mainOptions.map((opt, i) => (
-              <TouchableOpacity
+              <ScalePressable
                 key={opt.label}
                 style={[s.optionRow, i < mainOptions.length - 1 && s.optionBorder]}
                 onPress={opt.onPress}
-                activeOpacity={0.75}
               >
                 <View style={s.optionIconWrap}>
                   <opt.Icon size={18} color={C.ink} strokeWidth={2} />
@@ -116,7 +114,7 @@ export default function EmprestimoAjudaScreen() {
                   <Text style={s.optionDesc}>{opt.description}</Text>
                 </View>
                 <ChevronRight size={16} color={C.inkFaint} strokeWidth={2} />
-              </TouchableOpacity>
+              </ScalePressable>
             ))}
           </View>
         </View>
@@ -126,10 +124,9 @@ export default function EmprestimoAjudaScreen() {
           <View style={s.section}>
             <Text style={s.sectionLabel}>Ações da solicitação</Text>
             <View style={s.optionsCard}>
-              <TouchableOpacity
+              <ScalePressable
                 style={s.optionRow}
                 onPress={() => setShowConfirm(true)}
-                activeOpacity={0.75}
                 disabled={cancelLoan.isPending}
               >
                 <View style={[s.optionIconWrap, s.optionIconDanger]}>
@@ -148,7 +145,7 @@ export default function EmprestimoAjudaScreen() {
                 {!cancelLoan.isPending && (
                   <ChevronRight size={16} color={C.red} strokeWidth={2} />
                 )}
-              </TouchableOpacity>
+              </ScalePressable>
             </View>
           </View>
         )}

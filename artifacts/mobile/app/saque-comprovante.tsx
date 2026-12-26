@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import {
   Clock,
@@ -21,6 +21,7 @@ import {
   AlertBanner,
   DarkButton,
   GhostButton,
+  ScalePressable,
 } from '@/components/ds';
 import { formatBRL } from '@/data/loans';
 
@@ -99,14 +100,14 @@ export default function SaqueComprovanteScreen() {
         title="Comprovante"
         centered
         right={
-          <TouchableOpacity
+          <ScalePressable
+            variant="small"
             onPress={handleVoltar}
-            activeOpacity={0.7}
             style={s.fecharBtn}
             accessibilityLabel="Fechar comprovante"
           >
             <X size={18} color={C.ink} strokeWidth={2.2} />
-          </TouchableOpacity>
+          </ScalePressable>
         }
       />
 

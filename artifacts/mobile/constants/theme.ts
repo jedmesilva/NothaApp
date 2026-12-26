@@ -140,5 +140,14 @@ export const layout = {
   maxContentWidth: 640,
 } as const;
 
-const theme = { palette, spacing, radii, fontSize, fonts, shadows, layout };
+// ---------------------------------------------------------------------------
+// Touch feedback tokens (v2.4: scale=0.97, scaleSmall=0.9, duration=120ms)
+// ---------------------------------------------------------------------------
+export const touch = {
+  scale: 0.97,
+  scaleSmall: 0.9,
+  duration: 120,
+} as const;
+
+const theme = { palette, spacing, radii, fontSize, fonts, shadows, layout, touch };
 export default theme;

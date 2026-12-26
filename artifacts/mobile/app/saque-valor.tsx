@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, TextInput,
+  View, Text, StyleSheet, TextInput,
 } from 'react-native';
 import { router } from 'expo-router';
 import { Info } from 'lucide-react-native';
@@ -12,6 +12,7 @@ import {
   DarkCard,
   Eyebrow,
   DarkButton,
+  ScalePressable,
 } from '@/components/ds';
 import { formatBRL } from '@/data/loans';
 
@@ -82,16 +83,15 @@ export default function SaqueValorScreen() {
 
         <View style={s.quickRow}>
           {[500, 1000, 2000, SALDO_CONTA].map((v) => (
-            <TouchableOpacity
+            <ScalePressable
               key={v}
               style={[s.quickBtn, valorReais === v && s.quickBtnActive]}
               onPress={() => handleChangeText(String(v * 100))}
-              activeOpacity={0.75}
             >
               <Text style={[s.quickBtnText, valorReais === v && s.quickBtnTextActive]}>
                 {v === SALDO_CONTA ? 'Tudo' : `R$ ${formatBRL(v)}`}
               </Text>
-            </TouchableOpacity>
+            </ScalePressable>
           ))}
         </View>
       </DarkCard>

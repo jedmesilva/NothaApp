@@ -9,10 +9,10 @@
  * When there are no active loans, renders a clean empty/pending state matching DS v2.4.
  */
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Landmark, ChevronRight, Clock } from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
-import { StatusBadge } from '@/components/ds';
+import { StatusBadge, ScalePressable } from '@/components/ds';
 import { formatBRL } from '@/data/loans';
 
 type Props = {
@@ -43,7 +43,7 @@ export function ResumoEmprestimos({
   // Sem empréstimos ativos e sem pedidos em análise: card Dado (DS v2.4)
   if (ativos === 0 && emAnalise === 0) {
     return (
-      <TouchableOpacity style={s.card} activeOpacity={0.85} onPress={onAbrir}>
+      <ScalePressable style={s.card} onPress={onAbrir} accessibilityRole="button">
         <View style={s.dadoRow}>
           <View style={[s.iconCircle, { width: 46, height: 46, borderRadius: 23 }]}>
             <Landmark size={22} color={C.ink} strokeWidth={2} />
@@ -56,7 +56,7 @@ export function ResumoEmprestimos({
           </View>
           <ChevronRight size={20} color={C.ink} strokeWidth={2} />
         </View>
-      </TouchableOpacity>
+      </ScalePressable>
     );
   }
 
@@ -64,7 +64,7 @@ export function ResumoEmprestimos({
   if (ativos === 0 || !vencimento) {
     return (
       <View style={s.card}>
-        <TouchableOpacity style={s.topBtn} activeOpacity={0.85} onPress={onAbrir}>
+        <ScalePressable style={s.topBtn} onPress={onAbrir} accessibilityRole="button">
           <View style={s.entre}>
             <View style={s.leftHeader}>
               <View style={s.iconCircle}>
@@ -82,16 +82,16 @@ export function ResumoEmprestimos({
             <ChevronRight size={20} color={C.ink} strokeWidth={2} />
           </View>
           <Text style={s.apoio}>Nenhum empréstimo ativo</Text>
-        </TouchableOpacity>
+        </ScalePressable>
 
         {emAnalise > 0 && (
-          <TouchableOpacity style={s.analiseRow} activeOpacity={0.8} onPress={onVerAnalise ?? onAbrir}>
+          <ScalePressable style={s.analiseRow} onPress={onVerAnalise ?? onAbrir} accessibilityRole="button">
             <Clock size={18} color={C.inkSoft} strokeWidth={2} />
             <Text style={s.analiseText} numberOfLines={1}>
               {emAnalise} {emAnalise === 1 ? 'pedido em análise' : 'pedidos em análise'}
             </Text>
             <ChevronRight size={18} color={C.inkSoft} strokeWidth={2} />
-          </TouchableOpacity>
+          </ScalePressable>
         )}
       </View>
     );
@@ -120,7 +120,7 @@ export function ResumoEmprestimos({
   return (
     <View style={s.card}>
       {/* Cabeçalho clicável -> abre lista completa */}
-      <TouchableOpacity style={s.topBtn} activeOpacity={0.85} onPress={onAbrir}>
+      <ScalePressable style={s.topBtn} onPress={onAbrir} accessibilityRole="button">
         <View style={s.entre}>
           <View style={s.leftHeader}>
             <View style={s.iconCircle}>
@@ -141,7 +141,7 @@ export function ResumoEmprestimos({
         <Text style={s.apoio}>
           {ativos} {ativos === 1 ? 'empréstimo ativo' : 'empréstimos ativos'}
         </Text>
-      </TouchableOpacity>
+      </ScalePressable>
 
       {/* Caixa destacada da próxima parcela / parcela atrasada */}
       <View style={[s.parcelaBox, { backgroundColor: fundo }]}>
@@ -163,13 +163,13 @@ export function ResumoEmprestimos({
           </View>
         </View>
 
-        <TouchableOpacity
+        <ScalePressable
           style={[
             s.ctaBtn,
             status === 'emDia' ? s.ctaOutlined : s.ctaPrimary,
           ]}
-          activeOpacity={0.85}
           onPress={onPagar}
+          accessibilityRole="button"
         >
           <Text
             style={[
@@ -179,18 +179,18 @@ export function ResumoEmprestimos({
           >
             {status === 'emDia' ? 'Antecipar parcela' : 'Pagar agora'}
           </Text>
-        </TouchableOpacity>
+        </ScalePressable>
       </View>
 
       {/* Rodapé com pedidos em análise / captação */}
       {emAnalise > 0 && (
-        <TouchableOpacity style={s.analiseRow} activeOpacity={0.8} onPress={onVerAnalise ?? onAbrir}>
+        <ScalePressable style={s.analiseRow} onPress={onVerAnalise ?? onAbrir} accessibilityRole="button">
           <Clock size={18} color={C.inkSoft} strokeWidth={2} />
           <Text style={s.analiseText} numberOfLines={1}>
             {emAnalise} {emAnalise === 1 ? 'pedido em análise' : 'pedidos em análise'}
           </Text>
           <ChevronRight size={18} color={C.inkSoft} strokeWidth={2} />
-        </TouchableOpacity>
+        </ScalePressable>
       )}
     </View>
   );

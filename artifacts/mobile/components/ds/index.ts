@@ -44,3 +44,5 @@ export { SeloBadge, BadgeProgressBar, getSeloIconComponent } from './SeloBadge';
 export type { SeloIconName } from './SeloBadge';
 export { MenuGroupCard } from './MenuList';
 export type { MenuListItem } from './MenuList';
+export { ScalePressable } from './ScalePressable';
+export type { ScalePressableProps } from './ScalePressable';

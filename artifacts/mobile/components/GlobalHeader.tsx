@@ -2,7 +2,6 @@ import React, { useCallback } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   Platform,
   LayoutChangeEvent,
@@ -15,19 +14,18 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bell } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
 import { useArea } from '@/contexts/AreaContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
+import { ScalePressable } from '@/components/ds';
 
 const TOGGLE_PADDING = 3;
-const TOGGLE_MAX_W = 240;
+const TOGGLE_MAX_W = 264;
 
 export default function GlobalHeader() {
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
-  const router = useRouter();
-  const { area, scrollProgress, scrollToArea } = useArea();
+  const { area, scrollProgress, scrollToArea, openPanel } = useArea();
   const { user } = useAuth();
 
   // Estimativa inicial imediata para o pill aparecer já no primeiro frame
@@ -65,55 +63,60 @@ export default function GlobalHeader() {
     <View style={[s.outer, { paddingTop: topPad }]}>
       <View style={s.header}>
         {/* Avatar */}
-        <TouchableOpacity
+        <ScalePressable
+          variant="small"
           style={s.avatar}
-          onPress={() => router.push('/menu' as any)}
-          activeOpacity={0.8}
+          onPress={() => openPanel('menu')}
+          accessibilityRole="button"
           accessibilityLabel="Abrir menu"
         >
           <Text style={s.avatarText}>{userInitial}</Text>
-        </TouchableOpacity>
+        </ScalePressable>
 
         {/* Centered Crédito / Investir toggle with live scroll-linked pill */}
         <View style={s.tabSlot}>
           <View style={s.tabWrap} onLayout={handleToggleLayout}>
             <Animated.View style={[s.activePill, pillStyle]} pointerEvents="none" />
 
-            <TouchableOpacity
+            <ScalePressable
               style={s.tabBtn}
               onPress={() => switchArea('credito')}
-              activeOpacity={0.8}
               accessibilityRole="tab"
               accessibilityState={{ selected: area === 'credito' }}
             >
               <Animated.Text style={[s.tabLabel, creditoLabelStyle]} numberOfLines={1}>
                 Crédito
               </Animated.Text>
-            </TouchableOpacity>
+            </ScalePressable>
 
-            <TouchableOpacity
+            <ScalePressable
               style={s.tabBtn}
               onPress={() => switchArea('investir')}
-              activeOpacity={0.8}
               accessibilityRole="tab"
               accessibilityState={{ selected: area === 'investir' }}
             >
-              <Animated.Text style={[s.tabLabel, investirLabelStyle]} numberOfLines={1}>
-                Investir
+              <Animated.Text
+                style={[s.tabLabel, investirLabelStyle]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.85}
+              >
+                Investimento
               </Animated.Text>
-            </TouchableOpacity>
+            </ScalePressable>
           </View>
         </View>
 
         {/* Bell */}
-        <TouchableOpacity
+        <ScalePressable
+          variant="small"
           style={s.bellWrap}
-          onPress={() => router.push('/notificacoes' as any)}
-          activeOpacity={0.75}
+          onPress={() => openPanel('notificacoes')}
+          accessibilityRole="button"
           accessibilityLabel="Notificações"
         >
           <Bell size={21} color={C.ink} strokeWidth={2} />
-        </TouchableOpacity>
+        </ScalePressable>
       </View>
     </View>
   );
@@ -181,7 +184,7 @@ const s = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 8,
+    paddingHorizontal: 6,
     borderRadius: radii.full,
     zIndex: 1,
   },

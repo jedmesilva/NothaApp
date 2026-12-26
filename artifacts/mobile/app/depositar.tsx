@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, Platform, ScrollView, Clipboard,
+  View, Text, StyleSheet, Platform, ScrollView, Clipboard,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ArrowDownCircle, Mail, Check, Copy } from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton } from '@/components/ds';
+import { BackButton, ScalePressable } from '@/components/ds';
 
 // Dados fixos da conta (em produção: API)
 const CHAVE_PIX     = 'notha@financeiro.com.br';
@@ -113,7 +113,7 @@ export default function DepositarScreen() {
         </View>
 
         {/* Chave Pix copiável */}
-        <TouchableOpacity style={s.chaveCard} onPress={copiarChave} activeOpacity={0.8}>
+        <ScalePressable style={s.chaveCard} onPress={copiarChave}>
           <View style={s.chaveIconWrap}>
             <Mail size={18} color={C.ink} strokeWidth={2} />
           </View>
@@ -131,7 +131,7 @@ export default function DepositarScreen() {
               {copiado ? 'Copiado!' : 'Copiar'}
             </Text>
           </View>
-        </TouchableOpacity>
+        </ScalePressable>
 
         {/* Dados do favorecido */}
         <View style={s.favorecidoCard}>

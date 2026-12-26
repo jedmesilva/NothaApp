@@ -3,10 +3,11 @@
  * Defaults to routing back via expo-router; pass onPress to override.
  */
 import React from 'react';
-import { TouchableOpacity, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { ArrowLeft } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { palette as C } from '@/constants/theme';
+import { ScalePressable } from './ScalePressable';
 
 type Props = {
   onPress?: () => void;
@@ -24,16 +25,16 @@ export function BackButton({
   style,
 }: Props) {
   return (
-    <TouchableOpacity
+    <ScalePressable
+      variant="small"
       style={[s.btn, bgColor !== 'transparent' && { backgroundColor: bgColor }, style]}
       onPress={onPress ?? (() => router.back())}
-      activeOpacity={0.6}
       hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
       accessibilityRole="button"
       accessibilityLabel="Voltar"
     >
       <ArrowLeft size={size} color={color} strokeWidth={2} />
-    </TouchableOpacity>
+    </ScalePressable>
   );
 }
 

@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
   Platform,
@@ -19,7 +18,7 @@ import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme
 import {
   BackButton, StatusBadge, PoolBar, PoolLegend, DetailGrid,
   InstallmentBadge, AlertBanner, GhostButton,
-  Eyebrow, DetailLabel, ScreenTitle, SectionTitle,
+  Eyebrow, DetailLabel, ScreenTitle, SectionTitle, ScalePressable,
 } from '@/components/ds';
 import { PaymentProgress } from '@/components/PaymentProgress';
 import { OfferPaymentHint } from '@/components/OfferPaymentHint';
@@ -275,10 +274,9 @@ export default function OfertaDetalheScreen() {
         {/* ── Pagamento (captação: hint simples; pós-concessão: progresso real) ── */}
         {!jaConcedido && (
           <View style={s.vencimentosCard}>
-            <TouchableOpacity
+            <ScalePressable
               style={s.sectionHeader}
               onPress={() => setShowPrevisao((v) => !v)}
-              activeOpacity={0.8}
             >
               <DetailLabel style={{ marginBottom: 0 }}>Pagamento</DetailLabel>
               <View style={s.sectionChevron} pointerEvents="none">
@@ -286,7 +284,7 @@ export default function OfertaDetalheScreen() {
                   ? <ChevronUp size={18} color={C.inkFaint} strokeWidth={2} />
                   : <ChevronDown size={18} color={C.inkFaint} strokeWidth={2} />}
               </View>
-            </TouchableOpacity>
+            </ScalePressable>
 
             <OfferPaymentHint
               ciclo={ciclo}
@@ -358,13 +356,12 @@ export default function OfertaDetalheScreen() {
         <Text style={s.contratoId}>Contrato Nº {contratoId}</Text>
 
         {/* ── Registro de atividades ── */}
-        <TouchableOpacity
+        <ScalePressable
           style={s.atividadesBtn}
-          activeOpacity={0.7}
           onPress={() => router.push({ pathname: '/oferta-atividades', params: { id: id ?? '' } })}
         >
           <Text style={s.atividadesBtnText}>Registro de atividades</Text>
-        </TouchableOpacity>
+        </ScalePressable>
 
         {/* ── Ajuda ── */}
         <GhostButton
@@ -378,15 +375,14 @@ export default function OfertaDetalheScreen() {
       {/* ── Footer fixo: aceitar oferta ── */}
       {!aceitou && (
         <View style={[s.footer, { paddingBottom: (Platform.OS === 'ios' ? insets.bottom : 0) + spacing[4] }]}>
-          <TouchableOpacity
+          <ScalePressable
             style={[s.footerBtn, isResponding && { opacity: 0.6 }]}
             onPress={handleAceitar}
-            activeOpacity={0.85}
             disabled={isResponding}
           >
             <Check size={18} color="#fff" strokeWidth={2.2} />
             <Text style={s.footerBtnText}>Aceitar oferta</Text>
-          </TouchableOpacity>
+          </ScalePressable>
         </View>
       )}
     </View>

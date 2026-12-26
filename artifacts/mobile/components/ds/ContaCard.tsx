@@ -2,10 +2,11 @@
  * ContaCard — Notha DS v2.1 Dado card (46px pastel blue icon circle, 22px value, 13.5px subtitle, chevron).
  */
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
+import { View, Text, StyleSheet, ViewStyle } from 'react-native';
 import { ChevronRight, Wallet } from 'lucide-react-native';
 import { palette as C, fontSize, fonts } from '@/constants/theme';
 import { LightCard } from './Card';
+import { ScalePressable } from './ScalePressable';
 
 export type ContaCardVariant = 'deposito' | 'rendimento' | 'saldo';
 
@@ -30,20 +31,22 @@ export function ContaCard({ variant, valor, onPress, style }: ContaCardProps) {
   });
 
   return (
-    <LightCard style={[s.card, style ?? {}]}>
-      <TouchableOpacity style={s.row} onPress={onPress} activeOpacity={0.7}>
-        <View style={s.iconCircle}>
-          <Wallet size={22} color={C.ink} strokeWidth={2} />
+    <ScalePressable onPress={onPress} accessibilityRole="button">
+      <LightCard style={[s.card, style ?? {}]}>
+        <View style={s.row}>
+          <View style={s.iconCircle}>
+            <Wallet size={22} color={C.ink} strokeWidth={2} />
+          </View>
+          <View style={s.left}>
+            <Text style={s.value} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+              {showPlus ? '+' : ''}R$ {formatted}
+            </Text>
+            <Text style={s.sub} numberOfLines={1}>{sub}</Text>
+          </View>
+          <ChevronRight size={20} color={C.ink} strokeWidth={2} style={s.chevron} />
         </View>
-        <View style={s.left}>
-          <Text style={s.value} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-            {showPlus ? '+' : ''}R$ {formatted}
-          </Text>
-          <Text style={s.sub} numberOfLines={1}>{sub}</Text>
-        </View>
-        <ChevronRight size={20} color={C.ink} strokeWidth={2} style={s.chevron} />
-      </TouchableOpacity>
-    </LightCard>
+      </LightCard>
+    </ScalePressable>
   );
 }
 

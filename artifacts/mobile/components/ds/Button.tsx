@@ -10,13 +10,13 @@ import React from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
   StyleProp,
   ViewStyle,
   TextStyle,
 } from 'react-native';
+import { ScalePressable } from './ScalePressable';
 import {
   type LucideIcon,
   ArrowDown,
@@ -67,14 +67,14 @@ type PrimaryButtonProps = {
 };
 export function PrimaryButton({ label, onPress, disabled, style }: PrimaryButtonProps) {
   return (
-    <TouchableOpacity
+    <ScalePressable
       style={[s.primary, disabled && s.primaryDisabled, style]}
       onPress={onPress}
       disabled={disabled}
-      activeOpacity={0.85}
+      accessibilityRole="button"
     >
       <Text style={[s.primaryText, disabled && s.primaryTextDisabled]}>{label}</Text>
-    </TouchableOpacity>
+    </ScalePressable>
   );
 }
 
@@ -101,7 +101,7 @@ export function DarkButton({
 }: DarkButtonProps) {
   const isDisabled = disabled || loading;
   return (
-    <TouchableOpacity
+    <ScalePressable
       style={[
         s.dark,
         variant === 'success' && s.darkSuccess,
@@ -111,7 +111,7 @@ export function DarkButton({
       ]}
       onPress={onPress}
       disabled={isDisabled}
-      activeOpacity={0.85}
+      accessibilityRole="button"
     >
       {loading ? (
         <ActivityIndicator size="small" color="#fff" />
@@ -119,7 +119,7 @@ export function DarkButton({
         renderLucideOrNamed(icon, 18, '#fff')
       )}
       <Text style={s.darkText}>{label}</Text>
-    </TouchableOpacity>
+    </ScalePressable>
   );
 }
 
@@ -145,15 +145,15 @@ export function GhostButton({
   textStyle,
 }: GhostButtonProps) {
   return (
-    <TouchableOpacity
+    <ScalePressable
       style={[s.ghost, filled && s.ghostFilled, disabled && s.ghostDisabled, style]}
       onPress={onPress}
       disabled={disabled}
-      activeOpacity={0.75}
+      accessibilityRole="button"
     >
       {renderLucideOrNamed(icon, 18, C.ink)}
       <Text style={[s.ghostText, filled && s.ghostFilledText, textStyle]}>{label}</Text>
-    </TouchableOpacity>
+    </ScalePressable>
   );
 }
 
@@ -171,14 +171,14 @@ type ActionButtonProps = {
 export function ActionButton({ icon, label, onPress, context = 'light', style }: ActionButtonProps) {
   const dark = context === 'dark';
   return (
-    <TouchableOpacity
+    <ScalePressable
       style={[s.action, dark ? s.actionDark : s.actionLight, style]}
       onPress={onPress}
-      activeOpacity={0.8}
+      accessibilityRole="button"
     >
       {renderLucideOrNamed(icon, 18, dark ? '#fff' : C.ink)}
       <Text style={[s.actionText, { color: dark ? '#fff' : C.ink }]}>{label}</Text>
-    </TouchableOpacity>
+    </ScalePressable>
   );
 }
 

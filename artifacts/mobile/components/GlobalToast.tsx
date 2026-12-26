@@ -1,10 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, Animated, Pressable,
+  View, Text, StyleSheet, Animated, Pressable,
 } from 'react-native';
 import { X, CircleCheck } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { ScalePressable } from '@/components/ds';
 import type { ToastState } from '@/contexts/ToastContext';
 
 interface Props {
@@ -95,23 +96,24 @@ export default function GlobalToast({ toast, onClose }: Props) {
 
           {/* Ação ou fechar */}
           {toast.actionLabel && toast.onAction ? (
-            <TouchableOpacity
+            <ScalePressable
               style={s.actionBtn}
               onPress={() => { onClose(); toast.onAction?.(); }}
-              activeOpacity={0.75}
               hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
+              accessibilityRole="button"
             >
               <Text style={s.actionBtnText}>{toast.actionLabel}</Text>
-            </TouchableOpacity>
+            </ScalePressable>
           ) : (
-            <TouchableOpacity
+            <ScalePressable
+              variant="small"
               style={s.closeBtn}
               onPress={onClose}
-              activeOpacity={0.7}
               hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
+              accessibilityRole="button"
             >
               <X size={15} color={C.inkFaint} strokeWidth={2.2} />
-            </TouchableOpacity>
+            </ScalePressable>
           )}
         </View>
 

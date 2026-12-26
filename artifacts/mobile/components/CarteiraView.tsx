@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   StyleSheet,
   TextInput,
   ActivityIndicator,
@@ -16,7 +15,7 @@ import { router } from 'expo-router';
 import Svg, { Path, Circle, Defs, LinearGradient as SvgLinearGradient, Stop } from 'react-native-svg';
 import { formatBRL } from '@/data/loans';
 import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
-import { DarkCard, LightCard, ThinBar, Chip, SectionTitle, Eyebrow, BigValue } from '@/components/ds';
+import { DarkCard, LightCard, ThinBar, Chip, SectionTitle, Eyebrow, BigValue, ScalePressable } from '@/components/ds';
 import { useAuth } from '@/contexts/AuthContext';
 import { useInvestorPositions } from '@/hooks/useInvestorPositions';
 import { useInvestorProfile, useActivateInvestorProfile } from '@/hooks/useInvestorProfile';
@@ -228,17 +227,16 @@ export default function CarteiraView() {
           Ative seu perfil de credor para receber ofertas de empréstimo e
           investir no retorno de outros usuários da plataforma.
         </Text>
-        <TouchableOpacity
+        <ScalePressable
           style={[g.btn, activateMutation.isPending && g.btnDisabled]}
           onPress={() => activateMutation.mutate()}
-          activeOpacity={0.85}
           disabled={activateMutation.isPending}
         >
           {activateMutation.isPending
             ? <ActivityIndicator size="small" color="#fff" />
             : <Text style={g.btnText}>Ativar perfil de credor</Text>
           }
-        </TouchableOpacity>
+        </ScalePressable>
         {activateMutation.isError && (
           <Text style={g.errorText}>Não foi possível ativar. Tente novamente.</Text>
         )}
@@ -275,8 +273,7 @@ export default function CarteiraView() {
           </Text>
 
           <DarkCard>
-            <TouchableOpacity
-              activeOpacity={0.75}
+            <ScalePressable
               onPress={() => router.push('/ativos' as any)}
               style={s.heroTopRow}
             >
@@ -290,7 +287,7 @@ export default function CarteiraView() {
                 </Text>
               </View>
               <ChevronRight size={22} color="rgba(255,255,255,0.45)" strokeWidth={2} style={{ flexShrink: 0, marginLeft: 8 }} />
-            </TouchableOpacity>
+            </ScalePressable>
 
             {hasInvestments && (
               <>
