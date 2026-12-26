@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { View, ActivityIndicator } from 'react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -25,7 +25,7 @@ import {
   SpaceGrotesk_600SemiBold,
   SpaceGrotesk_700Bold,
 } from '@expo-google-fonts/space-grotesk';
-import { Stack, router, useSegments } from 'expo-router';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { palette as C } from '@/constants/theme';
@@ -34,68 +34,89 @@ SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient();
 
-function RootLayoutNav() {
+function RootLayoutNav({ fontsReady }: { fontsReady: boolean }) {
   const { user, loading } = useAuth();
-  const segments = useSegments();
+  const prevUserIdRef = useRef<string | null>(null);
   const [toast, setToast] = useState<ToastState>(null);
   const handleToast = useCallback((t: ToastState) => setToast(t), []);
 
   // Registra token de push assim que o usuário estiver autenticado
   usePushNotifications(!!user);
 
+  // Limpa cache de dados quando usuário sai ou troca de conta
   useEffect(() => {
-    if (loading) return;
-    const inAuthGroup = segments[0] === '(auth)';
-    if (!user && !inAuthGroup) {
-      router.replace('/(auth)/login');
-    } else if (user && inAuthGroup) {
-      router.replace('/(tabs)');
+    const nextId = user?.id ?? null;
+    if (prevUserIdRef.current !== null && prevUserIdRef.current !== nextId) {
+      queryClient.clear();
     }
-  }, [user, loading, segments]);
+    prevUserIdRef.current = nextId;
+  }, [user?.id]);
+
+  // Só esconde a splash quando fontes e sessão estiverem prontas (evita flash de tela errada)
+  useEffect(() => {
+    if (fontsReady && !loading) {
+      SplashScreen.hideAsync();
+    }
+  }, [fontsReady, loading]);
+
+  if (!fontsReady || loading) {
+    return (
+      <View style={{ flex: 1, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>
+        <StatusBar style="dark" />
+        <ActivityIndicator color={C.ink} />
+      </View>
+    );
+  }
 
   return (
     <ToastProvider onToast={handleToast}>
       <AdjustedAmountsProvider>
-      <OfertaOverlayProvider>
-        <AreaProvider>
-          <View style={{ flex: 1, backgroundColor: C.bg }}>
-            <StatusBar style="dark" />
-            <Stack
-              screenOptions={{
-                headerBackTitle: 'Back',
-                contentStyle: { backgroundColor: C.bg },
-              }}
-            >
-              <Stack.Screen name="(auth)"              options={{ headerShown: false }} />
-              <Stack.Screen name="(tabs)"              options={{ headerShown: false }} />
-              <Stack.Screen name="emprestimos"         options={{ headerShown: false }} />
-              <Stack.Screen name="emprestimo-detalhe"  options={{ headerShown: false }} />
-              <Stack.Screen name="ativos"              options={{ headerShown: false }} />
-              <Stack.Screen name="ativo-detalhe"       options={{ headerShown: false }} />
-              <Stack.Screen name="oferta-detalhe"      options={{ headerShown: false }} />
-              <Stack.Screen name="conta"               options={{ headerShown: false }} />
-              <Stack.Screen name="novo-emprestimo"     options={{ headerShown: false }} />
-              <Stack.Screen name="aceite-contrato"     options={{ headerShown: false }} />
-              <Stack.Screen name="contrato-leitura"    options={{ headerShown: false }} />
-              <Stack.Screen name="notificacoes"        options={{ headerShown: false }} />
-              <Stack.Screen name="saque-valor"         options={{ headerShown: false }} />
-              <Stack.Screen name="saque-pix"           options={{ headerShown: false }} />
-              <Stack.Screen name="saque-confirmacao"   options={{ headerShown: false }} />
-              <Stack.Screen name="saque-comprovante"   options={{ headerShown: false }} />
-              <Stack.Screen name="depositar"           options={{ headerShown: false }} />
-              <Stack.Screen name="perfil"              options={{ headerShown: false }} />
-              <Stack.Screen name="dados-pessoais"      options={{ headerShown: false }} />
-              <Stack.Screen name="emprestimo-ajuda"       options={{ headerShown: false }} />
-              <Stack.Screen name="emprestimo-atividades" options={{ headerShown: false }} />
-              <Stack.Screen name="ativo-atividades"      options={{ headerShown: false }} />
-              <Stack.Screen name="oferta-atividades"     options={{ headerShown: false }} />
-            </Stack>
+        <OfertaOverlayProvider>
+          <AreaProvider>
+            <View style={{ flex: 1, backgroundColor: C.bg }}>
+              <StatusBar style="dark" />
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  headerBackTitle: 'Back',
+                  contentStyle: { backgroundColor: C.bg },
+                }}
+              >
+                <Stack.Protected guard={!user}>
+                  <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+                </Stack.Protected>
 
-            <GlobalToast toast={toast} onClose={() => setToast(null)} />
-            <GlobalOfertaOverlay />
-          </View>
-        </AreaProvider>
-      </OfertaOverlayProvider>
+                <Stack.Protected guard={!!user}>
+                  <Stack.Screen name="(tabs)"                options={{ headerShown: false }} />
+                  <Stack.Screen name="emprestimos"           options={{ headerShown: false }} />
+                  <Stack.Screen name="emprestimo-detalhe"    options={{ headerShown: false }} />
+                  <Stack.Screen name="ativos"                options={{ headerShown: false }} />
+                  <Stack.Screen name="ativo-detalhe"         options={{ headerShown: false }} />
+                  <Stack.Screen name="oferta-detalhe"        options={{ headerShown: false }} />
+                  <Stack.Screen name="conta"                 options={{ headerShown: false }} />
+                  <Stack.Screen name="novo-emprestimo"       options={{ headerShown: false }} />
+                  <Stack.Screen name="aceite-contrato"       options={{ headerShown: false }} />
+                  <Stack.Screen name="contrato-leitura"      options={{ headerShown: false }} />
+                  <Stack.Screen name="notificacoes"          options={{ headerShown: false }} />
+                  <Stack.Screen name="saque-valor"           options={{ headerShown: false }} />
+                  <Stack.Screen name="saque-pix"             options={{ headerShown: false }} />
+                  <Stack.Screen name="saque-confirmacao"     options={{ headerShown: false }} />
+                  <Stack.Screen name="saque-comprovante"     options={{ headerShown: false }} />
+                  <Stack.Screen name="depositar"             options={{ headerShown: false }} />
+                  <Stack.Screen name="perfil"                options={{ headerShown: false }} />
+                  <Stack.Screen name="dados-pessoais"        options={{ headerShown: false }} />
+                  <Stack.Screen name="emprestimo-ajuda"      options={{ headerShown: false }} />
+                  <Stack.Screen name="emprestimo-atividades" options={{ headerShown: false }} />
+                  <Stack.Screen name="ativo-atividades"      options={{ headerShown: false }} />
+                  <Stack.Screen name="oferta-atividades"     options={{ headerShown: false }} />
+                </Stack.Protected>
+              </Stack>
+
+              <GlobalToast toast={toast} onClose={() => setToast(null)} />
+              {!!user && <GlobalOfertaOverlay />}
+            </View>
+          </AreaProvider>
+        </OfertaOverlayProvider>
       </AdjustedAmountsProvider>
     </ToastProvider>
   );
@@ -111,13 +132,7 @@ export default function RootLayout() {
     SpaceGrotesk_700Bold,
   });
 
-  useEffect(() => {
-    if (fontsLoaded || fontError) {
-      SplashScreen.hideAsync();
-    }
-  }, [fontsLoaded, fontError]);
-
-  if (!fontsLoaded && !fontError) return null;
+  const fontsReady = fontsLoaded || !!fontError;
 
   return (
     <SafeAreaProvider>
@@ -126,7 +141,7 @@ export default function RootLayout() {
           <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.bg }}>
             <KeyboardProvider>
               <AuthProvider>
-                <RootLayoutNav />
+                <RootLayoutNav fontsReady={fontsReady} />
               </AuthProvider>
             </KeyboardProvider>
           </GestureHandlerRootView>
