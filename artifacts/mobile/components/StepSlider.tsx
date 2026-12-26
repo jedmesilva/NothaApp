@@ -184,11 +184,6 @@ const s = StyleSheet.create({
     height:          THUMB_SIZE,
     borderRadius:    THUMB_SIZE / 2,
     borderWidth:     3,
-    shadowColor:     '#000',
-    shadowOffset:    { width: 0, height: 2 },
-    shadowOpacity:   0.20,
-    shadowRadius:    5,
-    elevation:       5,
   },
 
   rangeRow: {

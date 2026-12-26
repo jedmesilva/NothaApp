@@ -5,7 +5,7 @@ import { Feather } from '@expo/vector-icons';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type BottomTabBarProps = any;
 import { useArea } from '@/contexts/AreaContext';
-import { palette as C, fonts, fontSize, radii, shadows } from '@/constants/theme';
+import { palette as C, fonts, fontSize, radii } from '@/constants/theme';
 import { router } from 'expo-router';
 
 type TabDef = {
@@ -121,7 +121,6 @@ const s = StyleSheet.create({
     width: '100%',
     maxWidth: 420,
     gap: 8,
-    ...shadows.card,
   },
   navItem: {
     flex: 1,

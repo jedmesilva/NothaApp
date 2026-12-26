@@ -7,7 +7,7 @@
  */
 import React from 'react';
 import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
-import { palette as C, radii, spacing, shadows } from '@/constants/theme';
+import { palette as C, radii, spacing } from '@/constants/theme';
 
 type CardProps = {
   children: React.ReactNode;
@@ -43,7 +43,6 @@ const s = StyleSheet.create({
     marginBottom: 14,
     padding: 22,
     backgroundColor: C.card,
-    ...shadows.subtle,
   },
   list: {
     alignSelf: 'stretch',
@@ -52,6 +51,5 @@ const s = StyleSheet.create({
     marginTop: 14,
     padding: spacing[5],
     backgroundColor: C.card,
-    ...shadows.subtle,
   },
 });

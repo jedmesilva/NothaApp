@@ -243,11 +243,6 @@ const s = StyleSheet.create({
     backgroundColor: C.dark,
     borderWidth:     3,
     borderColor:     '#fff',
-    shadowColor:     '#000',
-    shadowOffset:    { width: 0, height: 2 },
-    shadowOpacity:   0.20,
-    shadowRadius:    5,
-    elevation:       5,
   },
 
   // ── Rótulos ────────────────────────────────────────────────────────────────────

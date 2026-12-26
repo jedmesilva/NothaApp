@@ -1,43 +1,60 @@
 import React, { createContext, useContext, useState, useRef, useCallback } from 'react';
+import { useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 
 export type Area = 'credito' | 'investir';
 
 interface AreaContextValue {
   area: Area;
+  /** Progresso contínuo do pager horizontal: 0 = Crédito, 1 = Investir */
+  scrollProgress: SharedValue<number>;
+  /** Atualiza área React e sincroniza scrollProgress (uso fora do gesto de drag) */
   setArea: (area: Area) => void;
+  /** Atualiza apenas o estado React da área (uso ao finalizar drag já sincronizado pelo scroll) */
+  commitArea: (area: Area) => void;
   /** Registrado pelo index.tsx para animar o scroll ao trocar de área pelo toggle */
   registerScrollTo: (fn: (a: Area) => void) => void;
   /** Chamado pelo GlobalHeader ao clicar no toggle */
   scrollToArea: (a: Area) => void;
 }
 
-const AreaContext = createContext<AreaContextValue>({
-  area: 'credito',
-  setArea: () => {},
-  registerScrollTo: () => {},
-  scrollToArea: () => {},
-});
+const AreaContext = createContext<AreaContextValue | null>(null);
 
 export function AreaProvider({ children }: { children: React.ReactNode }) {
-  const [area, setArea] = useState<Area>('credito');
+  const [area, setAreaState] = useState<Area>('credito');
+  const scrollProgress = useSharedValue(0);
   const scrollFnRef = useRef<((a: Area) => void) | null>(null);
+
+  const setArea = useCallback((a: Area) => {
+    setAreaState(a);
+    scrollProgress.value = withTiming(a === 'investir' ? 1 : 0, { duration: 220 });
+  }, [scrollProgress]);
+
+  const commitArea = useCallback((a: Area) => {
+    setAreaState(a);
+  }, []);
 
   const registerScrollTo = useCallback((fn: (a: Area) => void) => {
     scrollFnRef.current = fn;
   }, []);
 
   const scrollToArea = useCallback((a: Area) => {
-    setArea(a);
-    scrollFnRef.current?.(a);
-  }, []);
+    setAreaState(a);
+    if (scrollFnRef.current) {
+      scrollFnRef.current(a);
+    } else {
+      scrollProgress.value = withTiming(a === 'investir' ? 1 : 0, { duration: 220 });
+    }
+  }, [scrollProgress]);
 
   return (
-    <AreaContext.Provider value={{ area, setArea, registerScrollTo, scrollToArea }}>
+    <AreaContext.Provider value={{ area, scrollProgress, setArea, commitArea, registerScrollTo, scrollToArea }}>
       {children}
     </AreaContext.Provider>
   );
 }
 
 export function useArea() {
-  return useContext(AreaContext);
+  const ctx = useContext(AreaContext);
+  if (!ctx) throw new Error('useArea must be used inside <AreaProvider>');
+  return ctx;
 }

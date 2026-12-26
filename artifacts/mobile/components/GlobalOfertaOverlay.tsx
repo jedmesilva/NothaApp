@@ -250,11 +250,6 @@ const s = StyleSheet.create({
     paddingHorizontal: spacing[5],
     paddingTop: spacing[6],
     maxHeight: '88%',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 28,
-    elevation: 24,
   },
 
   grabber: {

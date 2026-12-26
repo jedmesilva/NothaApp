@@ -26,7 +26,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { palette as C, radii, shadows } from '@/constants/theme';
+import { palette as C, radii } from '@/constants/theme';
 
 const SPRING: Parameters<typeof withSpring>[1] = {
   damping: 50,
@@ -215,7 +215,6 @@ const s = StyleSheet.create({
     borderTopRightRadius: radii.hero,
     padding: 24,
     paddingTop: 14,
-    ...shadows.sheet,
   },
   grabber: {
     width: 36,

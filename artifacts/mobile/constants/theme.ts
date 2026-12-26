@@ -106,30 +106,12 @@ export const fonts = {
 } as const;
 
 // ---------------------------------------------------------------------------
-// Shadow presets
+// Shadow presets — flat design (no shadows/elevation)
 // ---------------------------------------------------------------------------
 export const shadows = {
-  subtle: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  card: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-  sheet: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 20,
-    elevation: 20,
-  },
+  subtle: {},
+  card: {},
+  sheet: {},
 } as const;
 
 // ---------------------------------------------------------------------------

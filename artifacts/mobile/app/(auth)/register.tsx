@@ -8,17 +8,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
-import { palette as C, fonts, fontSize, radii, spacing, shadows } from '@/constants/theme';
+import { useAuthDraft } from '@/contexts/AuthDraftContext';
+import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 
 export default function RegisterScreen() {
   const { register } = useAuth();
+  const { name, email, password, setName, setEmail, setPassword, resetDraft } = useAuthDraft();
   const insets = useSafeAreaInsets();
   const emailRef    = useRef<TextInput>(null);
   const passwordRef = useRef<TextInput>(null);
 
-  const [name,         setName]         = useState('');
-  const [email,        setEmail]        = useState('');
-  const [password,     setPassword]     = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error,        setError]        = useState('');
   const [loading,      setLoading]      = useState(false);
@@ -38,6 +37,7 @@ export default function RegisterScreen() {
     setLoading(true);
     try {
       await register(name.trim(), email.trim().toLowerCase(), password);
+      resetDraft();
     } catch (e: any) {
       setError(e.message ?? 'Erro ao criar conta. Tente novamente.');
     } finally {
@@ -174,7 +174,7 @@ const s = StyleSheet.create({
   brandName: { fontFamily: fonts.display, fontSize: 36, color: C.ink, letterSpacing: -1, marginBottom: 6, includeFontPadding: false },
   brandSub:  { fontFamily: fonts.regular, fontSize: fontSize.md, color: C.inkSoft, includeFontPadding: false },
 
-  card:  { backgroundColor: C.card, borderRadius: radii.cardLg, padding: spacing[5], ...shadows.subtle },
+  card:  { backgroundColor: C.card, borderRadius: radii.cardLg, padding: spacing[5] },
   label: { fontFamily: fonts.semibold, fontSize: fontSize.sm, color: C.inkFaint, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.3, includeFontPadding: false },
 
   input: {

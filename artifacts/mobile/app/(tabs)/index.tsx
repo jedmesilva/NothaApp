@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useFocusEffect, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { useSharedValue, useAnimatedScrollHandler } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
 import { useArea, type Area } from '@/contexts/AreaContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -38,7 +39,7 @@ const CICLO_DIAS: Record<string, number> = { diario: 1, semanal: 7, mensal: 30 }
 export default function HomeScreen() {
   const { width: windowWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { area, setArea, registerScrollTo } = useArea();
+  const { area, scrollProgress, commitArea, registerScrollTo } = useArea();
   const { user } = useAuth();
   const { data: walletData, isLoading: walletLoading } = useWallet();
   const { data: borrowerData, isLoading: borrowerLoading } = useBorrowerProfile();
@@ -47,15 +48,20 @@ export default function HomeScreen() {
   const [measuredWidth, setMeasuredWidth] = useState(0);
   const pageWidth = measuredWidth > 0 ? measuredWidth : Math.round(windowWidth);
 
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<Animated.ScrollView>(null);
   const areaRef = useRef<Area>(area);
   const pageWidthRef = useRef<number>(pageWidth);
+  const pageWidthSV = useSharedValue<number>(pageWidth);
   const isProgrammaticRef = useRef(false);
   const progTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasSyncedInitialRef = useRef(false);
 
   areaRef.current = area;
   pageWidthRef.current = pageWidth;
+
+  useEffect(() => {
+    pageWidthSV.value = pageWidth;
+  }, [pageWidth, pageWidthSV]);
 
   const bottomPadCredito = Math.max(insets.bottom, 16) + spacing[6];
 
@@ -64,11 +70,14 @@ export default function HomeScreen() {
     if (w <= 0) return;
     if (progTimerRef.current) clearTimeout(progTimerRef.current);
     isProgrammaticRef.current = true;
+    if (!animated) {
+      scrollProgress.value = target === 'investir' ? 1 : 0;
+    }
     scrollRef.current?.scrollTo({ x: target === 'investir' ? w : 0, animated });
     progTimerRef.current = setTimeout(() => {
       isProgrammaticRef.current = false;
     }, animated ? 450 : 60);
-  }, []);
+  }, [scrollProgress]);
 
   useEffect(() => {
     registerScrollTo((target) => {
@@ -83,11 +92,12 @@ export default function HomeScreen() {
   useFocusEffect(
     useCallback(() => {
       const target = areaRef.current;
+      scrollProgress.value = target === 'investir' ? 1 : 0;
       const id = requestAnimationFrame(() => {
         scrollToPage(target, false);
       });
       return () => cancelAnimationFrame(id);
-    }, [scrollToPage])
+    }, [scrollToPage, scrollProgress])
   );
 
   // Keep current page aligned whenever measured viewport width settles or rotates
@@ -97,13 +107,15 @@ export default function HomeScreen() {
       hasSyncedInitialRef.current = true;
     }
     const id = requestAnimationFrame(() => {
+      const target = areaRef.current;
+      scrollProgress.value = target === 'investir' ? 1 : 0;
       scrollRef.current?.scrollTo({
-        x: areaRef.current === 'investir' ? pageWidth : 0,
+        x: target === 'investir' ? pageWidth : 0,
         animated: false,
       });
     });
     return () => cancelAnimationFrame(id);
-  }, [pageWidth]);
+  }, [pageWidth, scrollProgress]);
 
   const handleContainerLayout = useCallback((e: LayoutChangeEvent) => {
     const nextW = Math.round(e.nativeEvent.layout.width);
@@ -117,10 +129,21 @@ export default function HomeScreen() {
     if (w <= 0) return;
     const index = Math.round(offsetX / w);
     const nextArea: Area = index >= 1 ? 'investir' : 'credito';
+    scrollProgress.value = nextArea === 'investir' ? 1 : 0;
     if (nextArea !== areaRef.current) {
-      setArea(nextArea);
+      commitArea(nextArea);
     }
-  }, [setArea]);
+  }, [commitArea, scrollProgress]);
+
+  const scrollHandler = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      const w = pageWidthSV.value;
+      if (w > 0) {
+        const raw = event.contentOffset.x / w;
+        scrollProgress.value = raw < 0 ? 0 : raw > 1 ? 1 : raw;
+      }
+    },
+  });
 
   const handleMomentumScrollEnd = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (isProgrammaticRef.current) {
@@ -203,7 +226,7 @@ export default function HomeScreen() {
 
   return (
     <View style={s.screen} onLayout={handleContainerLayout}>
-      <ScrollView
+      <Animated.ScrollView
         ref={scrollRef}
         horizontal
         pagingEnabled
@@ -215,6 +238,8 @@ export default function HomeScreen() {
         overScrollMode="never"
         nestedScrollEnabled
         showsHorizontalScrollIndicator={false}
+        onScroll={scrollHandler}
+        scrollEventThrottle={16}
         onMomentumScrollEnd={handleMomentumScrollEnd}
         onScrollEndDrag={handleScrollEndDrag}
         style={s.pager}
@@ -340,7 +365,7 @@ export default function HomeScreen() {
         <View style={[s.page, { width: pageWidth }]}>
           <CarteiraScreen />
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 }
