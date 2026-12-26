@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/apiClient';
 
 export type WalletTransaction = {
@@ -32,5 +32,24 @@ export function useWallet() {
   return useQuery({
     queryKey: ['wallet'],
     queryFn: () => apiFetch<WalletData>('/api/wallet'),
+  });
+}
+
+export type WithdrawInput = {
+  amountCents: number;
+  pixKey: string;
+};
+
+export function useWithdraw() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: WithdrawInput) =>
+      apiFetch<{ wallet: WalletData['wallet']; transaction: WalletTransaction }>('/api/wallet/withdraw', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['wallet'] });
+    },
   });
 }

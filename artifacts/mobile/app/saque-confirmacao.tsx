@@ -31,6 +31,7 @@ import {
   DarkButton,
 } from '@/components/ds';
 import { formatBRL } from '@/data/loans';
+import { useWithdraw } from '@/hooks/useWallet';
 
 function detectarTipo(chave: string): string {
   const digits = chave.replace(/\D/g, '');
@@ -82,11 +83,14 @@ export default function SaqueConfirmacaoScreen() {
     };
   }, []);
 
+  const withdraw = useWithdraw();
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const overlayOpacity = useRef(new Animated.Value(0)).current;
 
-  const handleConfirmar = () => {
+  const handleConfirmar = async () => {
     if (loading) return;
+    setErrorMsg(null);
     setLoading(true);
 
     Animated.timing(overlayOpacity, {
@@ -95,12 +99,26 @@ export default function SaqueConfirmacaoScreen() {
       useNativeDriver: true,
     }).start();
 
-    setTimeout(() => {
-      router.push({
-        pathname: '/saque-comprovante',
-        params: { valor: String(valorCentavos), chave },
-      });
-    }, PROCESSING_DURATION);
+    const startedAt = Date.now();
+    try {
+      await withdraw.mutateAsync({ amountCents: valorCentavos, pixKey: chave });
+      const elapsed = Date.now() - startedAt;
+      const remaining = Math.max(0, PROCESSING_DURATION - elapsed);
+      setTimeout(() => {
+        router.push({
+          pathname: '/saque-comprovante',
+          params: { valor: String(valorCentavos), chave },
+        });
+      }, remaining);
+    } catch (err) {
+      Animated.timing(overlayOpacity, {
+        toValue: 0,
+        duration: 200,
+        useNativeDriver: true,
+      }).start();
+      setLoading(false);
+      setErrorMsg(err instanceof Error ? err.message : 'Não foi possível concluir o saque.');
+    }
   };
 
   return (
@@ -157,6 +175,14 @@ export default function SaqueConfirmacaoScreen() {
             />
           </LightCard>
         </View>
+
+        {errorMsg && (
+          <AlertBanner
+            variant="error"
+            message={errorMsg}
+            style={s.avisoBanner}
+          />
+        )}
 
         <AlertBanner
           variant="info"
