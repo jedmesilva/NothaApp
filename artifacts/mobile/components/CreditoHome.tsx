@@ -3,30 +3,42 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronRight, Calendar, Landmark, TriangleAlert, CircleAlert, CircleCheck } from 'lucide-react-native';
+import { TriangleAlert, CircleAlert } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWallet } from '@/hooks/useWallet';
 import { useLoans } from '@/hooks/useLoans';
 import { useBorrowerProfile } from '@/hooks/useBorrowerProfile';
-import { formatBRL, addDays, formatRelativeDueDate } from '@/data/loans';
+import { formatBRL, addDays } from '@/data/loans';
 import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
 import {
-  DarkCard, LightCard,
+  DarkCard,
   PrimaryButton,
   ThinBar,
-  Eyebrow, BigValue, SectionTitle, BodyText,
+  Eyebrow,
+  BigValue,
+  SectionTitle,
   ContaCard,
-  AlertBanner,
 } from '@/components/ds';
+import { ResumoEmprestimos } from '@/components/ResumoEmprestimos';
 import { LoanCard } from '@/components/LoanCard';
 
 const CICLO_DIAS: Record<string, number> = { diario: 1, semanal: 7, mensal: 30 };
+
+function LoanGroupHeader({ titulo, quantidade }: { titulo: string; quantidade: number }) {
+  return (
+    <View style={s.groupHeader}>
+      <Text style={s.groupTitle}>{titulo}</Text>
+      <View style={s.groupCountBadge}>
+        <Text style={s.groupCountText}>{quantidade}</Text>
+      </View>
+    </View>
+  );
+}
 
 export default function CreditoHome() {
   const insets = useSafeAreaInsets();
@@ -45,50 +57,39 @@ export default function CreditoHome() {
   const percentUsado     = limiteTotal > 0 ? Math.round((limiteUsado / limiteTotal) * 100) : 0;
   const saldoConta       = walletData ? walletData.wallet.balanceCents / 100 : 0;
 
-  const activeLoans = (allLoans ?? []).filter(
-    (e) => e.status === 'ativo' || e.status === 'atrasado',
-  );
-  const pendingLoans = (allLoans ?? []).filter(
-    (e) => e.status === 'analise' || e.status === 'captacao',
-  );
-  const openLoans = (allLoans ?? []).filter(
-    (e) => e.status === 'ativo' || e.status === 'atrasado' || e.status === 'analise' || e.status === 'captacao',
-  );
+  const loansList = allLoans ?? [];
+  const overdueLoans    = loansList.filter((e) => e.status === 'atrasado');
+  const activeOnlyLoans = loansList.filter((e) => e.status === 'ativo');
+  const fundingLoans    = loansList.filter((e) => e.status === 'captacao');
+  const reviewLoans     = loansList.filter((e) => e.status === 'analise');
 
-  const totalLoans = openLoans.length;
-  const hasAnyLoan = totalLoans > 0;
-  const hasActive  = activeLoans.length > 0;
+  const activeLoans  = [...overdueLoans, ...activeOnlyLoans];
+  const pendingLoans = [...fundingLoans, ...reviewLoans];
 
-  const proximasParcelas = activeLoans.map((loan) => {
-    const cicloDias     = CICLO_DIAS[loan.ciclo] ?? 30;
-    const totalAPagar   = loan.valor * (1 + loan.taxaJurosTotal / 100);
-    const valorParcela  = loan.parcelasTotal > 0 ? totalAPagar / loan.parcelasTotal : 0;
-    const saldoDevedor  = (loan.parcelasTotal - loan.parcelasPagas) * valorParcela;
-    const dataConcessao = addDays(hoje, -(loan.diasDesdeConcessao ?? 0));
-    const dataProxima   = addDays(dataConcessao, (loan.parcelasPagas + 1) * cicloDias);
-    const diasParaVencer = Math.round((dataProxima.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24));
-    return { loanId: loan.id, valorParcela, saldoDevedor, data: dataProxima, diasParaVencer };
-  }).sort((a, b) => a.data.getTime() - b.data.getTime());
+  const proximasParcelas = activeLoans
+    .map((loan) => {
+      const cicloDias     = CICLO_DIAS[loan.ciclo] ?? 30;
+      const totalAPagar   = loan.valor * (1 + loan.taxaJurosTotal / 100);
+      const valorParcela  = loan.parcelasTotal > 0 ? totalAPagar / loan.parcelasTotal : 0;
+      const saldoDevedor  = Math.max(0, (loan.parcelasTotal - loan.parcelasPagas) * valorParcela);
+      const dataConcessao = addDays(hoje, -(loan.diasDesdeConcessao ?? 0));
+      const dataProxima   = addDays(dataConcessao, (loan.parcelasPagas + 1) * cicloDias);
+      return { loanId: loan.id, valorParcela, saldoDevedor, data: dataProxima };
+    })
+    .sort((a, b) => a.data.getTime() - b.data.getTime());
 
-  const totalVencimentosAtrasados = activeLoans.reduce((soma, loan) => {
-    const cicloDias     = CICLO_DIAS[loan.ciclo] ?? 30;
-    const dataConcessao = addDays(hoje, -(loan.diasDesdeConcessao ?? 0));
-    let atrasados = 0;
-    for (let i = loan.parcelasPagas + 1; i <= loan.parcelasTotal; i++) {
-      if (addDays(dataConcessao, i * cicloDias) < hoje) atrasados++;
-    }
-    return soma + atrasados;
-  }, 0);
-
-  const hasAnyPastDueDate = activeLoans.some((loan) => {
-    const cicloDias = CICLO_DIAS[loan.ciclo] ?? 30;
-    const dataConcessao = addDays(hoje, -(loan.diasDesdeConcessao ?? 0));
-    const primeiroVencimento = addDays(dataConcessao, cicloDias);
-    return primeiroVencimento < hoje;
-  });
-
-  const proximoVencimentoGeral = proximasParcelas.find((p) => p.diasParaVencer >= 0) ?? null;
+  const parcelaPrincipal = proximasParcelas[0] ?? null;
   const totalEmAberto = proximasParcelas.reduce((sum, p) => sum + p.saldoDevedor, 0);
+
+  const handleVerAnalise = () => {
+    if (pendingLoans.length > 0 && reviewLoans.length === pendingLoans.length) {
+      router.push({ pathname: '/emprestimos', params: { filter: 'analise' } });
+    } else if (pendingLoans.length > 0 && fundingLoans.length === pendingLoans.length) {
+      router.push({ pathname: '/emprestimos', params: { filter: 'captacao' } });
+    } else {
+      router.push('/emprestimos' as any);
+    }
+  };
 
   const hour = hoje.getHours();
   const saudacao = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
@@ -161,67 +162,69 @@ export default function CreditoHome() {
           <ContaCard variant="saldo" valor={saldoConta} onPress={() => router.push('/conta' as any)} />
         )}
 
-        {/* Meus Empréstimos */}
+        {/* Meus Empréstimos (Resumo + Grupos por status conforme DS v2.4) */}
         <SectionTitle style={s.sectionTitle}>Meus Empréstimos</SectionTitle>
 
-        <TouchableOpacity activeOpacity={0.85} onPress={() => router.push('/emprestimos' as any)}>
-          <LightCard style={s.loansDadoCard}>
-            <View style={s.heroTopRow}>
-              <View style={s.loansIconCircle}>
-                <Landmark size={22} color={C.ink} strokeWidth={2} />
-              </View>
-              <View style={s.heroTextWrap}>
-                <Text style={s.loansDadoValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-                  R$ {formatBRL(Math.round(totalEmAberto))}
-                </Text>
-                <BodyText color={C.inkSoft} size={fontSize['sm+']} style={{ marginTop: 2 }}>
-                  {!hasAnyLoan
-                    ? 'Nenhum empréstimo ativo'
-                    : !hasActive
-                      ? `${pendingLoans.length} ${pendingLoans.length === 1 ? 'empréstimo' : 'empréstimos'} em análise`
-                      : pendingLoans.length > 0
-                        ? `${activeLoans.length} em aberto · ${pendingLoans.length} em análise`
-                        : `${activeLoans.length} ${activeLoans.length === 1 ? 'empréstimo' : 'empréstimos'} em aberto`}
-                </BodyText>
-              </View>
-              <ChevronRight size={20} color={C.ink} strokeWidth={2} style={s.heroChevron} />
+        <ResumoEmprestimos
+          total={totalEmAberto}
+          parcela={parcelaPrincipal?.valorParcela ?? 0}
+          vencimento={parcelaPrincipal?.data ?? null}
+          ativos={activeLoans.length}
+          emAnalise={pendingLoans.length}
+          hoje={hoje}
+          onAbrir={() => router.push('/emprestimos' as any)}
+          onPagar={() => {
+            if (parcelaPrincipal) {
+              router.push({
+                pathname: '/emprestimo-detalhe',
+                params: { id: String(parcelaPrincipal.loanId), expand: '1' },
+              });
+            }
+          }}
+          onVerAnalise={handleVerAnalise}
+        />
+
+        {overdueLoans.length > 0 && (
+          <View style={s.loanGroup}>
+            <LoanGroupHeader titulo="Atrasado" quantidade={overdueLoans.length} />
+            <View style={s.loanList}>
+              {overdueLoans.map((loan) => (
+                <LoanCard key={loan.id} loan={loan} />
+              ))}
             </View>
+          </View>
+        )}
 
-            {proximoVencimentoGeral && (
-              <View style={s.proximoVencRow}>
-                <Calendar size={14} color={C.inkFaint} strokeWidth={2} />
-                <BodyText color={C.inkSoft} style={{ flex: 1, flexShrink: 1 }}>
-                  Próximo vencimento{' '}
-                  <Text style={{ fontFamily: fonts.bold, color: C.ink }}>
-                    {formatRelativeDueDate(proximoVencimentoGeral.data)}
-                  </Text>
-                  {' · '}R$ {formatBRL(Math.round(proximoVencimentoGeral.valorParcela))}
-                </BodyText>
-              </View>
-            )}
+        {activeOnlyLoans.length > 0 && (
+          <View style={s.loanGroup}>
+            <LoanGroupHeader titulo="Ativo" quantidade={activeOnlyLoans.length} />
+            <View style={s.loanList}>
+              {activeOnlyLoans.map((loan) => (
+                <LoanCard key={loan.id} loan={loan} />
+              ))}
+            </View>
+          </View>
+        )}
 
-            {hasAnyLoan && (
-              totalVencimentosAtrasados > 0 ? (
-                <AlertBanner
-                  variant="error"
-                  message={`${totalVencimentosAtrasados} ${totalVencimentosAtrasados === 1 ? 'vencimento em atraso' : 'vencimentos em atraso'}`}
-                  style={{ marginTop: 12 }}
-                />
-              ) : hasActive && hasAnyPastDueDate ? (
-                <View style={s.statusEmDia}>
-                  <CircleCheck size={14} color={C.green} strokeWidth={2.2} />
-                  <Text style={s.statusEmDiaText}>Em dia</Text>
-                </View>
-              ) : null
-            )}
-          </LightCard>
-        </TouchableOpacity>
+        {fundingLoans.length > 0 && (
+          <View style={s.loanGroup}>
+            <LoanGroupHeader titulo="Em captação" quantidade={fundingLoans.length} />
+            <View style={s.loanList}>
+              {fundingLoans.map((loan) => (
+                <LoanCard key={loan.id} loan={loan} />
+              ))}
+            </View>
+          </View>
+        )}
 
-        {openLoans.length > 0 && (
-          <View style={s.loanList}>
-            {openLoans.map((loan) => (
-              <LoanCard key={loan.id} loan={loan} />
-            ))}
+        {reviewLoans.length > 0 && (
+          <View style={s.loanGroup}>
+            <LoanGroupHeader titulo="Em análise" quantidade={reviewLoans.length} />
+            <View style={s.loanList}>
+              {reviewLoans.map((loan) => (
+                <LoanCard key={loan.id} loan={loan} />
+              ))}
+            </View>
           </View>
         )}
       </View>
@@ -303,60 +306,44 @@ const s = StyleSheet.create({
     fontSize: fontSize.base,
     fontFamily: fonts.semibold,
   },
-
-  sectionTitle: { marginHorizontal: spacing[4], marginTop: 14, marginBottom: 12 },
-
-  loansDadoCard: {
-    paddingVertical: 18,
-    paddingHorizontal: 20,
+  sectionTitle: {
+    marginHorizontal: spacing[4],
+    marginTop: 14,
+    marginBottom: 12,
   },
-  heroTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
+  loanGroup: {
+    paddingHorizontal: spacing[4],
+    marginTop: 2,
   },
-  loansIconCircle: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: C.yellow,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  heroTextWrap: { flex: 1, minWidth: 0 },
-  loansDadoValue: {
-    fontFamily: fonts.semibold,
-    fontSize: fontSize['4xl'],
-    color: C.ink,
-    letterSpacing: -0.3,
-    includeFontPadding: false,
-  },
-  heroChevron: { flexShrink: 0 },
-  proximoVencRow: {
+  groupHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginTop: 16,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: C.line,
-  },
-
-  statusEmDia: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
     marginTop: 12,
-    height: 28,
-    paddingLeft: 9,
-    paddingRight: 12,
-    borderRadius: radii.full,
-    backgroundColor: C.greenBg,
+    marginBottom: 12,
   },
-  statusEmDiaText: { fontSize: fontSize.sm, fontFamily: fonts.semibold, color: C.green },
-
-  loanList: { paddingHorizontal: spacing[4], gap: 12, marginTop: 4 },
+  groupTitle: {
+    fontSize: fontSize.md,
+    fontFamily: fonts.bold,
+    color: C.ink,
+    includeFontPadding: false,
+  },
+  groupCountBadge: {
+    width: 24,
+    height: 24,
+    borderRadius: radii.full,
+    backgroundColor: C.chipMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  groupCountText: {
+    fontSize: fontSize.xs,
+    fontFamily: fonts.bold,
+    color: C.ink,
+    includeFontPadding: false,
+  },
+  loanList: {
+    gap: 12,
+    marginBottom: 6,
+  },
 });

@@ -9,7 +9,7 @@ import {
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SlidersHorizontal, X } from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import { BackButton, Chip, ModalSheet } from '@/components/ds';
@@ -63,11 +63,13 @@ function groupByDay(loans: Emprestimo[]): Group[] {
 
 export default function EmprestimosScreen() {
   const insets = useSafeAreaInsets();
+  const { filter } = useLocalSearchParams<{ filter?: string }>();
+  const initialFilter = filter && FILTERS.some((f) => f.key === filter) ? filter : 'todos';
   const topPad = Platform.OS === 'web' ? 20 : insets.top;
 
   const [busca, setBusca]               = useState('');
-  const [activeFilter, setActiveFilter] = useState('todos');
-  const [draftFilter, setDraftFilter]   = useState('todos');
+  const [activeFilter, setActiveFilter] = useState(initialFilter);
+  const [draftFilter, setDraftFilter]   = useState(initialFilter);
   const [modalOpen, setModalOpen]       = useState(false);
 
   const { data: rawLoans, isLoading } = useLoans();

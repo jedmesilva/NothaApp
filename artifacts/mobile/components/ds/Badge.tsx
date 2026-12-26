@@ -6,7 +6,17 @@
  */
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { Clock, Users, Zap, AlertTriangle, CheckCircle2, XCircle, type LucideIcon } from 'lucide-react-native';
+import {
+  Clock,
+  Users,
+  Zap,
+  TriangleAlert,
+  CircleAlert,
+  CircleCheck,
+  CheckCheck,
+  XCircle,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { palette as C, radii, fontSize, fonts } from '@/constants/theme';
 
 function tempoRelativo(createdAt: string): string {
@@ -22,7 +32,15 @@ function tempoRelativo(createdAt: string): string {
   return `há ${weeks} sem.`;
 }
 
-export type LoanStatus = 'analise' | 'captacao' | 'ativo' | 'atrasado' | 'quitado' | 'cancelado';
+export type LoanStatus =
+  | 'analise'
+  | 'captacao'
+  | 'ativo'
+  | 'atrasado'
+  | 'quitado'
+  | 'cancelado'
+  | 'vencendo'
+  | 'emDia';
 
 type Props = {
   status: LoanStatus;
@@ -35,8 +53,10 @@ type BadgeStyle = { bg: string; color: string; border?: string };
 
 const LIGHT_STYLES: Record<LoanStatus, BadgeStyle> = {
   analise:   { bg: C.amberBg,   color: C.amber },
+  vencendo:  { bg: C.amberBg,   color: C.amber },
   captacao:  { bg: C.blue,      color: C.ink },
   ativo:     { bg: C.greenBg,   color: C.green },
+  emDia:     { bg: C.greenBg,   color: C.green },
   atrasado:  { bg: C.redBg,     color: C.red },
   quitado:   { bg: C.chipMuted, color: C.inkSoft },
   cancelado: { bg: C.chipMuted, color: C.inkSoft },
@@ -44,8 +64,10 @@ const LIGHT_STYLES: Record<LoanStatus, BadgeStyle> = {
 
 const DARK_STYLES: Record<LoanStatus, BadgeStyle> = {
   analise:   { bg: C.amberBg,       color: C.amber },
+  vencendo:  { bg: C.amberBg,       color: C.amber },
   captacao:  { bg: C.onDarkSubtle,  color: '#fff' },
   ativo:     { bg: C.greenBg,       color: C.green },
+  emDia:     { bg: C.greenBg,       color: C.green },
   atrasado:  { bg: C.redBg,         color: C.red },
   quitado:   { bg: 'transparent',   color: C.onDarkMid, border: 'rgba(255,255,255,0.3)' },
   cancelado: { bg: 'transparent',   color: C.onDarkMid, border: 'rgba(255,255,255,0.3)' },
@@ -53,17 +75,21 @@ const DARK_STYLES: Record<LoanStatus, BadgeStyle> = {
 
 const ICONS: Record<LoanStatus, LucideIcon> = {
   analise:   Clock,
+  vencendo:  TriangleAlert,
   captacao:  Users,
   ativo:     Zap,
-  atrasado:  AlertTriangle,
-  quitado:   CheckCircle2,
+  emDia:     CircleCheck,
+  atrasado:  CircleAlert,
+  quitado:   CheckCheck,
   cancelado: XCircle,
 };
 
 const STATUS_LABEL: Record<LoanStatus, string> = {
   analise:   'Em análise',
+  vencendo:  'Vence em breve',
   captacao:  'Em captação',
   ativo:     'Ativo',
+  emDia:     'Em dia',
   atrasado:  'Atrasado',
   quitado:   'Quitado',
   cancelado: 'Cancelado',

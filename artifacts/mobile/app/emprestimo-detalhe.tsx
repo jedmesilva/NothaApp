@@ -21,9 +21,9 @@ import { useLoan, mapLoan } from '@/hooks/useLoans';
 
 export default function EmprestimoDetalheScreen() {
   const insets = useSafeAreaInsets();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, expand } = useLocalSearchParams<{ id: string; expand?: string }>();
   const topPad = Platform.OS === 'web' ? 20 : insets.top;
-  const [showVencimentos, setShowVencimentos] = useState(false);
+  const [showVencimentos, setShowVencimentos] = useState(expand === '1');
 
   const { data, isLoading } = useLoan(id ?? '');
 
