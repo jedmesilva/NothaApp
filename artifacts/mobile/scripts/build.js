@@ -193,7 +193,7 @@ async function startMetro(expoPublicDomain, expoPublicReplId) {
     });
   }
 
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 90; i++) {
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
     const healthy = await checkMetroHealth();
@@ -511,11 +511,17 @@ function updateManifests(manifests, timestamp, baseUrl, assetsByHash) {
     manifest.createdAt = new Date(
       Number(timestamp.split('-')[0]),
     ).toISOString();
-    manifest.extra.expoClient.hostUri =
-      baseUrl.replace('https://', '') + '/' + platform;
-    manifest.extra.expoGo.debuggerHost =
-      baseUrl.replace('https://', '') + '/' + platform;
-    manifest.extra.expoGo.packagerOpts.dev = false;
+    if (manifest.extra.expoClient) {
+      manifest.extra.expoClient.hostUri =
+        baseUrl.replace('https://', '') + '/' + platform;
+    }
+    if (manifest.extra.expoGo) {
+      manifest.extra.expoGo.debuggerHost =
+        baseUrl.replace('https://', '') + '/' + platform;
+      if (manifest.extra.expoGo.packagerOpts) {
+        manifest.extra.expoGo.packagerOpts.dev = false;
+      }
+    }
 
     if (manifest.assets && manifest.assets.length > 0) {
       manifest.assets.forEach((asset) => {

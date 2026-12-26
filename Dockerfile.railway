@@ -1,4 +1,25 @@
-FROM node:22-alpine
+FROM node:22-alpine AS expo-builder
+
+WORKDIR /app
+
+COPY package.json .npmrc tsconfig.base.json tsconfig.json ./
+COPY lib/api-client-react/package.json ./lib/api-client-react/package.json
+COPY artifacts/mobile/package.json ./artifacts/mobile/package.json
+
+RUN node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.workspaces=['artifacts/mobile','lib/api-client-react'];fs.writeFileSync('package.json',JSON.stringify(p,null,2));" \
+  && npm install --legacy-peer-deps
+
+COPY lib/api-client-react ./lib/api-client-react
+COPY artifacts/mobile ./artifacts/mobile
+
+ARG EXPO_PUBLIC_API_URL=https://nothaapp-production.up.railway.app
+ENV EXPO_PUBLIC_API_URL=${EXPO_PUBLIC_API_URL}
+ENV CI=1
+ENV EXPO_NO_TELEMETRY=1
+
+RUN cd artifacts/mobile && node scripts/build.js
+
+FROM node:22-alpine AS runtime
 
 WORKDIR /app
 
@@ -13,6 +34,10 @@ RUN node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.
 COPY lib/db ./lib/db
 COPY lib/api-zod ./lib/api-zod
 COPY artifacts/api-server ./artifacts/api-server
+
+COPY --from=expo-builder /app/artifacts/mobile/static-build ./artifacts/mobile/static-build
+COPY --from=expo-builder /app/artifacts/mobile/server/templates/landing-page.html ./artifacts/mobile/server/templates/landing-page.html
+COPY --from=expo-builder /app/artifacts/mobile/app.json ./artifacts/mobile/app.json
 
 RUN npm run build:api
 

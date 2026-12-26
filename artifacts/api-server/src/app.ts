@@ -42,12 +42,145 @@ const currentDir =
     ? __dirname
     : path.dirname(fileURLToPath(import.meta.url));
 
-const mobileDistDir = [
-  path.resolve(currentDir, "../../mobile/dist"),
-  path.resolve(currentDir, "../mobile/dist"),
-  path.resolve(process.cwd(), "artifacts/mobile/dist"),
-  path.resolve(process.cwd(), "../mobile/dist"),
-].find((dir) => fs.existsSync(path.join(dir, "index.html")));
+const DYNAMIC_EXPO_HOST = "__EXPO_HOST__";
+
+function resolveExistingDir(candidates: string[], sentinelFile: string): string | undefined {
+  return candidates.find((dir) => fs.existsSync(path.join(dir, sentinelFile)));
+}
+
+function getRequestOrigin(req: express.Request) {
+  const rawProto = req.headers["x-forwarded-proto"];
+  const protocol =
+    (Array.isArray(rawProto) ? rawProto[0] : rawProto)?.split(",")[0]?.trim() ||
+    req.protocol ||
+    "https";
+  const rawHost = req.headers["x-forwarded-host"] || req.headers["host"] || "localhost:3000";
+  const host = (Array.isArray(rawHost) ? rawHost[0] : rawHost).split(",")[0].trim();
+  return { protocol, host, baseUrl: `${protocol}://${host}` };
+}
+
+function replaceExpoHost(content: string, host: string): string {
+  return content.split(DYNAMIC_EXPO_HOST).join(host);
+}
+
+const mobileBaseCandidates = [
+  path.resolve(currentDir, "../../mobile"),
+  path.resolve(currentDir, "../mobile"),
+  path.resolve(process.cwd(), "artifacts/mobile"),
+  path.resolve(process.cwd(), "../mobile"),
+];
+
+const expoStaticDir = resolveExistingDir(
+  mobileBaseCandidates.map((base) => path.join(base, "static-build")),
+  "android/manifest.json",
+);
+const expoMobileDir = expoStaticDir ? path.dirname(expoStaticDir) : undefined;
+const expoLandingTemplatePath = expoMobileDir
+  ? path.join(expoMobileDir, "server/templates/landing-page.html")
+  : undefined;
+
+const EXPO_MIME_TYPES: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
+  ".otf": "font/otf",
+  ".map": "application/json",
+};
+
+const mobileDistDir = resolveExistingDir(
+  mobileBaseCandidates.map((base) => path.join(base, "dist")),
+  "index.html",
+);
+
+if (expoStaticDir && expoMobileDir) {
+  let appName = "notha";
+  try {
+    const appJson = JSON.parse(
+      fs.readFileSync(path.join(expoMobileDir, "app.json"), "utf-8"),
+    ) as { expo?: { name?: string } };
+    appName = appJson.expo?.name || appName;
+  } catch {
+    // keep default app name
+  }
+
+  const landingTemplate =
+    expoLandingTemplatePath && fs.existsSync(expoLandingTemplatePath)
+      ? fs.readFileSync(expoLandingTemplatePath, "utf-8")
+      : null;
+
+  app.use((req, res, next) => {
+    if (
+      req.method !== "GET" ||
+      req.path === "/api" ||
+      req.path.startsWith("/api/")
+    ) {
+      next();
+      return;
+    }
+
+    if (req.path === "/" || req.path === "/manifest") {
+      const platform = req.headers["expo-platform"];
+      if (platform === "ios" || platform === "android") {
+        const manifestPath = path.join(expoStaticDir, platform, "manifest.json");
+        if (!fs.existsSync(manifestPath)) {
+          res.status(404).json({ error: `Manifest not found for platform: ${platform}` });
+          return;
+        }
+        const { host } = getRequestOrigin(req);
+        const manifest = replaceExpoHost(fs.readFileSync(manifestPath, "utf-8"), host);
+        res.setHeader("content-type", "application/json");
+        res.setHeader("expo-protocol-version", "1");
+        res.setHeader("expo-sfv-version", "0");
+        res.send(manifest);
+        return;
+      }
+
+      if (req.path === "/" && landingTemplate) {
+        const { baseUrl, host } = getRequestOrigin(req);
+        const html = landingTemplate
+          .replace(/BASE_URL_PLACEHOLDER/g, baseUrl)
+          .replace(/EXPS_URL_PLACEHOLDER/g, host)
+          .replace(/APP_NAME_PLACEHOLDER/g, appName);
+        res.setHeader("content-type", "text/html; charset=utf-8");
+        res.send(html);
+        return;
+      }
+    }
+
+    const safePath = path.normalize(req.path).replace(/^(\.\.(\/|\\|$))+/, "");
+    const filePath = path.join(expoStaticDir, safePath);
+    if (
+      filePath.startsWith(expoStaticDir) &&
+      fs.existsSync(filePath) &&
+      !fs.statSync(filePath).isDirectory()
+    ) {
+      const ext = path.extname(filePath).toLowerCase();
+      const contentType = EXPO_MIME_TYPES[ext] || "application/octet-stream";
+      if (ext === ".js" || ext === ".json") {
+        const { host } = getRequestOrigin(req);
+        const content = replaceExpoHost(fs.readFileSync(filePath, "utf-8"), host);
+        res.setHeader("content-type", contentType);
+        res.send(content);
+        return;
+      }
+      res.setHeader("content-type", contentType);
+      res.sendFile(filePath);
+      return;
+    }
+
+    next();
+  });
+}
 
 if (mobileDistDir) {
   app.use(express.static(mobileDistDir, { index: false }));
