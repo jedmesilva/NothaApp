@@ -163,37 +163,40 @@ export default function EmprestimoDetalheScreen() {
         {/* ── Pagamento (colapsável) ── */}
         <View style={s.vencimentosCard}>
           <ScalePressable
-            style={s.sectionHeader}
+            style={s.sectionHeaderPressable}
+            scaleTo={0.99}
             onPress={() => setShowVencimentos((v) => !v)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showVencimentos }}
           >
-            <DetailLabel style={{ marginBottom: 0 }}>Pagamento</DetailLabel>
-            <View style={s.sectionChevron} pointerEvents="none">
+            <View style={s.sectionHeader}>
+              <DetailLabel style={{ marginBottom: 0 }}>Pagamento</DetailLabel>
               {showVencimentos
                 ? <ChevronUp size={18} color={C.inkFaint} strokeWidth={2} />
                 : <ChevronDown size={18} color={C.inkFaint} strokeWidth={2} />}
             </View>
+
+            {/* Barra de progresso — sempre visível quando concedido */}
+            {jaConcedido && (
+              <PaymentProgress
+                ciclo={ciclo}
+                parcelasTotal={parcelasTotal}
+                pctPago={percentPago}
+                valorPago={valorPago}
+                valorTotal={totalAPagar}
+                style={s.paymentBarContainer}
+              />
+            )}
+
+            {/* Hint de ciclo para captação/análise */}
+            {!jaConcedido && (
+              <OfferPaymentHint
+                ciclo={ciclo}
+                parcelasTotal={parcelasTotal}
+                style={s.paymentBarContainer}
+              />
+            )}
           </ScalePressable>
-
-          {/* Barra de progresso — sempre visível quando concedido */}
-          {jaConcedido && (
-            <PaymentProgress
-              ciclo={ciclo}
-              parcelasTotal={parcelasTotal}
-              pctPago={percentPago}
-              valorPago={valorPago}
-              valorTotal={totalAPagar}
-              style={s.paymentBarContainer}
-            />
-          )}
-
-          {/* Hint de ciclo para captação/análise */}
-          {!jaConcedido && (
-            <OfferPaymentHint
-              ciclo={ciclo}
-              parcelasTotal={parcelasTotal}
-              style={s.paymentBarContainer}
-            />
-          )}
 
           {/* Lista expandida */}
           {showVencimentos && (
@@ -223,12 +226,15 @@ export default function EmprestimoDetalheScreen() {
                       label={String(p.numero)}
                     />
                     <View style={s.parcelaInfo}>
-                      <Text style={[s.parcelaLabel, isAtrasada && s.parcelaLabelAtrasada]}>
+                      <Text
+                        style={[s.parcelaLabel, isAtrasada && s.parcelaLabelAtrasada]}
+                        numberOfLines={1}
+                      >
                         {isPaga
-                          ? `Pago em ${formatData(p.paidAt ?? p.data)}`
+                          ? `Pago em ${formatDataShort(p.paidAt ?? p.data)}`
                           : isAtrasada
-                            ? `Venceu em ${formatData(p.data)}`
-                            : `Vence em ${formatData(p.data)}`}
+                            ? `Venceu em ${formatDataShort(p.data)}`
+                            : `Vence em ${formatDataShort(p.data)}`}
                       </Text>
                       <Text style={s.parcelaValue}>R$ {formatBRL(Math.round(valorParcelaDisplay))}</Text>
                     </View>
@@ -306,18 +312,18 @@ const s = StyleSheet.create({
   atividadesBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 4, marginBottom: 4, paddingVertical: 10 },
   atividadesBtnText: { fontSize: fontSize.sm, fontFamily: fonts.semibold, color: C.inkFaint },
 
-  vencimentosCard:     { marginHorizontal: spacing[4], marginBottom: spacing[4], borderRadius: radii.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, overflow: 'hidden' },
-  sectionHeader:       { paddingHorizontal: spacing[4] + 2, paddingTop: spacing[3] + 2, paddingBottom: spacing[2], position: 'relative' },
-  sectionChevron:      { position: 'absolute', right: spacing[4] + 2, top: 0, bottom: 0, justifyContent: 'center', alignItems: 'center' },
-  paymentBarContainer: { paddingHorizontal: spacing[4] + 2, paddingBottom: spacing[4] },
-  expandedContent:     {},
-  parcelaCard:         { flexDirection: 'row', alignItems: 'center', gap: 14, padding: spacing[4], borderTopWidth: 1, borderTopColor: C.line },
-  parcelaCardAtrasada: { backgroundColor: C.redBg },
-  parcelaCardRecebida: { opacity: 0.55 },
-  parcelaInfo:         { flex: 1 },
-  parcelaLabel:        { fontSize: fontSize['sm+'], color: C.inkFaint, fontFamily: fonts.regular, marginBottom: 2 },
-  parcelaLabelAtrasada:{ color: C.red, fontFamily: fonts.bold },
-  parcelaValue:        { fontFamily: fonts.display, fontSize: fontSize.base },
+  vencimentosCard:      { marginHorizontal: spacing[4], marginBottom: spacing[4], borderRadius: radii.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, overflow: 'hidden' },
+  sectionHeaderPressable: { width: '100%' },
+  sectionHeader:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing[4] + 2, paddingTop: spacing[3] + 2, paddingBottom: spacing[2] },
+  paymentBarContainer:  { paddingHorizontal: spacing[4] + 2, paddingBottom: spacing[4] },
+  expandedContent:      {},
+  parcelaCard:          { flexDirection: 'row', alignItems: 'center', gap: 14, padding: spacing[4], borderTopWidth: 1, borderTopColor: C.line },
+  parcelaCardAtrasada:  { backgroundColor: C.redBg },
+  parcelaCardRecebida:  { opacity: 0.55 },
+  parcelaInfo:          { flex: 1, minWidth: 0 },
+  parcelaLabel:         { fontSize: fontSize['sm+'], color: C.inkFaint, fontFamily: fonts.regular, marginBottom: 2, includeFontPadding: false },
+  parcelaLabelAtrasada: { color: C.red, fontFamily: fonts.bold },
+  parcelaValue:         { fontFamily: fonts.display, fontSize: fontSize.base, includeFontPadding: false },
   payBtn:              { paddingHorizontal: 18, paddingVertical: 10, borderRadius: radii.full, backgroundColor: C.dark },
   payBtnAtrasado:      { backgroundColor: C.red },
   payBtnText:          { fontSize: fontSize.base, fontFamily: fonts.semibold, color: '#fff' },

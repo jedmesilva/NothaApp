@@ -54,9 +54,14 @@ const s = StyleSheet.create({
     borderRadius: radii.sm,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   label: {
     fontFamily: fonts.display,
     fontSize: fontSize.base,
+    includeFontPadding: false,
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    fontVariant: ['tabular-nums'],
   },
 });

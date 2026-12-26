@@ -159,8 +159,15 @@ export function formatData(date: Date): string {
   return date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
 }
 
+const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
 export function formatDataShort(date: Date): string {
-  return date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  const dia = String(date.getDate()).padStart(2, '0');
+  const mes = MESES_CURTOS[date.getMonth()];
+  const ano = date.getFullYear();
+  return ano === new Date().getFullYear()
+    ? `${dia} ${mes}`
+    : `${dia} ${mes} ${ano}`;
 }
 
 /**
