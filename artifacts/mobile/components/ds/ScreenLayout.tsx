@@ -4,18 +4,22 @@
  *  ScreenContainer  — full-screen C.bg wrapper with safe-area top inset
  *  ScreenTopBar     — compact fixed 17px header (back button / slots + title)
  *  CollapsingScreen — 28px large scrolling title that fades into a compact
- *                     52px fixed header with a subtle bottom hairline on scroll
+ *                     52px fixed borderless header with gradient fade
+ *  FadeScrollView   — ScrollView with smooth top transparent-to-opaque fade
  *  BottomActionBar  — fixed bottom action bar with hairline border + safe-area inset
  */
 import React from 'react';
 import {
   View,
   Text,
+  ScrollView,
   StyleSheet,
   Platform,
   StyleProp,
   ViewStyle,
+  type ScrollViewProps,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
   Extrapolation,
@@ -154,10 +158,6 @@ export function CollapsingScreen({
     ],
   }));
 
-  const hairlineStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.value, [28, 56], [0, 1], Extrapolation.CLAMP),
-  }));
-
   const largeHeaderStyle = useAnimatedStyle(() => ({
     opacity: interpolate(scrollY.value, [0, 52], [1, 0.25], Extrapolation.CLAMP),
   }));
@@ -165,19 +165,7 @@ export function CollapsingScreen({
   const leftNode = left ?? (showBack ? <BackButton onPress={onBack} /> : null);
 
   return (
-    <View style={[s.screen, { paddingTop: topPad }, style]}>
-      <View style={s.collapsingTopBar}>
-        {leftNode}
-        <Animated.Text
-          style={[s.compactTitle, s.titleFlex, compactTitleStyle]}
-          numberOfLines={1}
-        >
-          {title}
-        </Animated.Text>
-        {right}
-        <Animated.View style={[s.topBarHairline, hairlineStyle]} />
-      </View>
-
+    <View style={[s.screen, style]}>
       <Animated.ScrollView
         onScroll={scrollHandler}
         scrollEventThrottle={16}
@@ -185,7 +173,10 @@ export function CollapsingScreen({
         nestedScrollEnabled={nestedScrollEnabled}
         keyboardShouldPersistTaps={keyboardShouldPersistTaps}
         contentContainerStyle={[
-          { paddingBottom: Math.max(insets.bottom, 20) + spacing[6] },
+          {
+            paddingTop: topPad + 52 + 12,
+            paddingBottom: Math.max(insets.bottom, 20) + spacing[6],
+          },
           scrollContentStyle,
         ]}
       >
@@ -198,10 +189,81 @@ export function CollapsingScreen({
         </View>
       </Animated.ScrollView>
 
+      <View style={s.collapsingHeaderWrap} pointerEvents="box-none">
+        <View style={[s.collapsingTopBar, { paddingTop: topPad }]} pointerEvents="box-none">
+          {leftNode}
+          <Animated.Text
+            style={[s.compactTitle, s.titleFlex, compactTitleStyle]}
+            numberOfLines={1}
+          >
+            {title}
+          </Animated.Text>
+          {right}
+        </View>
+        <View style={s.headerFadeSkirt} pointerEvents="none">
+          <LinearGradient
+            colors={[
+              '#FFFFFF',
+              'rgba(255, 255, 255, 0.84)',
+              'rgba(255, 255, 255, 0.36)',
+              'rgba(255, 255, 255, 0)',
+            ]}
+            locations={[0, 0.32, 0.68, 1]}
+            style={StyleSheet.absoluteFillObject}
+          />
+        </View>
+      </View>
+
       {footer}
     </View>
   );
 }
+
+export type FadeScrollViewProps = ScrollViewProps & {
+  fadeTop?: boolean;
+  fadeHeight?: number;
+  containerStyle?: StyleProp<ViewStyle>;
+};
+
+export const FadeScrollView = React.forwardRef<ScrollView, FadeScrollViewProps>(
+  function FadeScrollView(
+    {
+      fadeTop = true,
+      fadeHeight = 24,
+      containerStyle,
+      showsVerticalScrollIndicator = false,
+      children,
+      ...rest
+    },
+    ref,
+  ) {
+    return (
+      <View style={[s.fadeScrollWrap, containerStyle]}>
+        <ScrollView
+          ref={ref}
+          showsVerticalScrollIndicator={showsVerticalScrollIndicator}
+          {...rest}
+        >
+          {children}
+        </ScrollView>
+        {fadeTop && (
+          <View style={[s.headerFadeOverlay, { height: fadeHeight }]} pointerEvents="none">
+            <LinearGradient
+              colors={[
+                '#FFFFFF',
+                'rgba(255, 255, 255, 0.84)',
+                'rgba(255, 255, 255, 0.36)',
+                'rgba(255, 255, 255, 0)',
+              ]}
+              locations={[0, 0.32, 0.68, 1]}
+              style={StyleSheet.absoluteFillObject}
+            />
+          </View>
+        )}
+      </View>
+    );
+  },
+);
 
 type BottomActionBarProps = {
   children: React.ReactNode;
@@ -259,6 +321,13 @@ const s = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
   },
+  collapsingHeaderWrap: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 10,
+  },
   collapsingTopBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -267,15 +336,21 @@ const s = StyleSheet.create({
     paddingHorizontal: spacing[5],
     paddingBottom: spacing[2],
     backgroundColor: C.bg,
-    zIndex: 10,
   },
-  topBarHairline: {
+  headerFadeSkirt: {
+    width: '100%',
+    height: 24,
+  },
+  fadeScrollWrap: {
+    flex: 1,
+    position: 'relative',
+  },
+  headerFadeOverlay: {
     position: 'absolute',
+    top: 0,
     left: 0,
     right: 0,
-    bottom: 0,
-    height: 1,
-    backgroundColor: C.line,
+    zIndex: 10,
   },
   collapsingInner: {
     width: '100%',

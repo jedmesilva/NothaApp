@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  ScrollView,
   ActivityIndicator,
   StyleSheet,
   Platform,
@@ -12,7 +11,7 @@ import { ChevronUp, ChevronDown, Info, Check, HelpCircle } from 'lucide-react-na
 import { router, useLocalSearchParams } from 'expo-router';
 import { CICLO_META, formatBRL, addDays, formatData, formatDataShort } from '@/data/loans';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { BackButton, StatusBadge, PoolBar, DetailGrid, InstallmentBadge, AlertBanner, DetailLabel, ScalePressable } from '@/components/ds';
+import { BackButton, FadeScrollView, StatusBadge, PoolBar, DetailGrid, InstallmentBadge, AlertBanner, DetailLabel, ScalePressable } from '@/components/ds';
 import { PaymentProgress } from '@/components/PaymentProgress';
 import { OfferPaymentHint } from '@/components/OfferPaymentHint';
 import type { LoanStatus } from '@/components/ds';
@@ -103,7 +102,7 @@ export default function EmprestimoDetalheScreen() {
         <Text style={s.title}>Detalhes do empréstimo</Text>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 48 }}>
+      <FadeScrollView contentContainerStyle={{ paddingBottom: 48 }}>
         {/* Alerta de atraso */}
         {parcelasAtrasadas.length > 0 && maisAntiga && (
           <AlertBanner
@@ -288,7 +287,7 @@ export default function EmprestimoDetalheScreen() {
           <HelpCircle size={16} color={C.inkSoft} strokeWidth={2} />
           <Text style={s.helpText}>Precisa de ajuda com esse empréstimo?</Text>
         </ScalePressable>
-      </ScrollView>
+      </FadeScrollView>
 
     </View>
   );

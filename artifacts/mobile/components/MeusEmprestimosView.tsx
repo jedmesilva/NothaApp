@@ -13,6 +13,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { LoanCard } from '@/components/LoanCard';
 import { SearchBar } from '@/components/SearchBar';
 import { useLoans } from '@/hooks/useLoans';
+import { useTabContentInsets } from '@/contexts/AreaContext';
 import type { Emprestimo } from '@/data/loans';
 
 const FILTERS = [
@@ -58,6 +59,7 @@ function groupByDay(loans: Emprestimo[]): Group[] {
 }
 
 export default function MeusEmprestimosView() {
+  const { contentTopInset, contentBottomInset } = useTabContentInsets();
   const [busca, setBusca]               = useState('');
   const [activeFilter, setActiveFilter] = useState('todos');
   const [draftFilter, setDraftFilter]   = useState('todos');
@@ -83,7 +85,10 @@ export default function MeusEmprestimosView() {
     <View style={st.container}>
       <ScrollView
         style={st.scroll}
-        contentContainerStyle={st.scrollContent}
+        contentContainerStyle={[
+          st.scrollContent,
+          { paddingTop: contentTopInset, paddingBottom: contentBottomInset },
+        ]}
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled
       >

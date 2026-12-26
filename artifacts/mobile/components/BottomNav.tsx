@@ -1,14 +1,16 @@
 import React from 'react';
-import { View, StyleSheet, Platform } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import Animated, {
   Extrapolation,
   interpolate,
   useAnimatedStyle,
 } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Home, FileText, Wallet, Tag } from 'lucide-react-native';
 import {
+  TAB_CHROME_FADE,
   useArea,
+  useTabContentInsets,
   type CreditoTab,
   type InvestirTab,
 } from '@/contexts/AreaContext';
@@ -86,7 +88,7 @@ const INVESTIR_TABS: TabDef<InvestirTab>[] = [
 ];
 
 export default function BottomNav() {
-  const insets = useSafeAreaInsets();
+  const { bottomPad } = useTabContentInsets();
   const {
     area,
     creditoTab,
@@ -95,13 +97,6 @@ export default function BottomNav() {
     setCreditoTab,
     setInvestirTab,
   } = useArea();
-
-  const bottomPad =
-    Platform.OS === 'web'
-      ? 14
-      : insets.bottom > 0
-        ? insets.bottom + 6
-        : 14;
 
   const creditoStyle = useAnimatedStyle(() => ({
     opacity: interpolate(scrollProgress.value, [0, 0.45], [1, 0], Extrapolation.CLAMP),
@@ -122,62 +117,87 @@ export default function BottomNav() {
   }));
 
   return (
-    <View style={[s.footer, { paddingBottom: bottomPad }]}>
-      <View style={s.slot}>
-        <Animated.View
-          style={[s.cluster, creditoStyle]}
-          pointerEvents={area === 'credito' ? 'auto' : 'none'}
-        >
-          {CREDITO_TABS.map((tab) => {
-            const isActive = creditoTab === tab.id;
-            return (
-              <ScalePressable
-                key={tab.id}
-                variant="small"
-                style={[s.iconPill, isActive && s.iconPillActive]}
-                onPress={() => setCreditoTab(tab.id)}
-                accessibilityRole="tab"
-                accessibilityLabel={tab.label}
-                accessibilityState={{ selected: isActive }}
-                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-              >
-                {tab.renderIcon(isActive)}
-              </ScalePressable>
-            );
-          })}
-        </Animated.View>
+    <View style={s.wrapper} pointerEvents="box-none">
+      <View style={s.fadeWrap} pointerEvents="none">
+        <LinearGradient
+          colors={[
+            'rgba(255, 255, 255, 0)',
+            'rgba(255, 255, 255, 0.36)',
+            'rgba(255, 255, 255, 0.84)',
+            '#FFFFFF',
+          ]}
+          locations={[0, 0.32, 0.68, 1]}
+          style={StyleSheet.absoluteFillObject}
+        />
+      </View>
 
-        <Animated.View
-          style={[s.cluster, investirStyle]}
-          pointerEvents={area === 'investir' ? 'auto' : 'none'}
-        >
-          {INVESTIR_TABS.map((tab) => {
-            const isActive = investirTab === tab.id;
-            return (
-              <ScalePressable
-                key={tab.id}
-                variant="small"
-                style={[s.iconPill, isActive && s.iconPillActive]}
-                onPress={() => setInvestirTab(tab.id)}
-                accessibilityRole="tab"
-                accessibilityLabel={tab.label}
-                accessibilityState={{ selected: isActive }}
-                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-              >
-                {tab.renderIcon(isActive)}
-              </ScalePressable>
-            );
-          })}
-        </Animated.View>
+      <View style={[s.footer, { paddingBottom: bottomPad }]}>
+        <View style={s.slot}>
+          <Animated.View
+            style={[s.cluster, creditoStyle]}
+            pointerEvents={area === 'credito' ? 'auto' : 'none'}
+          >
+            {CREDITO_TABS.map((tab) => {
+              const isActive = creditoTab === tab.id;
+              return (
+                <ScalePressable
+                  key={tab.id}
+                  variant="small"
+                  style={[s.iconPill, isActive && s.iconPillActive]}
+                  onPress={() => setCreditoTab(tab.id)}
+                  accessibilityRole="tab"
+                  accessibilityLabel={tab.label}
+                  accessibilityState={{ selected: isActive }}
+                  hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                >
+                  {tab.renderIcon(isActive)}
+                </ScalePressable>
+              );
+            })}
+          </Animated.View>
+
+          <Animated.View
+            style={[s.cluster, investirStyle]}
+            pointerEvents={area === 'investir' ? 'auto' : 'none'}
+          >
+            {INVESTIR_TABS.map((tab) => {
+              const isActive = investirTab === tab.id;
+              return (
+                <ScalePressable
+                  key={tab.id}
+                  variant="small"
+                  style={[s.iconPill, isActive && s.iconPillActive]}
+                  onPress={() => setInvestirTab(tab.id)}
+                  accessibilityRole="tab"
+                  accessibilityLabel={tab.label}
+                  accessibilityState={{ selected: isActive }}
+                  hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                >
+                  {tab.renderIcon(isActive)}
+                </ScalePressable>
+              );
+            })}
+          </Animated.View>
+        </View>
       </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
+  wrapper: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    zIndex: 20,
+  },
+  fadeWrap: {
+    width: '100%',
+    height: TAB_CHROME_FADE,
+  },
   footer: {
     width: '100%',
-    flexShrink: 0,
     backgroundColor: C.bg,
     paddingTop: 10,
     paddingHorizontal: 16,

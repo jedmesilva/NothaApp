@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import {
   View, Text, StyleSheet,
-  TextInput, ScrollView, Animated,
+  TextInput, Animated,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, router } from 'expo-router';
@@ -17,6 +17,7 @@ import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme
 import {
   ScreenContainer,
   ScreenTopBar,
+  FadeScrollView,
   BottomActionBar,
   DarkCard,
   LightCard,
@@ -96,9 +97,8 @@ export default function SaquePixScreen() {
     <ScreenContainer>
       <ScreenTopBar title="Chave Pix" onBack={() => router.back()} />
 
-      <ScrollView
+      <FadeScrollView
         keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 110 + insets.bottom }}
       >
         <DarkCard style={s.valorCard}>
@@ -173,7 +173,7 @@ export default function SaquePixScreen() {
             </LightCard>
           </View>
         )}
-      </ScrollView>
+      </FadeScrollView>
 
       <BottomActionBar>
         <DarkButton

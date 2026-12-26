@@ -17,6 +17,7 @@ import { formatBRL } from '@/data/loans';
 import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
 import { DarkCard, LightCard, ThinBar, Chip, SectionTitle, Eyebrow, BigValue, ScalePressable } from '@/components/ds';
 import { useAuth } from '@/contexts/AuthContext';
+import { useTabContentInsets } from '@/contexts/AreaContext';
 import { useInvestorPositions } from '@/hooks/useInvestorPositions';
 import { useInvestorProfile, useActivateInvestorProfile } from '@/hooks/useInvestorProfile';
 import { useInvestorCashflows } from '@/hooks/useInvestorCashflows';
@@ -63,8 +64,7 @@ export default function CarteiraView() {
   const [dataInicio, setDataInicio] = useState('');
   const [dataFim, setDataFim]       = useState('');
   const { user } = useAuth();
-
-  const bottomPad = spacing[6];
+  const { contentTopInset, contentBottomInset } = useTabContentInsets();
 
   const handleChartLayout = useCallback((e: LayoutChangeEvent) => {
     const w = Math.floor(e.nativeEvent.layout.width);
@@ -264,7 +264,10 @@ export default function CarteiraView() {
       <ScrollView
         style={s.scroll}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[s.scrollContent, { paddingBottom: bottomPad }]}
+        contentContainerStyle={[
+          s.scrollContent,
+          { paddingTop: contentTopInset, paddingBottom: contentBottomInset },
+        ]}
         nestedScrollEnabled
       >
         <View style={s.innerContainer}>

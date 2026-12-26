@@ -2,7 +2,6 @@ import React from 'react';
 import {
   View,
   Text,
-  ScrollView,
   ActivityIndicator,
   StyleSheet,
   Platform,
@@ -11,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CICLO_META, addDays } from '@/data/loans';
 import { palette as C, fonts, fontSize, spacing } from '@/constants/theme';
-import { ScreenTopBar, Timeline } from '@/components/ds';
+import { ScreenTopBar, FadeScrollView, Timeline } from '@/components/ds';
 import type { TimelineEvent, TimelineSubEvent } from '@/components/ds';
 import { useLoan, mapLoan } from '@/hooks/useLoans';
 
@@ -84,13 +83,13 @@ export default function EmprestimoAtividadesScreen() {
       {/* Header */}
       <ScreenTopBar title="Atividades" onBack={() => router.back()} />
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 48 }}>
+      <FadeScrollView contentContainerStyle={{ paddingBottom: 48 }}>
 
         <View style={s.timelineWrap}>
           <Timeline events={timelineEvents} />
         </View>
 
-      </ScrollView>
+      </FadeScrollView>
     </View>
   );
 }

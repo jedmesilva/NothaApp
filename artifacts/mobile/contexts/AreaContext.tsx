@@ -1,5 +1,32 @@
 import React, { createContext, useContext, useState, useRef, useCallback } from 'react';
+import { Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import { layout, spacing } from '@/constants/theme';
+
+export const TAB_CHROME_FADE = 28;
+
+export function useTabContentInsets() {
+  const insets = useSafeAreaInsets();
+  const topPad = Platform.OS === 'web' ? 16 : Math.max(insets.top, 8) + 6;
+  const headerBarHeight = topPad + layout.headerButtonSize + spacing[2];
+  const bottomPad =
+    Platform.OS === 'web'
+      ? 14
+      : insets.bottom > 0
+        ? insets.bottom + 6
+        : 14;
+  const footerBarHeight = 10 + 44 + bottomPad;
+
+  return {
+    topPad,
+    bottomPad,
+    headerBarHeight,
+    footerBarHeight,
+    contentTopInset: headerBarHeight + 12,
+    contentBottomInset: footerBarHeight + TAB_CHROME_FADE + spacing[4],
+  };
+}
 
 export type Area = 'credito' | 'investir';
 export type CreditoTab = 'inicio' | 'emprestimos' | 'saldo';

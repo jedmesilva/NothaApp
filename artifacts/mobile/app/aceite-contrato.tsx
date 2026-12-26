@@ -2,7 +2,6 @@ import React from 'react';
 import {
   View,
   Text,
-  ScrollView,
   ActivityIndicator,
   Alert,
   StyleSheet,
@@ -12,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FileText, Download, ChevronRight } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { ScreenTopBar, InfoRows, ScalePressable } from '@/components/ds';
+import { ScreenTopBar, FadeScrollView, InfoRows, ScalePressable } from '@/components/ds';
 import { useCreateLoan } from '@/hooks/useLoans';
 import type { CreateLoanInput } from '@/hooks/useLoans';
 
@@ -103,9 +102,8 @@ export default function AceiteContratoScreen() {
       {/* Header */}
       <ScreenTopBar title="Revisar e confirmar" onBack={() => router.back()} />
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 110 + insets.bottom }}
+      <FadeScrollView
+        contentContainerStyle={{ paddingTop: spacing[4], paddingBottom: 110 + insets.bottom }}
       >
         {/* ── Resumo ── */}
         <View style={s.section}>
@@ -176,7 +174,7 @@ export default function AceiteContratoScreen() {
             </ScalePressable>
           </View>
         </View>
-      </ScrollView>
+      </FadeScrollView>
 
       {/* Fixed CTA */}
       <View style={[s.ctaBar, { paddingBottom: Math.max(insets.bottom, 18) }]}>

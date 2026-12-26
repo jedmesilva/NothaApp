@@ -510,13 +510,11 @@ export default function TabLayout() {
 
   return (
     <View style={s.root} onLayout={handleContainerLayout}>
-      {/* Camada principal (Header + Pager Crédito/Investimento + Footer) com paralax */}
+      {/* Camada principal (Pager Crédito/Investimento + Header/Footer com gradiente) com paralax */}
       <Animated.View
         style={[s.mainLayer, mainParallaxStyle]}
         pointerEvents={openPanelState === 'none' ? 'auto' : 'none'}
       >
-        <GlobalHeader />
-
         <GestureDetector gesture={pagerGesture}>
           <View style={s.pagerWrap}>
             <Animated.View style={[s.pagerTrack, { width: pageWidth * 2 }, pagerTrackStyle]}>
@@ -552,6 +550,7 @@ export default function TabLayout() {
           </View>
         </GestureDetector>
 
+        <GlobalHeader />
         <BottomNav />
       </Animated.View>
 

@@ -13,6 +13,7 @@ import { PoolBar, PoolLegend, Chip, ModalSheet, DarkButton, GhostButton, Eyebrow
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SearchBar } from '@/components/SearchBar';
 import { useToast } from '@/contexts/ToastContext';
+import { useTabContentInsets } from '@/contexts/AreaContext';
 import { useAdjustedAmounts } from '@/contexts/AdjustedAmountsContext';
 import { OfferMetricsBlock } from '@/components/OfferMetricsBlock';
 import { OfferPaymentHint } from '@/components/OfferPaymentHint';
@@ -36,8 +37,7 @@ const CICLO_KEY: Record<string, string> = {
 
 export default function OfertasView() {
   const { showToast } = useToast();
-  const insets = useSafeAreaInsets();
-  const bottomPad = spacing[6];
+  const { contentTopInset, contentBottomInset } = useTabContentInsets();
 
   const [classificacaoFilter, setClassificacaoFilter] = useState('todos');
   const [cicloFilter,         setCicloFilter]         = useState('todos');
@@ -122,7 +122,10 @@ export default function OfertasView() {
     <View style={s.screen}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[s.list, { paddingBottom: bottomPad }]}
+        contentContainerStyle={[
+          s.list,
+          { paddingTop: contentTopInset, paddingBottom: contentBottomInset },
+        ]}
         nestedScrollEnabled
       >
         <View style={s.innerContainer}>

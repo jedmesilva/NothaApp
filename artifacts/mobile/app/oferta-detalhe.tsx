@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  ScrollView,
   StyleSheet,
   ActivityIndicator,
   Platform,
@@ -16,7 +15,7 @@ import { useAdjustedAmounts } from '@/contexts/AdjustedAmountsContext';
 import { CICLO_META, formatBRL, addDays, formatData, formatDataComAno } from '@/data/loans';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import {
-  BackButton, StatusBadge, PoolBar, PoolLegend, DetailGrid,
+  BackButton, FadeScrollView, StatusBadge, PoolBar, PoolLegend, DetailGrid,
   InstallmentBadge, AlertBanner, GhostButton,
   Eyebrow, DetailLabel, ScreenTitle, SectionTitle, ScalePressable,
 } from '@/components/ds';
@@ -211,7 +210,7 @@ export default function OfertaDetalheScreen() {
         <ScreenTitle>Detalhes da oferta</ScreenTitle>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: !aceitou ? footerHeight + 16 : 48 }}>
+      <FadeScrollView contentContainerStyle={{ paddingBottom: !aceitou ? footerHeight + 16 : 48 }}>
 
         {/* ── Hero dark card ── */}
         <View style={s.heroCard}>
@@ -370,7 +369,7 @@ export default function OfertaDetalheScreen() {
           style={{ marginHorizontal: spacing[4], marginTop: spacing[3] }}
         />
 
-      </ScrollView>
+      </FadeScrollView>
 
       {/* ── Footer fixo: aceitar oferta ── */}
       {!aceitou && (

@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import {
-  View, Text, StyleSheet, Platform, ScrollView, Clipboard,
+  View, Text, StyleSheet, Platform, Clipboard,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ArrowDownCircle, Mail, Check, Copy } from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { ScreenTopBar, ScalePressable } from '@/components/ds';
+import { ScreenTopBar, FadeScrollView, ScalePressable } from '@/components/ds';
 
 // Dados fixos da conta (em produção: API)
 const CHAVE_PIX     = 'notha@financeiro.com.br';
@@ -79,7 +79,7 @@ export default function DepositarScreen() {
       {/* Header */}
       <ScreenTopBar title="Depositar" onBack={() => router.back()} />
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
+      <FadeScrollView contentContainerStyle={{ paddingBottom: 40 }}>
         {/* Instrução */}
         <View style={s.instrucaoCard}>
           <View style={s.instrucaoIcon}>
@@ -137,7 +137,7 @@ export default function DepositarScreen() {
           <FavorecidoRow label="CNPJ" value={CNPJ_FAVORECIDO} />
           <FavorecidoRow label="Banco" value={BANCO_FAVORECIDO} last />
         </View>
-      </ScrollView>
+      </FadeScrollView>
     </View>
   );
 }

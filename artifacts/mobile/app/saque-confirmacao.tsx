@@ -1,6 +1,6 @@
 import React, { useState, useRef, useMemo } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, Animated, ActivityIndicator,
+  View, Text, StyleSheet, Animated, ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, router } from 'expo-router';
@@ -17,6 +17,7 @@ import { palette as C, fonts, fontSize, spacing } from '@/constants/theme';
 import {
   ScreenContainer,
   ScreenTopBar,
+  FadeScrollView,
   BottomActionBar,
   DarkCard,
   LightCard,
@@ -106,8 +107,7 @@ export default function SaqueConfirmacaoScreen() {
     <ScreenContainer>
       <ScreenTopBar title="Confirmação" onBack={() => !loading && router.back()} />
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
+      <FadeScrollView
         contentContainerStyle={{ paddingBottom: 110 + insets.bottom }}
         pointerEvents={loading ? 'none' : 'auto'}
       >
@@ -163,7 +163,7 @@ export default function SaqueConfirmacaoScreen() {
           message="Verifique os dados antes de confirmar. Transferências Pix não podem ser canceladas após o envio."
           style={s.avisoBanner}
         />
-      </ScrollView>
+      </FadeScrollView>
 
       <BottomActionBar>
         <View style={s.ctaDouble}>

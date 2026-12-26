@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import {
   Clock,
@@ -13,6 +13,7 @@ import { palette as C, fontSize, radii, spacing } from '@/constants/theme';
 import {
   ScreenContainer,
   ScreenTopBar,
+  FadeScrollView,
   BottomActionBar,
   LightCard,
   SectionTitle,
@@ -111,7 +112,7 @@ export default function SaqueComprovanteScreen() {
         }
       />
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scrollContent}>
+      <FadeScrollView contentContainerStyle={s.scrollContent}>
         <LightCard style={s.statusCard}>
           <View style={[s.statusIcon, { backgroundColor: meta.iconBg }]}>
             <meta.Icon size={28} color={meta.iconColor} strokeWidth={2} />
@@ -152,7 +153,7 @@ export default function SaqueComprovanteScreen() {
             style={s.avisoBanner}
           />
         )}
-      </ScrollView>
+      </FadeScrollView>
 
       <BottomActionBar>
         {(status === 'recusada' || status === 'cancelada') ? (
@@ -174,7 +175,7 @@ export default function SaqueComprovanteScreen() {
 
 const s = StyleSheet.create({
   scrollContent: {
-    paddingTop: spacing[2],
+    paddingTop: spacing[4],
     paddingBottom: 40,
   },
   fecharBtn: {

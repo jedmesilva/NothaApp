@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  ScrollView,
   StyleSheet,
   ActivityIndicator,
   Platform,
@@ -16,7 +15,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { CICLO_META, formatBRL, addDays, formatData, formatDataComAno } from '@/data/loans';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import {
-  BackButton, StatusBadge, PoolBar, PoolLegend, DetailGrid,
+  BackButton, FadeScrollView, StatusBadge, PoolBar, PoolLegend, DetailGrid,
   InstallmentBadge, AlertBanner, GhostButton,
   Eyebrow, DetailLabel, ScreenTitle, SectionTitle, ScalePressable,
 } from '@/components/ds';
@@ -209,7 +208,7 @@ export default function AtivoDetalheScreen() {
         <ScreenTitle>Detalhes do ativo</ScreenTitle>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 48 }}>
+      <FadeScrollView contentContainerStyle={{ paddingBottom: 48 }}>
 
         {/* ── Alert: tomador em atraso ── */}
         {status === 'atrasado' && posicao.diasAtraso != null && (
@@ -435,7 +434,7 @@ export default function AtivoDetalheScreen() {
           style={{ marginHorizontal: spacing[4], marginTop: spacing[3] }}
         />
 
-      </ScrollView>
+      </FadeScrollView>
 
     </View>
   );

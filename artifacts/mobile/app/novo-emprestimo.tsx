@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Minus, Plus, Info } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { ScreenTopBar, InfoRows, ScalePressable } from '@/components/ds';
+import { ScreenTopBar, FadeScrollView, InfoRows, ScalePressable } from '@/components/ds';
 import ValueSlider from '@/components/ValueSlider';
 import StepSlider from '@/components/StepSlider';
 import { addDays, formatData } from '@/data/loans';
@@ -155,8 +155,7 @@ export default function NovoEmprestimoScreen() {
       {/* Header */}
       <ScreenTopBar title="Novo empréstimo" onBack={() => router.back()} />
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
+      <FadeScrollView
         contentContainerStyle={{ paddingBottom: 110 + insets.bottom }}
         keyboardShouldPersistTaps="handled"
       >
@@ -365,7 +364,7 @@ export default function NovoEmprestimoScreen() {
             />
           </View>
         </View>
-      </ScrollView>
+      </FadeScrollView>
 
       {/* Fixed CTA */}
       <View style={[s.ctaBar, { paddingBottom: Math.max(insets.bottom, 18) }]}>

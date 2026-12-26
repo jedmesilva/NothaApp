@@ -12,6 +12,7 @@ import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constan
 import { ActionRow, SectionTitle, Eyebrow } from '@/components/ds';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useWallet, TRANSACTION_LABELS, type WalletTransaction } from '@/hooks/useWallet';
+import { useTabContentInsets } from '@/contexts/AreaContext';
 
 function formatBRL(cents: number): string {
   return (cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -26,6 +27,7 @@ function txLabel(tx: WalletTransaction): string {
 }
 
 export default function SaldoView() {
+  const { contentTopInset, contentBottomInset } = useTabContentInsets();
   const { data, isLoading, isError } = useWallet();
 
   const balanceCents = data?.wallet.balanceCents ?? 0;
@@ -34,7 +36,10 @@ export default function SaldoView() {
   return (
     <ScrollView
       style={s.scroll}
-      contentContainerStyle={s.scrollContent}
+      contentContainerStyle={[
+        s.scrollContent,
+        { paddingTop: contentTopInset, paddingBottom: contentBottomInset },
+      ]}
       showsVerticalScrollIndicator={false}
       nestedScrollEnabled
     >

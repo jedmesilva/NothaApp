@@ -2,7 +2,6 @@ import React from 'react';
 import {
   View,
   Text,
-  ScrollView,
   StyleSheet,
   Platform,
   ActivityIndicator,
@@ -11,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MoreVertical, ArrowDown, ArrowUp, Plus } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { ScreenTopBar, ActionRow, SectionTitle, Eyebrow, ScalePressable } from '@/components/ds';
+import { ScreenTopBar, FadeScrollView, ActionRow, SectionTitle, Eyebrow, ScalePressable } from '@/components/ds';
 import { useToast } from '@/contexts/ToastContext';
 import { useWallet, TRANSACTION_LABELS, type WalletTransaction } from '@/hooks/useWallet';
 
@@ -55,7 +54,7 @@ export default function ContaScreen() {
         }
       />
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 28 }}>
+      <FadeScrollView contentContainerStyle={{ paddingTop: spacing[4], paddingBottom: Math.max(insets.bottom, 16) + 28 }}>
         {/* Saldo hero */}
         <View style={s.heroCard}>
           <Eyebrow context="dark">Disponível</Eyebrow>
@@ -111,7 +110,7 @@ export default function ContaScreen() {
             </View>
           ))}
         </View>
-      </ScrollView>
+      </FadeScrollView>
     </View>
   );
 }

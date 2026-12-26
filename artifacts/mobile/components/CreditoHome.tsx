@@ -10,7 +10,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TriangleAlert, CircleAlert } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
-import { useArea } from '@/contexts/AreaContext';
+import { useArea, useTabContentInsets } from '@/contexts/AreaContext';
 import { useWallet } from '@/hooks/useWallet';
 import { useLoans } from '@/hooks/useLoans';
 import { useBorrowerProfile } from '@/hooks/useBorrowerProfile';
@@ -45,11 +45,11 @@ export default function CreditoHome() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { setCreditoTab } = useArea();
+  const { contentTopInset, contentBottomInset } = useTabContentInsets();
   const { data: walletData, isLoading: walletLoading } = useWallet();
   const { data: borrowerData, isLoading: borrowerLoading } = useBorrowerProfile();
   const { data: allLoans } = useLoans();
 
-  const bottomPadCredito = spacing[6];
   const hoje = useMemo(() => new Date(), []);
 
   const borrowerProfile  = borrowerData?.profile ?? null;
@@ -99,7 +99,10 @@ export default function CreditoHome() {
   return (
     <ScrollView
       style={s.pageScroll}
-      contentContainerStyle={[s.pageScrollContent, { paddingBottom: bottomPadCredito }]}
+      contentContainerStyle={[
+        s.pageScrollContent,
+        { paddingTop: contentTopInset, paddingBottom: contentBottomInset },
+      ]}
       showsVerticalScrollIndicator={false}
       nestedScrollEnabled
     >

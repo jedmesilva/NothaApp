@@ -11,7 +11,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
-import { ScreenTopBar, ScalePressable } from '@/components/ds';
+import { ScreenTopBar, FadeScrollView, ScalePressable } from '@/components/ds';
 
 // ---------------------------------------------------------------------------
 // Contract content
@@ -93,9 +93,8 @@ export default function ContratoLeituraScreen() {
         <View style={[s.progressFill, { width: `${progresso}%` as any }]} />
       </View>
 
-      <ScrollView
+      <FadeScrollView
         ref={scrollRef}
-        showsVerticalScrollIndicator={false}
         onScroll={handleScroll}
         scrollEventThrottle={16}
         contentContainerStyle={[
@@ -110,7 +109,7 @@ export default function ContratoLeituraScreen() {
           </View>
         ))}
         <Text style={s.endMarker}>— fim do contrato —</Text>
-      </ScrollView>
+      </FadeScrollView>
 
       {/* Fixed CTA */}
       <View style={[s.ctaBar, { paddingBottom: Math.max(insets.bottom, 18) }]}>

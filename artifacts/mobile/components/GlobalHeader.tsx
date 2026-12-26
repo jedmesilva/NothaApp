@@ -12,9 +12,13 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Bell } from 'lucide-react-native';
-import { useArea } from '@/contexts/AreaContext';
+import {
+  TAB_CHROME_FADE,
+  useArea,
+  useTabContentInsets,
+} from '@/contexts/AreaContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
 import { ScalePressable } from '@/components/ds';
@@ -23,7 +27,7 @@ const TOGGLE_PADDING = 3;
 const TOGGLE_MAX_W = 264;
 
 export default function GlobalHeader() {
-  const insets = useSafeAreaInsets();
+  const { topPad } = useTabContentInsets();
   const { width: windowWidth } = useWindowDimensions();
   const { area, scrollProgress, scrollToArea, openPanel } = useArea();
   const { user } = useAuth();
@@ -39,7 +43,6 @@ export default function GlobalHeader() {
     }
   }, [pillWidthSV]);
 
-  const topPad = Platform.OS === 'web' ? 16 : Math.max(insets.top, 8) + 6;
   const userInitial = (user?.name?.trim()?.[0] ?? '?').toUpperCase();
 
   const switchArea = (tab: 'credito' | 'investir') => {
@@ -60,8 +63,9 @@ export default function GlobalHeader() {
   }));
 
   return (
-    <View style={[s.outer, { paddingTop: topPad }]}>
-      <View style={s.header}>
+    <View style={s.wrapper} pointerEvents="box-none">
+      <View style={[s.outer, { paddingTop: topPad }]} pointerEvents="box-none">
+        <View style={s.header} pointerEvents="box-none">
         {/* Avatar */}
         <ScalePressable
           variant="small"
@@ -74,7 +78,7 @@ export default function GlobalHeader() {
         </ScalePressable>
 
         {/* Centered Crédito / Investir toggle with live scroll-linked pill */}
-        <View style={s.tabSlot}>
+        <View style={s.tabSlot} pointerEvents="box-none">
           <View style={s.tabWrap} onLayout={handleToggleLayout}>
             <Animated.View style={[s.activePill, pillStyle]} pointerEvents="none" />
 
@@ -118,15 +122,40 @@ export default function GlobalHeader() {
           <Bell size={21} color={C.ink} strokeWidth={2} />
         </ScalePressable>
       </View>
+      </View>
+
+      <View style={s.fadeWrap} pointerEvents="none">
+        <LinearGradient
+          colors={[
+            '#FFFFFF',
+            'rgba(255, 255, 255, 0.84)',
+            'rgba(255, 255, 255, 0.36)',
+            'rgba(255, 255, 255, 0)',
+          ]}
+          locations={[0, 0.32, 0.68, 1]}
+          style={StyleSheet.absoluteFillObject}
+        />
+      </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
+  wrapper: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 20,
+  },
   outer: {
     width: '100%',
     backgroundColor: C.bg,
     paddingBottom: spacing[2],
+  },
+  fadeWrap: {
+    width: '100%',
+    height: TAB_CHROME_FADE,
   },
   header: {
     width: '100%',
