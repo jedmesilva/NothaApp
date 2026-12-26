@@ -101,20 +101,21 @@ export default function EmprestimoAjudaScreen() {
           <Text style={s.sectionLabel}>O que você precisa?</Text>
           <View style={s.optionsCard}>
             {mainOptions.map((opt, i) => (
-              <ScalePressable
-                key={opt.label}
-                style={[s.optionRow, i < mainOptions.length - 1 && s.optionBorder]}
-                onPress={opt.onPress}
-              >
-                <View style={s.optionIconWrap}>
-                  <opt.Icon size={18} color={C.ink} strokeWidth={2} />
-                </View>
-                <View style={s.optionText}>
-                  <Text style={s.optionLabel}>{opt.label}</Text>
-                  <Text style={s.optionDesc}>{opt.description}</Text>
-                </View>
-                <ChevronRight size={16} color={C.inkFaint} strokeWidth={2} />
-              </ScalePressable>
+              <View key={opt.label} style={i < mainOptions.length - 1 ? s.optionBorder : undefined}>
+                <ScalePressable
+                  style={s.optionRow}
+                  onPress={opt.onPress}
+                >
+                  <View style={s.optionIconWrap}>
+                    <opt.Icon size={18} color={C.ink} strokeWidth={2} />
+                  </View>
+                  <View style={s.optionText}>
+                    <Text style={s.optionLabel}>{opt.label}</Text>
+                    <Text style={s.optionDesc}>{opt.description}</Text>
+                  </View>
+                  <ChevronRight size={16} color={C.inkFaint} strokeWidth={2} />
+                </ScalePressable>
+              </View>
             ))}
           </View>
         </View>

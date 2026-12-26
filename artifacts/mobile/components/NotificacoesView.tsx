@@ -141,7 +141,7 @@ function NotifItem({
 
   return (
     <ScalePressable
-      style={[s.item, !item.lida && s.itemNaoLido]}
+      style={s.item}
       onPress={onPress}
     >
       <View style={[s.iconWrap, meta.urgente && s.iconWrapUrgente]}>
@@ -261,7 +261,7 @@ export default function NotificacoesView({ onBack, onNavigateTab }: Notificacoes
         renderItem={({ item, section, index }) => {
           const isLast = index === section.data.length - 1;
           return (
-            <View style={[s.itemWrap, isLast && s.itemWrapLast]}>
+            <View style={[s.itemWrap, !item.lida && s.itemNaoLido, isLast && s.itemWrapLast]}>
               <NotifItem
                 item={item}
                 onPress={() => handlePress(item)}
@@ -345,6 +345,7 @@ const s = StyleSheet.create({
     marginHorizontal: spacing[4],
     borderBottomWidth: 1,
     borderBottomColor: C.line,
+    backgroundColor: C.card,
   },
   itemWrapLast: {
     borderBottomWidth: 0,
@@ -357,7 +358,6 @@ const s = StyleSheet.create({
     gap: spacing[3],
     paddingVertical: 14,
     paddingHorizontal: spacing[4],
-    backgroundColor: C.card,
   },
   itemNaoLido: {
     backgroundColor: C.chipMuted,

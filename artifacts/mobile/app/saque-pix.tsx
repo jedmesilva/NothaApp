@@ -140,31 +140,35 @@ export default function SaquePixScreen() {
             <SectionTitle style={s.sectionLabel}>Recentes</SectionTitle>
             <LightCard style={s.historicoCard}>
               {chavesHistorico.map((item, idx) => (
-                <ScalePressable
+                <View
                   key={item.chave}
                   style={[
-                    s.historicoRow,
+                    s.historicoRowWrap,
                     idx === chavesHistorico.length - 1 && s.historicoRowLast,
                   ]}
-                  onPress={() => selecionarHistorico(item)}
                 >
-                  <View style={s.historicoIcon}>
-                    {item.tipo === 'Email' ? (
-                      <Mail size={15} color={C.ink} strokeWidth={2} />
-                    ) : item.tipo === 'Celular' ? (
-                      <Smartphone size={15} color={C.ink} strokeWidth={2} />
-                    ) : item.tipo === 'CPF' || item.tipo === 'CNPJ' ? (
-                      <User size={15} color={C.ink} strokeWidth={2} />
-                    ) : (
-                      <KeyRound size={15} color={C.ink} strokeWidth={2} />
-                    )}
-                  </View>
-                  <View style={s.historicoMeta}>
-                    <Text style={s.historicoLabel} numberOfLines={1}>{item.label}</Text>
-                    <BodyText size={fontSize.sm} color={C.inkFaint}>{item.tipo}</BodyText>
-                  </View>
-                  <ChevronRight size={16} color={C.inkFaint} strokeWidth={2} />
-                </ScalePressable>
+                  <ScalePressable
+                    style={s.historicoRow}
+                    onPress={() => selecionarHistorico(item)}
+                  >
+                    <View style={s.historicoIcon}>
+                      {item.tipo === 'Email' ? (
+                        <Mail size={15} color={C.ink} strokeWidth={2} />
+                      ) : item.tipo === 'Celular' ? (
+                        <Smartphone size={15} color={C.ink} strokeWidth={2} />
+                      ) : item.tipo === 'CPF' || item.tipo === 'CNPJ' ? (
+                        <User size={15} color={C.ink} strokeWidth={2} />
+                      ) : (
+                        <KeyRound size={15} color={C.ink} strokeWidth={2} />
+                      )}
+                    </View>
+                    <View style={s.historicoMeta}>
+                      <Text style={s.historicoLabel} numberOfLines={1}>{item.label}</Text>
+                      <BodyText size={fontSize.sm} color={C.inkFaint}>{item.tipo}</BodyText>
+                    </View>
+                    <ChevronRight size={16} color={C.inkFaint} strokeWidth={2} />
+                  </ScalePressable>
+                </View>
               ))}
             </LightCard>
           </View>
@@ -214,14 +218,16 @@ const s = StyleSheet.create({
     paddingHorizontal: spacing[4],
     paddingVertical: spacing[3],
   },
-  historicoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[3],
+  historicoRowWrap: {
     paddingBottom: 14,
     marginBottom: 14,
     borderBottomWidth: 1,
     borderBottomColor: C.line,
+  },
+  historicoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[3],
   },
   historicoRowLast: {
     borderBottomWidth: 0,

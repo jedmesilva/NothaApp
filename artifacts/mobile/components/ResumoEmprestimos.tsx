@@ -85,21 +85,23 @@ export function ResumoEmprestimos({
         </View>
 
         {emAnalise > 0 && (
-          <ScalePressable
-            style={s.analiseRow}
-            onPressIn={(e) => e.stopPropagation?.()}
-            onPress={(e) => {
-              e.stopPropagation?.();
-              (onVerAnalise ?? onAbrir)?.();
-            }}
-            accessibilityRole="button"
-          >
-            <Clock size={18} color={C.inkSoft} strokeWidth={2} />
-            <Text style={s.analiseText} numberOfLines={1}>
-              {emAnalise} {emAnalise === 1 ? 'pedido em análise' : 'pedidos em análise'}
-            </Text>
-            <ChevronRight size={18} color={C.inkSoft} strokeWidth={2} />
-          </ScalePressable>
+          <View style={s.analiseRowWrap}>
+            <ScalePressable
+              style={s.analiseRow}
+              onPressIn={(e) => e.stopPropagation?.()}
+              onPress={(e) => {
+                e.stopPropagation?.();
+                (onVerAnalise ?? onAbrir)?.();
+              }}
+              accessibilityRole="button"
+            >
+              <Clock size={18} color={C.inkSoft} strokeWidth={2} />
+              <Text style={s.analiseText} numberOfLines={1}>
+                {emAnalise} {emAnalise === 1 ? 'pedido em análise' : 'pedidos em análise'}
+              </Text>
+              <ChevronRight size={18} color={C.inkSoft} strokeWidth={2} />
+            </ScalePressable>
+          </View>
         )}
       </ScalePressable>
     );
@@ -196,21 +198,23 @@ export function ResumoEmprestimos({
 
       {/* Rodapé com pedidos em análise / captação */}
       {emAnalise > 0 && (
-        <ScalePressable
-          style={s.analiseRow}
-          onPressIn={(e) => e.stopPropagation?.()}
-          onPress={(e) => {
-            e.stopPropagation?.();
-            (onVerAnalise ?? onAbrir)?.();
-          }}
-          accessibilityRole="button"
-        >
-          <Clock size={18} color={C.inkSoft} strokeWidth={2} />
-          <Text style={s.analiseText} numberOfLines={1}>
-            {emAnalise} {emAnalise === 1 ? 'pedido em análise' : 'pedidos em análise'}
-          </Text>
-          <ChevronRight size={18} color={C.inkSoft} strokeWidth={2} />
-        </ScalePressable>
+        <View style={s.analiseRowWrap}>
+          <ScalePressable
+            style={s.analiseRow}
+            onPressIn={(e) => e.stopPropagation?.()}
+            onPress={(e) => {
+              e.stopPropagation?.();
+              (onVerAnalise ?? onAbrir)?.();
+            }}
+            accessibilityRole="button"
+          >
+            <Clock size={18} color={C.inkSoft} strokeWidth={2} />
+            <Text style={s.analiseText} numberOfLines={1}>
+              {emAnalise} {emAnalise === 1 ? 'pedido em análise' : 'pedidos em análise'}
+            </Text>
+            <ChevronRight size={18} color={C.inkSoft} strokeWidth={2} />
+          </ScalePressable>
+        </View>
       )}
     </ScalePressable>
   );
@@ -365,14 +369,16 @@ const s = StyleSheet.create({
   ctaTextOutlined: {
     color: C.ink,
   },
+  analiseRowWrap: {
+    borderTopWidth: 1,
+    borderTopColor: C.line,
+  },
   analiseRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     minHeight: 56,
     paddingHorizontal: 20,
-    borderTopWidth: 1,
-    borderTopColor: C.line,
   },
   analiseText: {
     flex: 1,

@@ -91,23 +91,21 @@ export function MenuGroupCard({ title, items, style }: MenuGroupCardProps) {
             </>
           );
 
-          if (!interactive) {
-            return (
-              <View key={item.id} style={[s.row, idx > 0 && s.rowBorder]}>
-                {content}
-              </View>
-            );
-          }
-
           return (
-            <ScalePressable
-              key={item.id}
-              style={[s.row, idx > 0 && s.rowBorder]}
-              onPress={item.onPress}
-              accessibilityRole="button"
-            >
-              {content}
-            </ScalePressable>
+            <React.Fragment key={item.id}>
+              {idx > 0 && <View style={s.rowBorder} />}
+              {interactive ? (
+                <ScalePressable
+                  style={s.row}
+                  onPress={item.onPress}
+                  accessibilityRole="button"
+                >
+                  {content}
+                </ScalePressable>
+              ) : (
+                <View style={s.row}>{content}</View>
+              )}
+            </React.Fragment>
           );
         })}
       </View>
