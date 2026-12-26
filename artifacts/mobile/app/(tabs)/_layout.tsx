@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useEffect, useLayoutEffect } from 'react';
+import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import {
   View,
   StyleSheet,
@@ -7,15 +7,18 @@ import {
   LayoutChangeEvent,
   useWindowDimensions,
   Platform,
+  BackHandler,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Slot, router, usePathname, useFocusEffect } from 'expo-router';
+import { Slot, usePathname, useFocusEffect } from 'expo-router';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   useSharedValue,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   interpolate,
   Extrapolation,
+  withTiming,
+  Easing,
   runOnJS,
 } from 'react-native-reanimated';
 import GlobalHeader from '@/components/GlobalHeader';
@@ -26,49 +29,51 @@ import OfertasView from '@/components/OfertasView';
 import MenuView from '@/components/MenuView';
 import NotificacoesView from '@/components/NotificacoesView';
 import { useArea, type Area, type InvestirTab, type SidePanel } from '@/contexts/AreaContext';
-import { palette as C, layout, spacing } from '@/constants/theme';
+import { palette as C } from '@/constants/theme';
 
-const PAGE_MENU = 0;
-const PAGE_CREDITO = 1;
-const PAGE_INVESTIR = 2;
-const PAGE_NOTIFICACOES = 3;
-const TOTAL_PAGES = 4;
+const PARALLAX_FACTOR = 0.3;
+const MAX_OVERLAY_OPACITY = 0.16;
+const SNAP_RATIO = 0.28;
+const VELOCITY_THRESHOLD = 450;
+const OPEN_DURATION = 260;
+const CLOSE_DURATION = 230;
+const EASE_OUT_CUBIC = Easing.out(Easing.cubic);
 
-type PageIndex = 0 | 1 | 2 | 3;
+type ActivePanel = 'none' | SidePanel;
 
 export default function TabLayout() {
   const { width: windowWidth } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const {
     area,
     investirTab,
     scrollProgress,
+    isGestureLocked,
     commitArea,
     setInvestirTab,
     registerScrollTo,
     registerOpenPanel,
   } = useArea();
 
-  const initialTopPad = Platform.OS === 'web' ? 16 : Math.max(insets.top, 8) + 6;
-  const estimatedHeaderH = initialTopPad + layout.headerButtonSize + spacing[2];
-
   const [measuredWidth, setMeasuredWidth] = useState(0);
-  const [headerHeight, setHeaderHeight] = useState(estimatedHeaderH);
-  const [initialPositioned, setInitialPositioned] = useState(Platform.OS === 'ios');
+  const [openPanelState, setOpenPanelState] = useState<ActivePanel>('none');
+  const [hasVisitedOfertas, setHasVisitedOfertas] = useState(false);
 
   const pageWidth = measuredWidth > 0 ? measuredWidth : Math.round(windowWidth);
 
   const scrollRef = useRef<Animated.ScrollView>(null);
-  const activePageRef = useRef<PageIndex>(area === 'investir' ? PAGE_INVESTIR : PAGE_CREDITO);
   const areaRef = useRef<Area>(area);
   const pageWidthRef = useRef<number>(pageWidth);
   const pageWidthSV = useSharedValue<number>(pageWidth);
-  const pagerProgress = useSharedValue<number>(activePageRef.current);
   const isProgrammaticRef = useRef(false);
   const progTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const webSettleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [hasVisitedOfertas, setHasVisitedOfertas] = useState(false);
+
+  // Progresso real dos painéis sobrepostos (0 = fechado, 1 = aberto)
+  const menuProgress = useSharedValue(0);
+  const notifProgress = useSharedValue(0);
+  const edgeMode = useSharedValue<0 | 1 | -1>(0); // 1 = abrindo menu, -1 = abrindo notificações
+  const activePanelSV = useSharedValue<number>(0); // 0 = none, 1 = menu, -1 = notificacoes
 
   areaRef.current = area;
   pageWidthRef.current = pageWidth;
@@ -83,80 +88,94 @@ export default function TabLayout() {
     }
   }, [investirTab, hasVisitedOfertas]);
 
-  const scrollToPageIndex = useCallback((index: PageIndex, animated: boolean) => {
+  const setActivePanelJS = useCallback((panel: ActivePanel) => {
+    setOpenPanelState(panel);
+  }, []);
+
+  const animateMenuTo = useCallback((target: 0 | 1) => {
+    if (target === 1) {
+      notifProgress.value = 0;
+      activePanelSV.value = 1;
+      setOpenPanelState('menu');
+    } else {
+      activePanelSV.value = 0;
+    }
+    menuProgress.value = withTiming(
+      target,
+      { duration: target === 1 ? OPEN_DURATION : CLOSE_DURATION, easing: EASE_OUT_CUBIC },
+      (finished) => {
+        if (finished && target === 0) {
+          runOnJS(setActivePanelJS)('none');
+        }
+      },
+    );
+  }, [menuProgress, notifProgress, activePanelSV, setActivePanelJS]);
+
+  const animateNotifTo = useCallback((target: 0 | 1) => {
+    if (target === 1) {
+      menuProgress.value = 0;
+      activePanelSV.value = -1;
+      setOpenPanelState('notificacoes');
+    } else {
+      activePanelSV.value = 0;
+    }
+    notifProgress.value = withTiming(
+      target,
+      { duration: target === 1 ? OPEN_DURATION : CLOSE_DURATION, easing: EASE_OUT_CUBIC },
+      (finished) => {
+        if (finished && target === 0) {
+          runOnJS(setActivePanelJS)('none');
+        }
+      },
+    );
+  }, [menuProgress, notifProgress, activePanelSV, setActivePanelJS]);
+
+  const scrollToPage = useCallback((target: Area, animated: boolean) => {
     const w = pageWidthRef.current;
     if (w <= 0) return;
-
     if (progTimerRef.current) clearTimeout(progTimerRef.current);
     isProgrammaticRef.current = true;
-    activePageRef.current = index;
-
-    if (index === PAGE_CREDITO && areaRef.current !== 'credito') {
-      commitArea('credito');
-    } else if (index === PAGE_INVESTIR && areaRef.current !== 'investir') {
-      commitArea('investir');
-    }
-
     if (!animated) {
-      pagerProgress.value = index;
-      scrollProgress.value = index <= PAGE_CREDITO ? 0 : 1;
+      scrollProgress.value = target === 'investir' ? 1 : 0;
     }
-
-    scrollRef.current?.scrollTo({ x: index * w, animated });
+    scrollRef.current?.scrollTo({ x: target === 'investir' ? w : 0, animated });
     progTimerRef.current = setTimeout(() => {
       isProgrammaticRef.current = false;
     }, animated ? 450 : 60);
-  }, [commitArea, pagerProgress, scrollProgress]);
-
-  const scrollToArea = useCallback((target: Area, animated: boolean) => {
-    scrollToPageIndex(target === 'investir' ? PAGE_INVESTIR : PAGE_CREDITO, animated);
-  }, [scrollToPageIndex]);
-
-  // Posiciona imediatamente na página inicial (Crédito) sem flash do Menu
-  useLayoutEffect(() => {
-    if (pageWidth <= 0) return;
-    const x = activePageRef.current * pageWidth;
-    pagerProgress.value = activePageRef.current;
-    scrollProgress.value = activePageRef.current <= PAGE_CREDITO ? 0 : 1;
-    scrollRef.current?.scrollTo({ x, animated: false });
-    if (!initialPositioned) {
-      const id = requestAnimationFrame(() => {
-        scrollRef.current?.scrollTo({ x, animated: false });
-        setInitialPositioned(true);
-      });
-      return () => cancelAnimationFrame(id);
-    }
-  }, [pageWidth, initialPositioned, pagerProgress, scrollProgress]);
+  }, [scrollProgress]);
 
   const handleOpenPanel = useCallback((panel: SidePanel) => {
-    const cur = activePageRef.current;
     if (panel === 'menu') {
-      if (cur === PAGE_CREDITO) {
-        scrollToPageIndex(PAGE_MENU, true);
-      } else if (cur === PAGE_INVESTIR) {
-        // Evita passar por Crédito no meio — abre Menu direto pela esquerda
-        router.push('/menu' as any);
-      }
+      animateMenuTo(1);
     } else {
-      if (cur === PAGE_INVESTIR) {
-        scrollToPageIndex(PAGE_NOTIFICACOES, true);
-      } else if (cur === PAGE_CREDITO) {
-        // Evita passar por Investir no meio — abre Notificações direto pela direita
-        router.push('/notificacoes' as any);
-      }
+      animateNotifTo(1);
     }
-  }, [scrollToPageIndex]);
+  }, [animateMenuTo, animateNotifTo]);
 
   useEffect(() => {
     registerScrollTo((target) => {
-      scrollToArea(target, true);
+      scrollToPage(target, true);
     });
     registerOpenPanel(handleOpenPanel);
     return () => {
       if (progTimerRef.current) clearTimeout(progTimerRef.current);
       if (webSettleTimerRef.current) clearTimeout(webSettleTimerRef.current);
     };
-  }, [registerScrollTo, registerOpenPanel, scrollToArea, handleOpenPanel]);
+  }, [registerScrollTo, registerOpenPanel, scrollToPage, handleOpenPanel]);
+
+  // Botão físico "voltar" no Android fecha o painel aberto com animação
+  useEffect(() => {
+    if (openPanelState === 'none') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (openPanelState === 'menu') {
+        animateMenuTo(0);
+      } else {
+        animateNotifTo(0);
+      }
+      return true;
+    });
+    return () => sub.remove();
+  }, [openPanelState, animateMenuTo, animateNotifTo]);
 
   // Suporta deep links / notificações que navegam para /(tabs)/ofertas ou /(tabs)/carteira
   useEffect(() => {
@@ -164,26 +183,39 @@ export default function TabLayout() {
       setInvestirTab('ofertas');
       setHasVisitedOfertas(true);
       commitArea('investir');
-      scrollToPageIndex(PAGE_INVESTIR, false);
+      scrollToPage('investir', false);
     } else if (pathname.endsWith('/carteira')) {
       setInvestirTab('carteira');
       commitArea('investir');
-      scrollToPageIndex(PAGE_INVESTIR, false);
+      scrollToPage('investir', false);
     }
-  }, [pathname, setInvestirTab, commitArea, scrollToPageIndex]);
+  }, [pathname, setInvestirTab, commitArea, scrollToPage]);
 
-  // Ao voltar de telas internas (Perfil, Conta, detalhes), preserva a página ativa (Menu/Crédito/Investir/Notificações)
+  // Ao voltar de telas internas (Perfil, Conta, detalhes), preserva a aba e o painel aberto
   useFocusEffect(
     useCallback(() => {
-      const target = activePageRef.current;
-      pagerProgress.value = target;
-      scrollProgress.value = target <= PAGE_CREDITO ? 0 : 1;
+      const target = areaRef.current;
+      scrollProgress.value = target === 'investir' ? 1 : 0;
       const id = requestAnimationFrame(() => {
-        scrollToPageIndex(target, false);
+        scrollToPage(target, false);
       });
       return () => cancelAnimationFrame(id);
-    }, [scrollToPageIndex, pagerProgress, scrollProgress]),
+    }, [scrollToPage, scrollProgress]),
   );
+
+  // Mantém a página alinhada quando a largura muda (rotação/redimensionamento)
+  useEffect(() => {
+    if (pageWidth <= 0) return;
+    const id = requestAnimationFrame(() => {
+      const target = areaRef.current;
+      scrollProgress.value = target === 'investir' ? 1 : 0;
+      scrollRef.current?.scrollTo({
+        x: target === 'investir' ? pageWidth : 0,
+        animated: false,
+      });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [pageWidth, scrollProgress]);
 
   const handleContainerLayout = useCallback((e: LayoutChangeEvent) => {
     const nextW = Math.round(e.nativeEvent.layout.width);
@@ -192,47 +224,32 @@ export default function TabLayout() {
     }
   }, []);
 
-  const handleHeaderLayout = useCallback((e: LayoutChangeEvent) => {
-    const h = Math.round(e.nativeEvent.layout.height);
-    if (h > 0 && h !== headerHeight) {
-      setHeaderHeight(h);
-    }
-  }, [headerHeight]);
-
-  const syncPageFromOffset = useCallback((offsetX: number) => {
+  const syncAreaFromOffset = useCallback((offsetX: number) => {
     const w = pageWidthRef.current;
     if (w <= 0) return;
-    const raw = Math.round(offsetX / w);
-    const clamped = Math.max(0, Math.min(TOTAL_PAGES - 1, raw)) as PageIndex;
-    activePageRef.current = clamped;
-    pagerProgress.value = clamped;
-    scrollProgress.value = clamped <= PAGE_CREDITO ? 0 : 1;
-
-    if (clamped === PAGE_CREDITO && areaRef.current !== 'credito') {
-      commitArea('credito');
-    } else if (clamped === PAGE_INVESTIR && areaRef.current !== 'investir') {
-      commitArea('investir');
+    const index = Math.round(offsetX / w);
+    const nextArea: Area = index >= 1 ? 'investir' : 'credito';
+    scrollProgress.value = nextArea === 'investir' ? 1 : 0;
+    if (nextArea !== areaRef.current) {
+      commitArea(nextArea);
     }
-  }, [commitArea, pagerProgress, scrollProgress]);
+  }, [commitArea, scrollProgress]);
 
   const scheduleWebSettle = useCallback((offsetX: number) => {
     if (webSettleTimerRef.current) clearTimeout(webSettleTimerRef.current);
     webSettleTimerRef.current = setTimeout(() => {
       if (!isProgrammaticRef.current) {
-        syncPageFromOffset(offsetX);
+        syncAreaFromOffset(offsetX);
       }
     }, 120);
-  }, [syncPageFromOffset]);
+  }, [syncAreaFromOffset]);
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {
       const w = pageWidthSV.value;
       if (w > 0) {
-        const p = event.contentOffset.x / w;
-        const clampedP = p < 0 ? 0 : p > TOTAL_PAGES - 1 ? TOTAL_PAGES - 1 : p;
-        pagerProgress.value = clampedP;
-        const tabP = clampedP - PAGE_CREDITO;
-        scrollProgress.value = tabP < 0 ? 0 : tabP > 1 ? 1 : tabP;
+        const raw = event.contentOffset.x / w;
+        scrollProgress.value = raw < 0 ? 0 : raw > 1 ? 1 : raw;
         if (Platform.OS === 'web') {
           runOnJS(scheduleWebSettle)(event.contentOffset.x);
         }
@@ -245,99 +262,298 @@ export default function TabLayout() {
       isProgrammaticRef.current = false;
       if (progTimerRef.current) clearTimeout(progTimerRef.current);
     }
-    syncPageFromOffset(e.nativeEvent.contentOffset.x);
-  }, [syncPageFromOffset]);
+    syncAreaFromOffset(e.nativeEvent.contentOffset.x);
+  }, [syncAreaFromOffset]);
 
   const handleScrollEndDrag = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (Platform.OS === 'web') {
-      syncPageFromOffset(e.nativeEvent.contentOffset.x);
+      syncAreaFromOffset(e.nativeEvent.contentOffset.x);
     }
-  }, [syncPageFromOffset]);
+  }, [syncAreaFromOffset]);
 
   const handleNavigateFromNotifications = useCallback((targetArea: Area, tab?: InvestirTab) => {
     if (tab) {
       setInvestirTab(tab);
       if (tab === 'ofertas') setHasVisitedOfertas(true);
     }
-    scrollToArea(targetArea, true);
-  }, [setInvestirTab, scrollToArea]);
+    commitArea(targetArea);
+    scrollToPage(targetArea, false);
+    animateNotifTo(0);
+  }, [setInvestirTab, commitArea, scrollToPage, animateNotifTo]);
 
-  // GlobalHeader fica fixo entre Crédito (1) e Investir (2), e desliza junto
-  // com a tela quando Menu (0) entra pela esquerda ou Notificações (3) entra pela direita.
-  const headerAnimatedStyle = useAnimatedStyle(() => {
+  // ── Gesto para ABRIR Menu (arrastar direita em Crédito) e Notificações (arrastar esquerda em Investimento) ──
+  const nativeScrollGesture = useMemo(() => Gesture.Native(), []);
+
+  const edgeOpenGesture = useMemo(
+    () =>
+      Gesture.Pan()
+        .simultaneousWithExternalGesture(nativeScrollGesture)
+        .activeOffsetX([-10, 10])
+        .failOffsetY([-12, 12])
+        .onStart(() => {
+          'worklet';
+          if (isGestureLocked.value || activePanelSV.value !== 0) {
+            edgeMode.value = 0;
+            return;
+          }
+          if (scrollProgress.value <= 0.03) {
+            edgeMode.value = 1;
+          } else if (scrollProgress.value >= 0.97) {
+            edgeMode.value = -1;
+          } else {
+            edgeMode.value = 0;
+          }
+        })
+        .onUpdate((e) => {
+          'worklet';
+          if (isGestureLocked.value || activePanelSV.value !== 0) {
+            if (edgeMode.value === 1) menuProgress.value = 0;
+            if (edgeMode.value === -1) notifProgress.value = 0;
+            edgeMode.value = 0;
+            return;
+          }
+          const w = pageWidthSV.value;
+          if (w <= 0) return;
+
+          if (edgeMode.value === 1) {
+            if (e.translationX < -4 || scrollProgress.value > 0.04) {
+              edgeMode.value = 0;
+              menuProgress.value = withTiming(0, { duration: 150 });
+              return;
+            }
+            const next = e.translationX / w;
+            menuProgress.value = next < 0 ? 0 : next > 1 ? 1 : next;
+          } else if (edgeMode.value === -1) {
+            if (e.translationX > 4 || scrollProgress.value < 0.96) {
+              edgeMode.value = 0;
+              notifProgress.value = withTiming(0, { duration: 150 });
+              return;
+            }
+            const next = -e.translationX / w;
+            notifProgress.value = next < 0 ? 0 : next > 1 ? 1 : next;
+          }
+        })
+        .onEnd((e) => {
+          'worklet';
+          if (edgeMode.value === 1) {
+            const shouldOpen = menuProgress.value >= SNAP_RATIO || (e.velocityX > VELOCITY_THRESHOLD && menuProgress.value > 0.04);
+            if (shouldOpen) {
+              activePanelSV.value = 1;
+              runOnJS(setActivePanelJS)('menu');
+              menuProgress.value = withTiming(1, { duration: OPEN_DURATION, easing: EASE_OUT_CUBIC });
+            } else {
+              menuProgress.value = withTiming(0, { duration: CLOSE_DURATION, easing: EASE_OUT_CUBIC });
+            }
+          } else if (edgeMode.value === -1) {
+            const shouldOpen = notifProgress.value >= SNAP_RATIO || (e.velocityX < -VELOCITY_THRESHOLD && notifProgress.value > 0.04);
+            if (shouldOpen) {
+              activePanelSV.value = -1;
+              runOnJS(setActivePanelJS)('notificacoes');
+              notifProgress.value = withTiming(1, { duration: OPEN_DURATION, easing: EASE_OUT_CUBIC });
+            } else {
+              notifProgress.value = withTiming(0, { duration: CLOSE_DURATION, easing: EASE_OUT_CUBIC });
+            }
+          }
+          edgeMode.value = 0;
+        })
+        .onFinalize(() => {
+          'worklet';
+          if (edgeMode.value === 1 && activePanelSV.value !== 1) {
+            menuProgress.value = withTiming(0, { duration: CLOSE_DURATION, easing: EASE_OUT_CUBIC });
+          } else if (edgeMode.value === -1 && activePanelSV.value !== -1) {
+            notifProgress.value = withTiming(0, { duration: CLOSE_DURATION, easing: EASE_OUT_CUBIC });
+          }
+          edgeMode.value = 0;
+        }),
+    [
+      nativeScrollGesture,
+      isGestureLocked,
+      activePanelSV,
+      scrollProgress,
+      edgeMode,
+      pageWidthSV,
+      menuProgress,
+      notifProgress,
+      setActivePanelJS,
+    ],
+  );
+
+  // ── Gesto para FECHAR Menu (arrastar esquerda em cima do Menu) ──
+  const closeMenuGesture = useMemo(
+    () =>
+      Gesture.Pan()
+        .enabled(openPanelState === 'menu')
+        .activeOffsetX([-10, 10])
+        .failOffsetY([-12, 12])
+        .onUpdate((e) => {
+          'worklet';
+          const w = pageWidthSV.value;
+          if (w <= 0) return;
+          const next = 1 + e.translationX / w;
+          menuProgress.value = next < 0 ? 0 : next > 1 ? 1 : next;
+        })
+        .onEnd((e) => {
+          'worklet';
+          const shouldClose = menuProgress.value <= 1 - SNAP_RATIO || e.velocityX < -VELOCITY_THRESHOLD;
+          if (shouldClose) {
+            activePanelSV.value = 0;
+            menuProgress.value = withTiming(
+              0,
+              { duration: CLOSE_DURATION, easing: EASE_OUT_CUBIC },
+              (finished) => {
+                if (finished) runOnJS(setActivePanelJS)('none');
+              },
+            );
+          } else {
+            menuProgress.value = withTiming(1, { duration: OPEN_DURATION, easing: EASE_OUT_CUBIC });
+          }
+        }),
+    [openPanelState, pageWidthSV, menuProgress, activePanelSV, setActivePanelJS],
+  );
+
+  // ── Gesto para FECHAR Notificações (arrastar direita em cima das Notificações) ──
+  const closeNotifGesture = useMemo(
+    () =>
+      Gesture.Pan()
+        .enabled(openPanelState === 'notificacoes')
+        .activeOffsetX([-10, 10])
+        .failOffsetY([-12, 12])
+        .onUpdate((e) => {
+          'worklet';
+          const w = pageWidthSV.value;
+          if (w <= 0) return;
+          const next = 1 - e.translationX / w;
+          notifProgress.value = next < 0 ? 0 : next > 1 ? 1 : next;
+        })
+        .onEnd((e) => {
+          'worklet';
+          const shouldClose = notifProgress.value <= 1 - SNAP_RATIO || e.velocityX > VELOCITY_THRESHOLD;
+          if (shouldClose) {
+            activePanelSV.value = 0;
+            notifProgress.value = withTiming(
+              0,
+              { duration: CLOSE_DURATION, easing: EASE_OUT_CUBIC },
+              (finished) => {
+                if (finished) runOnJS(setActivePanelJS)('none');
+              },
+            );
+          } else {
+            notifProgress.value = withTiming(1, { duration: OPEN_DURATION, easing: EASE_OUT_CUBIC });
+          }
+        }),
+    [openPanelState, pageWidthSV, notifProgress, activePanelSV, setActivePanelJS],
+  );
+
+  // ── Animações paralax + overlay opaco (idênticas ao stack _layout.tsx) ──
+  const mainParallaxStyle = useAnimatedStyle(() => {
     const w = pageWidthSV.value;
-    const tx = interpolate(
-      pagerProgress.value,
-      [PAGE_MENU, PAGE_CREDITO, PAGE_INVESTIR, PAGE_NOTIFICACOES],
-      [w, 0, 0, -w],
-      Extrapolation.CLAMP,
-    );
+    const txMenu = menuProgress.value * (w * PARALLAX_FACTOR);
+    const txNotif = -notifProgress.value * (w * PARALLAX_FACTOR);
     return {
-      transform: [{ translateX: tx }],
+      transform: [{ translateX: txMenu + txNotif }],
+    };
+  });
+
+  const dimOverlayStyle = useAnimatedStyle(() => {
+    const p = Math.max(menuProgress.value, notifProgress.value);
+    return {
+      opacity: interpolate(p, [0, 1], [0, MAX_OVERLAY_OPACITY], Extrapolation.CLAMP),
+    };
+  });
+
+  const menuOverlayStyle = useAnimatedStyle(() => {
+    const w = pageWidthSV.value;
+    return {
+      transform: [{ translateX: interpolate(menuProgress.value, [0, 1], [-w, 0], Extrapolation.CLAMP) }],
+    };
+  });
+
+  const notifOverlayStyle = useAnimatedStyle(() => {
+    const w = pageWidthSV.value;
+    return {
+      transform: [{ translateX: interpolate(notifProgress.value, [0, 1], [w, 0], Extrapolation.CLAMP) }],
     };
   });
 
   return (
     <View style={s.root} onLayout={handleContainerLayout}>
-      <Animated.ScrollView
-        ref={scrollRef}
-        horizontal
-        pagingEnabled
-        snapToInterval={pageWidth}
-        snapToAlignment="start"
-        decelerationRate="fast"
-        disableIntervalMomentum
-        bounces={false}
-        overScrollMode="never"
-        nestedScrollEnabled
-        showsHorizontalScrollIndicator={false}
-        contentOffset={{ x: pageWidth * PAGE_CREDITO, y: 0 }}
-        onScroll={scrollHandler}
-        scrollEventThrottle={16}
-        onMomentumScrollEnd={handleMomentumScrollEnd}
-        onScrollEndDrag={handleScrollEndDrag}
-        style={[s.pager, !initialPositioned && s.hiddenUntilReady]}
-        contentContainerStyle={[s.pagerContent, { width: pageWidth * TOTAL_PAGES }]}
-      >
-        {/* Página 0: Menu real — surge da esquerda ao arrastar Crédito para a direita */}
-        <View style={[s.page, s.menuPage, { width: pageWidth }]}>
-          <MenuView onBack={() => scrollToPageIndex(PAGE_CREDITO, true)} />
-        </View>
-
-        {/* Página 1: Crédito */}
-        <View style={[s.page, { width: pageWidth, paddingTop: headerHeight }]}>
-          <CreditoHome />
-        </View>
-
-        {/* Página 2: Área Investir (Início + Ofertas + BottomNav deslizam juntos) */}
-        <View style={[s.page, { width: pageWidth, paddingTop: headerHeight }]}>
-          <View style={[s.tabPane, investirTab !== 'carteira' && s.hidden]}>
-            <CarteiraView />
-          </View>
-          {hasVisitedOfertas && (
-            <View style={[s.tabPane, investirTab !== 'ofertas' && s.hidden]}>
-              <OfertasView />
-            </View>
-          )}
-          <BottomNav />
-        </View>
-
-        {/* Página 3: Notificações real — surge da direita ao arrastar Investir para a esquerda */}
-        <View style={[s.page, s.notifPage, { width: pageWidth }]}>
-          <NotificacoesView
-            onBack={() => scrollToPageIndex(PAGE_INVESTIR, true)}
-            onNavigateTab={handleNavigateFromNotifications}
-          />
-        </View>
-      </Animated.ScrollView>
-
-      {/* Header global flutuante: fixo entre Crédito/Investir e sai junto ao abrir Menu ou Notificações */}
+      {/* Camada principal (Header + Pager Crédito/Investimento) com paralax */}
       <Animated.View
-        style={[s.headerOverlay, headerAnimatedStyle, !initialPositioned && s.hiddenUntilReady]}
-        onLayout={handleHeaderLayout}
+        style={[s.mainLayer, mainParallaxStyle]}
+        pointerEvents={openPanelState === 'none' ? 'auto' : 'none'}
       >
         <GlobalHeader />
+
+        <GestureDetector gesture={edgeOpenGesture}>
+          <View style={s.pagerWrap}>
+            <GestureDetector gesture={nativeScrollGesture}>
+              <Animated.ScrollView
+                ref={scrollRef}
+                horizontal
+                pagingEnabled
+                snapToInterval={pageWidth}
+                snapToAlignment="start"
+                decelerationRate="fast"
+                disableIntervalMomentum
+                bounces={false}
+                overScrollMode="never"
+                nestedScrollEnabled
+                showsHorizontalScrollIndicator={false}
+                onScroll={scrollHandler}
+                scrollEventThrottle={16}
+                onMomentumScrollEnd={handleMomentumScrollEnd}
+                onScrollEndDrag={handleScrollEndDrag}
+                style={s.pager}
+                contentContainerStyle={[s.pagerContent, { width: pageWidth * 2 }]}
+              >
+                {/* Página 1: Crédito */}
+                <View style={[s.page, { width: pageWidth }]}>
+                  <CreditoHome />
+                </View>
+
+                {/* Página 2: Investimento (Início + Ofertas + BottomNav deslizam juntos) */}
+                <View style={[s.page, { width: pageWidth }]}>
+                  <View style={[s.tabPane, investirTab !== 'carteira' && s.hidden]}>
+                    <CarteiraView />
+                  </View>
+                  {hasVisitedOfertas && (
+                    <View style={[s.tabPane, investirTab !== 'ofertas' && s.hidden]}>
+                      <OfertasView />
+                    </View>
+                  )}
+                  <BottomNav />
+                </View>
+              </Animated.ScrollView>
+            </GestureDetector>
+          </View>
+        </GestureDetector>
       </Animated.View>
+
+      {/* Overlay escuro progressivo sobre a tela de fundo */}
+      <Animated.View style={[s.dimOverlay, dimOverlayStyle]} pointerEvents="none" />
+
+      {/* Menu sobreposto (entra da esquerda com paralax) */}
+      <GestureDetector gesture={closeMenuGesture}>
+        <Animated.View
+          style={[s.panelOverlay, s.menuPanel, menuOverlayStyle]}
+          pointerEvents={openPanelState === 'menu' ? 'auto' : 'none'}
+        >
+          <MenuView onBack={() => animateMenuTo(0)} />
+        </Animated.View>
+      </GestureDetector>
+
+      {/* Notificações sobrepostas (entra da direita com paralax) */}
+      <GestureDetector gesture={closeNotifGesture}>
+        <Animated.View
+          style={[s.panelOverlay, s.notifPanel, notifOverlayStyle]}
+          pointerEvents={openPanelState === 'notificacoes' ? 'auto' : 'none'}
+        >
+          <NotificacoesView
+            onBack={() => animateNotifTo(0)}
+            onNavigateTab={handleNavigateFromNotifications}
+          />
+        </Animated.View>
+      </GestureDetector>
 
       {/* Mantém as rotas /(tabs), /(tabs)/ofertas e /(tabs)/carteira registradas no Expo Router (stubs retornam null) */}
       <Slot />
@@ -351,13 +567,20 @@ const s = StyleSheet.create({
     backgroundColor: C.bg,
     overflow: 'hidden',
   },
-  pager: {
+  mainLayer: {
     flex: 1,
     width: '100%',
     backgroundColor: C.bg,
   },
-  hiddenUntilReady: {
-    opacity: 0,
+  pagerWrap: {
+    flex: 1,
+    width: '100%',
+    backgroundColor: C.bg,
+    overflow: 'hidden',
+  },
+  pager: {
+    flex: 1,
+    width: '100%',
   },
   pagerContent: {
     flexDirection: 'row',
@@ -370,26 +593,29 @@ const s = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: C.bg,
   },
-  menuPage: {
-    borderRightWidth: 1,
-    borderRightColor: C.line,
-  },
-  notifPage: {
-    borderLeftWidth: 1,
-    borderLeftColor: C.line,
-  },
-  headerOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 10,
-  },
   tabPane: {
     flex: 1,
     width: '100%',
   },
   hidden: {
     display: 'none',
+  },
+  dimOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: '#000000',
+    zIndex: 10,
+  },
+  panelOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: C.bg,
+    zIndex: 20,
+  },
+  menuPanel: {
+    borderRightWidth: 1,
+    borderRightColor: C.line,
+  },
+  notifPanel: {
+    borderLeftWidth: 1,
+    borderLeftColor: C.line,
   },
 });
