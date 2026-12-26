@@ -72,16 +72,15 @@ export function ResumoEmprestimos({
               </View>
               <Text style={s.apoio}>Falta pagar</Text>
             </View>
-            <StatusBadge status="analise" />
-          </View>
-
-          <View style={[s.entre, s.totalRow]}>
-            <Text style={s.totalValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>
-              R$ 0
-            </Text>
             <ChevronRight size={20} color={C.ink} strokeWidth={2} />
           </View>
-          <Text style={s.apoio}>Nenhum empréstimo ativo</Text>
+
+          <View style={s.pendingTotalWrap}>
+            <Text style={s.pendingTotalValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+              R$ 0
+            </Text>
+            <Text style={s.apoio}>Nenhum empréstimo ativo</Text>
+          </View>
         </View>
 
         {emAnalise > 0 && (
@@ -154,7 +153,7 @@ export function ResumoEmprestimos({
       </View>
 
       {/* Caixa destacada da próxima parcela / parcela atrasada */}
-      <View style={[s.parcelaBox, { backgroundColor: fundo }]}>
+      <View style={[s.parcelaBox, { backgroundColor: fundo }, emAnalise > 0 && s.parcelaBoxWithFooter]}>
         <View style={s.parcelaRow}>
           <View style={s.calBox}>
             <Text style={[s.calMonth, { color: cor }]}>{mesCurto}</Text>
@@ -176,7 +175,7 @@ export function ResumoEmprestimos({
         <ScalePressable
           style={[
             s.ctaBtn,
-            status === 'emDia' ? s.ctaOutlined : s.ctaPrimary,
+            status === 'emDia' ? s.ctaSecondary : s.ctaPrimary,
           ]}
           onPressIn={(e) => e.stopPropagation?.()}
           onPress={(e) => {
@@ -188,7 +187,7 @@ export function ResumoEmprestimos({
           <Text
             style={[
               s.ctaText,
-              status === 'emDia' ? s.ctaTextOutlined : s.ctaTextPrimary,
+              status === 'emDia' ? s.ctaTextSecondary : s.ctaTextPrimary,
             ]}
           >
             {status === 'emDia' ? 'Antecipar parcela' : 'Pagar agora'}
@@ -292,11 +291,25 @@ const s = StyleSheet.create({
     color: C.ink,
     includeFontPadding: false,
   },
+  pendingTotalWrap: {
+    marginTop: 12,
+    gap: 2,
+  },
+  pendingTotalValue: {
+    fontFamily: fonts.semibold,
+    fontSize: fontSize['6xl'],
+    letterSpacing: -0.6,
+    color: C.ink,
+    includeFontPadding: false,
+  },
   parcelaBox: {
     marginHorizontal: 8,
     marginBottom: 8,
     padding: 14,
     borderRadius: 18,
+  },
+  parcelaBoxWithFooter: {
+    marginBottom: 12,
   },
   parcelaRow: {
     flexDirection: 'row',
@@ -312,17 +325,17 @@ const s = StyleSheet.create({
     flexShrink: 0,
   },
   calMonth: {
-    fontSize: 11.5,
+    fontSize: 11,
     fontFamily: fonts.bold,
     letterSpacing: 0.4,
     textTransform: 'uppercase',
     includeFontPadding: false,
   },
   calDay: {
-    fontSize: fontSize['4xl'],
+    fontSize: fontSize['3xl'],
     fontFamily: fonts.bold,
     color: C.ink,
-    marginTop: 2,
+    marginTop: 1,
     includeFontPadding: false,
   },
   parcelaTextCol: {
@@ -332,14 +345,14 @@ const s = StyleSheet.create({
   },
   parcelaValue: {
     fontSize: fontSize['4xl'],
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.bold,
     color: C.ink,
-    letterSpacing: -0.3,
+    letterSpacing: -0.4,
     includeFontPadding: false,
   },
   prazoText: {
     fontSize: fontSize['sm+'],
-    fontFamily: fonts.bold,
+    fontFamily: fonts.semibold,
     includeFontPadding: false,
   },
   ctaBtn: {
@@ -353,10 +366,8 @@ const s = StyleSheet.create({
   ctaPrimary: {
     backgroundColor: C.dark,
   },
-  ctaOutlined: {
+  ctaSecondary: {
     backgroundColor: C.card,
-    borderWidth: 1,
-    borderColor: C.line,
   },
   ctaText: {
     fontSize: fontSize['lg+'],
@@ -366,7 +377,7 @@ const s = StyleSheet.create({
   ctaTextPrimary: {
     color: '#ffffff',
   },
-  ctaTextOutlined: {
+  ctaTextSecondary: {
     color: C.ink,
   },
   analiseRowWrap: {
