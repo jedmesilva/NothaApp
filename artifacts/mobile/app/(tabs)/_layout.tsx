@@ -80,14 +80,15 @@ export default function TabLayout() {
   const webSettleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dragSettleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const focusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeSafetyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Último offset real do pager (usado para detectar parada no meio no Android)
+  // Último offset real do pager (atualizado exclusivamente pelo onScroll real)
   const lastOffsetXSV = useSharedValue(area === 'investir' ? pageWidth : 0);
 
   // Progresso real dos painéis sobrepostos (0 = fechado, 1 = aberto)
   const menuProgress = useSharedValue(0);
   const notifProgress = useSharedValue(0);
-  const edgeMode = useSharedValue<0 | 1 | -1>(0); // 1 = abrindo menu, -1 = abrindo notificações
+  const edgeMode = useSharedValue<0 | 1 | -1 | -2>(0); // 1 = abrindo menu, -1 = abrindo notif, -2 = bloqueado (indo para outra aba)
   const activePanelSV = useSharedValue<number>(0); // 0 = none, 1 = menu, -1 = notificacoes
 
   areaRef.current = area;
@@ -119,6 +120,13 @@ export default function TabLayout() {
     }
   }, []);
 
+  const clearCloseSafetyTimer = useCallback(() => {
+    if (closeSafetyTimerRef.current) {
+      clearTimeout(closeSafetyTimerRef.current);
+      closeSafetyTimerRef.current = null;
+    }
+  }, []);
+
   const scrollToPage = useCallback((target: Area, animated: boolean) => {
     const w = pageWidthRef.current;
     if (w <= 0) return;
@@ -126,7 +134,6 @@ export default function TabLayout() {
     clearDragSettle();
     isProgrammaticRef.current = true;
     const x = target === 'investir' ? w : 0;
-    lastOffsetXSV.value = x;
     if (!animated) {
       scrollProgress.value = target === 'investir' ? 1 : 0;
     }
@@ -134,7 +141,7 @@ export default function TabLayout() {
     progTimerRef.current = setTimeout(() => {
       isProgrammaticRef.current = false;
     }, animated ? 450 : 60);
-  }, [scrollProgress, lastOffsetXSV, clearDragSettle]);
+  }, [scrollProgress, clearDragSettle]);
 
   const snapPagerIfStranded = useCallback((animated: boolean) => {
     const w = pageWidthRef.current;
@@ -164,20 +171,37 @@ export default function TabLayout() {
   }, [clearDragSettle, snapPagerIfStranded]);
 
   const setActivePanelJS = useCallback((panel: ActivePanel) => {
+    clearCloseSafetyTimer();
+    if (panel === 'none') {
+      activePanelSV.value = 0;
+      menuProgress.value = 0;
+      notifProgress.value = 0;
+    }
     setOpenPanelState(panel);
     if (panel === 'none') {
-      schedulePagerSettle(40);
+      // Aguarda 1 frame para o ScrollView reativar scrollEnabled antes de realinhar se ficou preso no meio
+      requestAnimationFrame(() => {
+        snapPagerIfStranded(false);
+      });
     }
-  }, [schedulePagerSettle]);
+  }, [clearCloseSafetyTimer, activePanelSV, menuProgress, notifProgress, snapPagerIfStranded]);
+
+  const scheduleCloseSafety = useCallback(() => {
+    clearCloseSafetyTimer();
+    closeSafetyTimerRef.current = setTimeout(() => {
+      setActivePanelJS('none');
+    }, CLOSE_DURATION + 80);
+  }, [clearCloseSafetyTimer, setActivePanelJS]);
 
   const animateMenuTo = useCallback((target: 0 | 1) => {
+    clearCloseSafetyTimer();
     if (target === 1) {
       notifProgress.value = 0;
       activePanelSV.value = 1;
       snapPagerIfStranded(false);
       setOpenPanelState('menu');
     } else {
-      activePanelSV.value = 0;
+      scheduleCloseSafety();
     }
     menuProgress.value = withTiming(
       target,
@@ -188,16 +212,17 @@ export default function TabLayout() {
         }
       },
     );
-  }, [menuProgress, notifProgress, activePanelSV, setActivePanelJS, snapPagerIfStranded]);
+  }, [clearCloseSafetyTimer, menuProgress, notifProgress, activePanelSV, setActivePanelJS, snapPagerIfStranded, scheduleCloseSafety]);
 
   const animateNotifTo = useCallback((target: 0 | 1) => {
+    clearCloseSafetyTimer();
     if (target === 1) {
       menuProgress.value = 0;
       activePanelSV.value = -1;
       snapPagerIfStranded(false);
       setOpenPanelState('notificacoes');
     } else {
-      activePanelSV.value = 0;
+      scheduleCloseSafety();
     }
     notifProgress.value = withTiming(
       target,
@@ -208,7 +233,7 @@ export default function TabLayout() {
         }
       },
     );
-  }, [menuProgress, notifProgress, activePanelSV, setActivePanelJS, snapPagerIfStranded]);
+  }, [clearCloseSafetyTimer, menuProgress, notifProgress, activePanelSV, setActivePanelJS, snapPagerIfStranded, scheduleCloseSafety]);
 
   const handleOpenPanel = useCallback((panel: SidePanel) => {
     if (panel === 'menu') {
@@ -228,6 +253,7 @@ export default function TabLayout() {
       if (webSettleTimerRef.current) clearTimeout(webSettleTimerRef.current);
       if (dragSettleTimerRef.current) clearTimeout(dragSettleTimerRef.current);
       if (focusTimerRef.current) clearTimeout(focusTimerRef.current);
+      if (closeSafetyTimerRef.current) clearTimeout(closeSafetyTimerRef.current);
     };
   }, [registerScrollTo, registerOpenPanel, scrollToPage, handleOpenPanel]);
 
@@ -409,37 +435,45 @@ export default function TabLayout() {
   const edgeOpenGesture = useMemo(
     () =>
       Gesture.Pan()
+        .enabled(openPanelState === 'none')
         .simultaneousWithExternalGesture(nativeScrollGesture)
         .activeOffsetX([-10, 10])
         .failOffsetY([-12, 12])
         .onStart(() => {
           'worklet';
           if (isGestureLocked.value || activePanelSV.value !== 0) {
-            edgeMode.value = 0;
+            edgeMode.value = -2;
             return;
           }
-          if (scrollProgress.value <= 0.03) {
-            edgeMode.value = 1;
-          } else if (scrollProgress.value >= 0.97) {
-            edgeMode.value = -1;
-          } else {
-            edgeMode.value = 0;
-          }
+          edgeMode.value = 0;
         })
         .onUpdate((e) => {
           'worklet';
-          if (isGestureLocked.value || activePanelSV.value !== 0) {
+          if (isGestureLocked.value || activePanelSV.value !== 0 || edgeMode.value === -2) {
             if (edgeMode.value === 1) menuProgress.value = 0;
             if (edgeMode.value === -1) notifProgress.value = 0;
-            edgeMode.value = 0;
+            edgeMode.value = -2;
             return;
           }
           const w = pageWidthSV.value;
           if (w <= 0) return;
 
+          if (edgeMode.value === 0) {
+            if (scrollProgress.value <= 0.03 && e.translationX > 6) {
+              edgeMode.value = 1;
+            } else if (scrollProgress.value >= 0.97 && e.translationX < -6) {
+              edgeMode.value = -1;
+            } else if (Math.abs(e.translationX) > 6) {
+              edgeMode.value = -2;
+              return;
+            } else {
+              return;
+            }
+          }
+
           if (edgeMode.value === 1) {
             if (e.translationX < -4 || scrollProgress.value > 0.04) {
-              edgeMode.value = 0;
+              edgeMode.value = -2;
               menuProgress.value = withTiming(0, { duration: 150 });
               return;
             }
@@ -447,7 +481,7 @@ export default function TabLayout() {
             menuProgress.value = next < 0 ? 0 : next > 1 ? 1 : next;
           } else if (edgeMode.value === -1) {
             if (e.translationX > 4 || scrollProgress.value < 0.96) {
-              edgeMode.value = 0;
+              edgeMode.value = -2;
               notifProgress.value = withTiming(0, { duration: 150 });
               return;
             }
@@ -461,7 +495,6 @@ export default function TabLayout() {
             const shouldOpen = menuProgress.value >= SNAP_RATIO || (e.velocityX > VELOCITY_THRESHOLD && menuProgress.value > 0.04);
             if (shouldOpen) {
               activePanelSV.value = 1;
-              runOnJS(snapPagerIfStranded)(false);
               runOnJS(setActivePanelJS)('menu');
               menuProgress.value = withTiming(1, { duration: OPEN_DURATION, easing: EASE_OUT_CUBIC });
             } else {
@@ -471,7 +504,6 @@ export default function TabLayout() {
             const shouldOpen = notifProgress.value >= SNAP_RATIO || (e.velocityX < -VELOCITY_THRESHOLD && notifProgress.value > 0.04);
             if (shouldOpen) {
               activePanelSV.value = -1;
-              runOnJS(snapPagerIfStranded)(false);
               runOnJS(setActivePanelJS)('notificacoes');
               notifProgress.value = withTiming(1, { duration: OPEN_DURATION, easing: EASE_OUT_CUBIC });
             } else {
@@ -493,6 +525,7 @@ export default function TabLayout() {
           edgeMode.value = 0;
         }),
     [
+      openPanelState,
       nativeScrollGesture,
       isGestureLocked,
       activePanelSV,
@@ -502,7 +535,6 @@ export default function TabLayout() {
       menuProgress,
       notifProgress,
       setActivePanelJS,
-      snapPagerIfStranded,
       schedulePagerSettle,
     ],
   );
@@ -518,14 +550,14 @@ export default function TabLayout() {
           'worklet';
           const w = pageWidthSV.value;
           if (w <= 0) return;
-          const next = 1 + e.translationX / w;
+          const next = 1 + Math.min(0, e.translationX) / w;
           menuProgress.value = next < 0 ? 0 : next > 1 ? 1 : next;
         })
         .onEnd((e) => {
           'worklet';
           const shouldClose = menuProgress.value <= 1 - SNAP_RATIO || e.velocityX < -VELOCITY_THRESHOLD;
           if (shouldClose) {
-            activePanelSV.value = 0;
+            runOnJS(scheduleCloseSafety)();
             menuProgress.value = withTiming(
               0,
               { duration: CLOSE_DURATION, easing: EASE_OUT_CUBIC },
@@ -536,8 +568,14 @@ export default function TabLayout() {
           } else {
             menuProgress.value = withTiming(1, { duration: OPEN_DURATION, easing: EASE_OUT_CUBIC });
           }
+        })
+        .onFinalize((_e, success) => {
+          'worklet';
+          if (!success && activePanelSV.value === 1) {
+            menuProgress.value = withTiming(1, { duration: OPEN_DURATION, easing: EASE_OUT_CUBIC });
+          }
         }),
-    [openPanelState, pageWidthSV, menuProgress, activePanelSV, setActivePanelJS],
+    [openPanelState, pageWidthSV, menuProgress, activePanelSV, setActivePanelJS, scheduleCloseSafety],
   );
 
   // ── Gesto para FECHAR Notificações (arrastar direita em cima das Notificações) ──
@@ -551,14 +589,14 @@ export default function TabLayout() {
           'worklet';
           const w = pageWidthSV.value;
           if (w <= 0) return;
-          const next = 1 - e.translationX / w;
+          const next = 1 - Math.max(0, e.translationX) / w;
           notifProgress.value = next < 0 ? 0 : next > 1 ? 1 : next;
         })
         .onEnd((e) => {
           'worklet';
           const shouldClose = notifProgress.value <= 1 - SNAP_RATIO || e.velocityX > VELOCITY_THRESHOLD;
           if (shouldClose) {
-            activePanelSV.value = 0;
+            runOnJS(scheduleCloseSafety)();
             notifProgress.value = withTiming(
               0,
               { duration: CLOSE_DURATION, easing: EASE_OUT_CUBIC },
@@ -569,8 +607,14 @@ export default function TabLayout() {
           } else {
             notifProgress.value = withTiming(1, { duration: OPEN_DURATION, easing: EASE_OUT_CUBIC });
           }
+        })
+        .onFinalize((_e, success) => {
+          'worklet';
+          if (!success && activePanelSV.value === -1) {
+            notifProgress.value = withTiming(1, { duration: OPEN_DURATION, easing: EASE_OUT_CUBIC });
+          }
         }),
-    [openPanelState, pageWidthSV, notifProgress, activePanelSV, setActivePanelJS],
+    [openPanelState, pageWidthSV, notifProgress, activePanelSV, setActivePanelJS, scheduleCloseSafety],
   );
 
   // ── Animações paralax + overlay opaco (idênticas ao stack _layout.tsx) ──
@@ -620,6 +664,7 @@ export default function TabLayout() {
                 ref={scrollRef}
                 horizontal
                 pagingEnabled
+                scrollEnabled={openPanelState === 'none'}
                 decelerationRate="fast"
                 bounces={false}
                 overScrollMode="never"
@@ -636,7 +681,7 @@ export default function TabLayout() {
                   { width: pageWidth * 2, height: measuredHeight > 0 ? measuredHeight : '100%' },
                 ]}
               >
-                {/* Página 1: Crédito (Início + Meus empréstimos + Saldo + BottomNav) */}
+                {/* Página 1: Crédito (Início + Meus empréstimos + Saldo) */}
                 <View style={[s.page, { width: pageWidth, height: measuredHeight > 0 ? measuredHeight : '100%' }]}>
                   <View style={[s.tabPane, creditoTab !== 'inicio' && s.hidden]}>
                     <CreditoHome />
@@ -651,10 +696,9 @@ export default function TabLayout() {
                       <SaldoView />
                     </View>
                   )}
-                  <BottomNav mode="credito" />
                 </View>
 
-                {/* Página 2: Investimento (Início + Ofertas + BottomNav) */}
+                {/* Página 2: Investimento (Início + Ofertas) */}
                 <View style={[s.page, { width: pageWidth, height: measuredHeight > 0 ? measuredHeight : '100%' }]}>
                   <View style={[s.tabPane, investirTab !== 'carteira' && s.hidden]}>
                     <CarteiraView />
@@ -664,12 +708,13 @@ export default function TabLayout() {
                       <OfertasView />
                     </View>
                   )}
-                  <BottomNav mode="investir" />
                 </View>
               </Animated.ScrollView>
             </GestureDetector>
           </View>
         </GestureDetector>
+
+        <BottomNav />
       </Animated.View>
 
       {/* Overlay escuro progressivo sobre a tela de fundo */}
