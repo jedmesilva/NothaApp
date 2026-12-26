@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TextInput, StyleSheet, Platform, type StyleProp, type ViewStyle } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Platform, type StyleProp, type ViewStyle } from 'react-native';
 import { Search } from 'lucide-react-native';
 import { palette as C, fonts, fontSize, radii } from '@/constants/theme';
 
@@ -16,16 +16,23 @@ export function SearchBar({ value, onChangeText, placeholder = 'Buscar', style }
       <View style={s.iconWrap}>
         <Search size={18} color={C.inkFaint} strokeWidth={2} />
       </View>
-      <TextInput
-        style={s.input}
-        placeholder={placeholder}
-        placeholderTextColor={C.inkFaint}
-        selectionColor={C.ink}
-        value={value}
-        onChangeText={onChangeText}
-        multiline={false}
-        numberOfLines={1}
-      />
+      <View style={s.inputWrap}>
+        {value.length === 0 && (
+          <View style={s.placeholderWrap} pointerEvents="none">
+            <Text style={s.placeholderText} numberOfLines={1} ellipsizeMode="tail">
+              {placeholder}
+            </Text>
+          </View>
+        )}
+        <TextInput
+          style={s.input}
+          selectionColor={C.ink}
+          value={value}
+          onChangeText={onChangeText}
+          multiline={false}
+          accessibilityLabel={placeholder}
+        />
+      </View>
     </View>
   );
 }
@@ -41,6 +48,7 @@ const s = StyleSheet.create({
     backgroundColor: C.card,
     borderWidth: 1,
     borderColor: C.line,
+    overflow: 'hidden',
   },
   iconWrap: {
     width: 18,
@@ -49,9 +57,29 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  input: {
+  inputWrap: {
     flex: 1,
     minWidth: 0,
+    height: '100%',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  placeholderWrap: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
+  },
+  placeholderText: {
+    fontSize: fontSize.md,
+    color: C.inkFaint,
+    fontFamily: fonts.regular,
+    includeFontPadding: false,
+  },
+  input: {
+    width: '100%',
     height: '100%',
     fontSize: fontSize.md,
     color: C.ink,
