@@ -227,7 +227,7 @@ export default function LoginScreen() {
               {checking ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <ArrowRight size={20} color="#FFFFFF" strokeWidth={2} />
+                <ArrowRight size={21} color="#FFFFFF" strokeWidth={2} />
               )}
             </ScalePressable>
           </View>
@@ -338,7 +338,7 @@ const s = StyleSheet.create({
   },
   googleBtn: {
     marginTop: 26,
-    height: 54,
+    height: 60,
     borderRadius: 999,
     backgroundColor: '#000000',
     flexDirection: 'row',
@@ -373,9 +373,9 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    height: 54,
+    height: 60,
     paddingLeft: 20,
-    paddingRight: 7,
+    paddingRight: 6,
     borderWidth: 1,
     borderColor: BORDER_COLOR,
     borderRadius: 999,
@@ -408,9 +408,9 @@ const s = StyleSheet.create({
     outlineWidth: 0,
   } as any,
   sendBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     backgroundColor: BRAND_INK,
     alignItems: 'center',
     justifyContent: 'center',
@@ -425,7 +425,7 @@ const s = StyleSheet.create({
   },
   phoneBtn: {
     marginTop: 12,
-    height: 54,
+    height: 60,
     borderWidth: 1,
     borderColor: BORDER_COLOR,
     borderRadius: 999,
