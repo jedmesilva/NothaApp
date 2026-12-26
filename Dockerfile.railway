@@ -19,4 +19,4 @@ RUN npm run build:api
 ENV NODE_ENV=production
 EXPOSE 3000
 
-CMD ["sh", "-c", "if [ -n \"$DATABASE_URL\" ]; then for i in 1 2 3; do npm run db:push-force && break || sleep 2; done; fi && npm run start:api"]
+CMD ["npm", "run", "start:api"]
