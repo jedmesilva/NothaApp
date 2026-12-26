@@ -68,6 +68,11 @@ export default function TabLayout() {
   const isProgrammaticRef = useRef(false);
   const progTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const webSettleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dragSettleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const focusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Último offset real do pager (usado para detectar parada no meio no Android)
+  const lastOffsetXSV = useSharedValue(area === 'investir' ? pageWidth : 0);
 
   // Progresso real dos painéis sobrepostos (0 = fechado, 1 = aberto)
   const menuProgress = useSharedValue(0);
@@ -88,14 +93,69 @@ export default function TabLayout() {
     }
   }, [investirTab, hasVisitedOfertas]);
 
+  const clearDragSettle = useCallback(() => {
+    if (dragSettleTimerRef.current) {
+      clearTimeout(dragSettleTimerRef.current);
+      dragSettleTimerRef.current = null;
+    }
+  }, []);
+
+  const scrollToPage = useCallback((target: Area, animated: boolean) => {
+    const w = pageWidthRef.current;
+    if (w <= 0) return;
+    if (progTimerRef.current) clearTimeout(progTimerRef.current);
+    clearDragSettle();
+    isProgrammaticRef.current = true;
+    const x = target === 'investir' ? w : 0;
+    lastOffsetXSV.value = x;
+    if (!animated) {
+      scrollProgress.value = target === 'investir' ? 1 : 0;
+    }
+    scrollRef.current?.scrollTo({ x, animated });
+    progTimerRef.current = setTimeout(() => {
+      isProgrammaticRef.current = false;
+    }, animated ? 450 : 60);
+  }, [scrollProgress, lastOffsetXSV, clearDragSettle]);
+
+  const snapPagerIfStranded = useCallback((animated: boolean) => {
+    const w = pageWidthRef.current;
+    if (w <= 0) return;
+    const offsetX = lastOffsetXSV.value;
+    const raw = offsetX / w;
+    const nearest: Area = raw >= 0.5 ? 'investir' : 'credito';
+    const distFromPage = Math.abs(raw - (nearest === 'investir' ? 1 : 0));
+    if (distFromPage > 0.01) {
+      if (nearest !== areaRef.current) {
+        commitArea(nearest);
+      }
+      scrollToPage(nearest, animated);
+    } else if (nearest !== areaRef.current) {
+      commitArea(nearest);
+      scrollProgress.value = nearest === 'investir' ? 1 : 0;
+    }
+  }, [lastOffsetXSV, commitArea, scrollToPage, scrollProgress]);
+
+  const schedulePagerSettle = useCallback((delayMs = 140) => {
+    clearDragSettle();
+    dragSettleTimerRef.current = setTimeout(() => {
+      if (!isProgrammaticRef.current) {
+        snapPagerIfStranded(true);
+      }
+    }, delayMs);
+  }, [clearDragSettle, snapPagerIfStranded]);
+
   const setActivePanelJS = useCallback((panel: ActivePanel) => {
     setOpenPanelState(panel);
-  }, []);
+    if (panel === 'none') {
+      schedulePagerSettle(40);
+    }
+  }, [schedulePagerSettle]);
 
   const animateMenuTo = useCallback((target: 0 | 1) => {
     if (target === 1) {
       notifProgress.value = 0;
       activePanelSV.value = 1;
+      snapPagerIfStranded(false);
       setOpenPanelState('menu');
     } else {
       activePanelSV.value = 0;
@@ -109,12 +169,13 @@ export default function TabLayout() {
         }
       },
     );
-  }, [menuProgress, notifProgress, activePanelSV, setActivePanelJS]);
+  }, [menuProgress, notifProgress, activePanelSV, setActivePanelJS, snapPagerIfStranded]);
 
   const animateNotifTo = useCallback((target: 0 | 1) => {
     if (target === 1) {
       menuProgress.value = 0;
       activePanelSV.value = -1;
+      snapPagerIfStranded(false);
       setOpenPanelState('notificacoes');
     } else {
       activePanelSV.value = 0;
@@ -128,21 +189,7 @@ export default function TabLayout() {
         }
       },
     );
-  }, [menuProgress, notifProgress, activePanelSV, setActivePanelJS]);
-
-  const scrollToPage = useCallback((target: Area, animated: boolean) => {
-    const w = pageWidthRef.current;
-    if (w <= 0) return;
-    if (progTimerRef.current) clearTimeout(progTimerRef.current);
-    isProgrammaticRef.current = true;
-    if (!animated) {
-      scrollProgress.value = target === 'investir' ? 1 : 0;
-    }
-    scrollRef.current?.scrollTo({ x: target === 'investir' ? w : 0, animated });
-    progTimerRef.current = setTimeout(() => {
-      isProgrammaticRef.current = false;
-    }, animated ? 450 : 60);
-  }, [scrollProgress]);
+  }, [menuProgress, notifProgress, activePanelSV, setActivePanelJS, snapPagerIfStranded]);
 
   const handleOpenPanel = useCallback((panel: SidePanel) => {
     if (panel === 'menu') {
@@ -160,6 +207,8 @@ export default function TabLayout() {
     return () => {
       if (progTimerRef.current) clearTimeout(progTimerRef.current);
       if (webSettleTimerRef.current) clearTimeout(webSettleTimerRef.current);
+      if (dragSettleTimerRef.current) clearTimeout(dragSettleTimerRef.current);
+      if (focusTimerRef.current) clearTimeout(focusTimerRef.current);
     };
   }, [registerScrollTo, registerOpenPanel, scrollToPage, handleOpenPanel]);
 
@@ -199,8 +248,21 @@ export default function TabLayout() {
       const id = requestAnimationFrame(() => {
         scrollToPage(target, false);
       });
-      return () => cancelAnimationFrame(id);
-    }, [scrollToPage, scrollProgress]),
+      if (focusTimerRef.current) clearTimeout(focusTimerRef.current);
+      focusTimerRef.current = setTimeout(() => {
+        const w = pageWidthRef.current;
+        if (w > 0) {
+          const expected = target === 'investir' ? w : 0;
+          if (Math.abs(lastOffsetXSV.value - expected) > 2) {
+            scrollToPage(target, false);
+          }
+        }
+      }, 90);
+      return () => {
+        cancelAnimationFrame(id);
+        if (focusTimerRef.current) clearTimeout(focusTimerRef.current);
+      };
+    }, [scrollToPage, scrollProgress, lastOffsetXSV]),
   );
 
   // Mantém a página alinhada quando a largura muda (rotação/redimensionamento)
@@ -208,14 +270,16 @@ export default function TabLayout() {
     if (pageWidth <= 0) return;
     const id = requestAnimationFrame(() => {
       const target = areaRef.current;
+      const x = target === 'investir' ? pageWidth : 0;
+      lastOffsetXSV.value = x;
       scrollProgress.value = target === 'investir' ? 1 : 0;
       scrollRef.current?.scrollTo({
-        x: target === 'investir' ? pageWidth : 0,
+        x,
         animated: false,
       });
     });
     return () => cancelAnimationFrame(id);
-  }, [pageWidth, scrollProgress]);
+  }, [pageWidth, scrollProgress, lastOffsetXSV]);
 
   const handleContainerLayout = useCallback((e: LayoutChangeEvent) => {
     const nextW = Math.round(e.nativeEvent.layout.width);
@@ -246,6 +310,7 @@ export default function TabLayout() {
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {
+      lastOffsetXSV.value = event.contentOffset.x;
       const w = pageWidthSV.value;
       if (w > 0) {
         const raw = event.contentOffset.x / w;
@@ -257,19 +322,28 @@ export default function TabLayout() {
     },
   });
 
+  const handleMomentumScrollBegin = useCallback(() => {
+    clearDragSettle();
+  }, [clearDragSettle]);
+
   const handleMomentumScrollEnd = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    clearDragSettle();
     if (isProgrammaticRef.current) {
       isProgrammaticRef.current = false;
       if (progTimerRef.current) clearTimeout(progTimerRef.current);
     }
+    lastOffsetXSV.value = e.nativeEvent.contentOffset.x;
     syncAreaFromOffset(e.nativeEvent.contentOffset.x);
-  }, [syncAreaFromOffset]);
+  }, [clearDragSettle, lastOffsetXSV, syncAreaFromOffset]);
 
   const handleScrollEndDrag = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    lastOffsetXSV.value = e.nativeEvent.contentOffset.x;
     if (Platform.OS === 'web') {
       syncAreaFromOffset(e.nativeEvent.contentOffset.x);
+    } else {
+      schedulePagerSettle(140);
     }
-  }, [syncAreaFromOffset]);
+  }, [lastOffsetXSV, syncAreaFromOffset, schedulePagerSettle]);
 
   const handleNavigateFromNotifications = useCallback((targetArea: Area, tab?: InvestirTab) => {
     if (tab) {
@@ -339,6 +413,7 @@ export default function TabLayout() {
             const shouldOpen = menuProgress.value >= SNAP_RATIO || (e.velocityX > VELOCITY_THRESHOLD && menuProgress.value > 0.04);
             if (shouldOpen) {
               activePanelSV.value = 1;
+              runOnJS(snapPagerIfStranded)(false);
               runOnJS(setActivePanelJS)('menu');
               menuProgress.value = withTiming(1, { duration: OPEN_DURATION, easing: EASE_OUT_CUBIC });
             } else {
@@ -348,6 +423,7 @@ export default function TabLayout() {
             const shouldOpen = notifProgress.value >= SNAP_RATIO || (e.velocityX < -VELOCITY_THRESHOLD && notifProgress.value > 0.04);
             if (shouldOpen) {
               activePanelSV.value = -1;
+              runOnJS(snapPagerIfStranded)(false);
               runOnJS(setActivePanelJS)('notificacoes');
               notifProgress.value = withTiming(1, { duration: OPEN_DURATION, easing: EASE_OUT_CUBIC });
             } else {
@@ -363,6 +439,9 @@ export default function TabLayout() {
           } else if (edgeMode.value === -1 && activePanelSV.value !== -1) {
             notifProgress.value = withTiming(0, { duration: CLOSE_DURATION, easing: EASE_OUT_CUBIC });
           }
+          if (activePanelSV.value === 0) {
+            runOnJS(schedulePagerSettle)(160);
+          }
           edgeMode.value = 0;
         }),
     [
@@ -375,6 +454,8 @@ export default function TabLayout() {
       menuProgress,
       notifProgress,
       setActivePanelJS,
+      snapPagerIfStranded,
+      schedulePagerSettle,
     ],
   );
 
@@ -491,16 +572,14 @@ export default function TabLayout() {
                 ref={scrollRef}
                 horizontal
                 pagingEnabled
-                snapToInterval={pageWidth}
-                snapToAlignment="start"
                 decelerationRate="fast"
-                disableIntervalMomentum
                 bounces={false}
                 overScrollMode="never"
                 nestedScrollEnabled
                 showsHorizontalScrollIndicator={false}
                 onScroll={scrollHandler}
                 scrollEventThrottle={16}
+                onMomentumScrollBegin={handleMomentumScrollBegin}
                 onMomentumScrollEnd={handleMomentumScrollEnd}
                 onScrollEndDrag={handleScrollEndDrag}
                 style={s.pager}
