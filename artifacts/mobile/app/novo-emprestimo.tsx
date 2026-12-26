@@ -589,7 +589,14 @@ const s = StyleSheet.create({
   quickPillTextActive: { color: '#fff' },
 
   // Summary card
-  summaryCard: { borderRadius: radii.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: spacing[5] },
+  summaryCard: {
+    borderRadius: radii.card,
+    backgroundColor: C.card,
+    borderWidth: 1,
+    borderColor: C.line,
+    padding: spacing[5],
+    paddingBottom: spacing[2],
+  },
   summaryValueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 5, marginBottom: 6 },
   summaryValue: { fontFamily: fonts.display, fontSize: fontSize['6xl'], color: C.ink, letterSpacing: -0.5 },
   summaryValueUnit: { fontSize: fontSize.lg, fontFamily: fonts.semibold, color: C.inkFaint },

@@ -207,7 +207,14 @@ const s = StyleSheet.create({
   },
 
   // Summary card
-  summaryCard: { borderRadius: radii.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: spacing[5] },
+  summaryCard: {
+    borderRadius: radii.card,
+    backgroundColor: C.card,
+    borderWidth: 1,
+    borderColor: C.line,
+    padding: spacing[5],
+    paddingBottom: spacing[2],
+  },
   planBlockLabel: {
     fontSize: fontSize.xs,
     fontFamily: fonts.bold,
@@ -225,13 +232,12 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 18,
-    paddingTop: 16,
+    paddingVertical: 14,
     borderTopWidth: 1,
     borderTopColor: C.line,
   },
-  totalLabel: { fontSize: fontSize['base+'], fontFamily: fonts.semibold, color: C.inkSoft },
-  totalValue: { fontFamily: fonts.display, fontSize: fontSize.xl, color: C.ink },
+  totalLabel: { fontSize: fontSize['base+'], fontFamily: fonts.semibold, color: C.inkSoft, includeFontPadding: false },
+  totalValue: { fontFamily: fonts.display, fontSize: fontSize.xl, color: C.ink, includeFontPadding: false },
 
   // Contract card
   contractCard: { borderRadius: radii.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: spacing[5] },

@@ -75,15 +75,13 @@ const s = StyleSheet.create({
   container: {
     borderTopWidth: 1,
     borderTopColor: C.line,
-    paddingTop: 18,
-    marginTop: 4,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    paddingVertical: 13,
+    paddingVertical: 14,
   },
   divider: { height: 1, backgroundColor: C.line },
   labelGroup: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 },

@@ -6,7 +6,7 @@ import Animated, {
   useAnimatedStyle,
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Home, FileText, Wallet, Tag } from 'lucide-react-native';
+import { Home, HandCoins, Wallet, Tag } from 'lucide-react-native';
 import {
   TAB_CHROME_FADE,
   useArea,
@@ -42,7 +42,7 @@ const CREDITO_TABS: TabDef<CreditoTab>[] = [
     id: 'emprestimos',
     label: 'Meus empréstimos',
     renderIcon: (active) => (
-      <FileText
+      <HandCoins
         size={ICON_SIZE}
         color={active ? C.ink : C.inkFaint}
         strokeWidth={active ? 2.25 : 1.8}
