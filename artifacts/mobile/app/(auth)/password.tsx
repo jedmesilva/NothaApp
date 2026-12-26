@@ -14,10 +14,10 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Eye, EyeOff, Lock, Mail } from 'lucide-react-native';
+import { Eye, EyeOff, Lock, Mail, X } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthDraft } from '@/contexts/AuthDraftContext';
-import { AlertBanner, BackButton } from '@/components/ds';
+import { AlertBanner, BackButton, ModalSheet } from '@/components/ds';
 import { fonts, palette as C } from '@/constants/theme';
 
 const BRAND_INK = '#15301f';
@@ -37,6 +37,7 @@ export default function PasswordScreen() {
   const [emailFocused, setEmailFocused] = useState(false);
   const [passFocused, setPassFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -203,6 +204,20 @@ export default function PasswordScreen() {
             </View>
           </View>
 
+          <View style={s.forgotRow}>
+            <TouchableOpacity
+              onPress={() => {
+                Keyboard.dismiss();
+                setForgotOpen(true);
+              }}
+              activeOpacity={0.7}
+              disabled={loading}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Text style={s.forgotLink}>Esqueceu a senha?</Text>
+            </TouchableOpacity>
+          </View>
+
           {error ? (
             <AlertBanner variant="error" message={error} style={s.errorBanner} />
           ) : null}
@@ -233,6 +248,28 @@ export default function PasswordScreen() {
           </View>
         </View>
       </ScrollView>
+
+      <ModalSheet
+        visible={forgotOpen}
+        onClose={() => setForgotOpen(false)}
+        bgColor="#FFFFFF"
+      >
+        <View style={s.sheetHeader}>
+          <Text style={s.sheetTitle}>Recuperar senha</Text>
+          <TouchableOpacity
+            onPress={() => setForgotOpen(false)}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            accessibilityLabel="Fechar"
+          >
+            <X size={20} color={BRAND_INK} strokeWidth={2} />
+          </TouchableOpacity>
+        </View>
+        <Text style={s.sheetBody}>
+          {email.trim()
+            ? `A redefinição automática de senha para ${email.trim().toLowerCase()} estará disponível em breve. Caso precise recuperar seu acesso agora, entre em contato com nosso suporte.`
+            : 'A redefinição automática de senha estará disponível em breve. Caso precise recuperar seu acesso agora, entre em contato com nosso suporte.'}
+        </Text>
+      </ModalSheet>
     </KeyboardAvoidingView>
   );
 }
@@ -345,6 +382,16 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     marginRight: -6,
   },
+  forgotRow: {
+    marginTop: 12,
+    alignItems: 'flex-end',
+  },
+  forgotLink: {
+    fontFamily: fonts.medium,
+    fontSize: 13.5,
+    color: BRAND_INK,
+    includeFontPadding: false,
+  },
   errorBanner: {
     marginTop: 18,
   },
@@ -383,5 +430,22 @@ const s = StyleSheet.create({
     fontSize: 14,
     color: BRAND_INK,
     includeFontPadding: false,
+  },
+  sheetHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 14,
+  },
+  sheetTitle: {
+    fontFamily: fonts.semibold,
+    fontSize: 18,
+    color: BRAND_INK,
+  },
+  sheetBody: {
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    lineHeight: 21,
+    color: MUTED_GREEN,
   },
 });

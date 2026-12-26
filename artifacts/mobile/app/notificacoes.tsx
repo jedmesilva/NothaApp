@@ -358,14 +358,14 @@ const s = StyleSheet.create({
     backgroundColor: C.card,
   },
   itemNaoLido: {
-    backgroundColor: '#FAFAFA',
+    backgroundColor: C.chipMuted,
   },
 
   iconWrap: {
     width: 38,
     height: 38,
-    borderRadius: radii.sm,
-    backgroundColor: C.chipUrgent,
+    borderRadius: 19,
+    backgroundColor: C.chipMuted,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -425,7 +425,7 @@ const s = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: C.card,
+    backgroundColor: C.chipMuted,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,

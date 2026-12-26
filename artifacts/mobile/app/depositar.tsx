@@ -52,7 +52,7 @@ function QRCodePlaceholder() {
               style={{
                 width: CELL,
                 height: CELL,
-                backgroundColor: cell === 1 ? '#15151D' : '#fff',
+                backgroundColor: cell === 1 ? C.ink : '#fff',
               }}
             />
           ))}
@@ -190,12 +190,14 @@ const s = StyleSheet.create({
     marginBottom: 6,
     padding: spacing[4],
     backgroundColor: C.card,
-    borderRadius: radii.cardLg,
+    borderRadius: radii.card,
+    borderWidth: 1,
+    borderColor: C.line,
   },
   instrucaoIcon: {
     width: 40, height: 40,
-    borderRadius: radii.sm,
-    backgroundColor: C.chipUrgent,
+    borderRadius: 20,
+    backgroundColor: C.blue,
     alignItems: 'center', justifyContent: 'center',
     flexShrink: 0,
   },
@@ -207,7 +209,9 @@ const s = StyleSheet.create({
     marginTop: 14,
     padding: spacing[5],
     backgroundColor: C.card,
-    borderRadius: radii.cardLg,
+    borderRadius: radii.card,
+    borderWidth: 1,
+    borderColor: C.line,
     alignItems: 'center',
   },
   qrLabel: {
@@ -219,6 +223,8 @@ const s = StyleSheet.create({
   },
   qrWrap: {
     borderRadius: 16,
+    borderWidth: 1,
+    borderColor: C.line,
   },
   qrNote: {
     marginTop: spacing[4],
@@ -244,14 +250,14 @@ const s = StyleSheet.create({
     marginHorizontal: spacing[4],
     padding: spacing[4],
     backgroundColor: C.card,
-    borderRadius: radii.cardLg,
-    borderWidth: 1.5,
+    borderRadius: radii.card,
+    borderWidth: 1,
     borderColor: C.line,
   },
   chaveIconWrap: {
     width: 40, height: 40,
-    borderRadius: radii.sm,
-    backgroundColor: C.chipUrgent,
+    borderRadius: 20,
+    backgroundColor: C.chipMuted,
     alignItems: 'center', justifyContent: 'center',
     flexShrink: 0,
   },
@@ -264,7 +270,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: radii.full,
-    backgroundColor: C.chipUrgent,
+    backgroundColor: C.chipMuted,
     flexShrink: 0,
   },
   copiarBtnActive: { backgroundColor: C.dark },
@@ -277,7 +283,9 @@ const s = StyleSheet.create({
     paddingHorizontal: spacing[5],
     paddingVertical: spacing[3],
     backgroundColor: C.card,
-    borderRadius: radii.cardLg,
+    borderRadius: radii.card,
+    borderWidth: 1,
+    borderColor: C.line,
   },
   favorecidoTitulo: {
     fontFamily: fonts.bold,

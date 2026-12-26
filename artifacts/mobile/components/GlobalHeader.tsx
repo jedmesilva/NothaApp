@@ -20,8 +20,8 @@ import { useArea } from '@/contexts/AreaContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
 
-const TOGGLE_PADDING = 4;
-const TOGGLE_MAX_W = 236;
+const TOGGLE_PADDING = 3;
+const TOGGLE_MAX_W = 240;
 
 export default function GlobalHeader() {
   const insets = useSafeAreaInsets();
@@ -160,8 +160,11 @@ const s = StyleSheet.create({
     position: 'relative',
     width: '100%',
     maxWidth: TOGGLE_MAX_W,
+    height: layout.headerButtonSize,
     flexDirection: 'row',
     backgroundColor: C.card,
+    borderWidth: 1,
+    borderColor: C.line,
     borderRadius: radii.full,
     padding: TOGGLE_PADDING,
     overflow: 'hidden',
@@ -178,13 +181,12 @@ const s = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 9,
     paddingHorizontal: 8,
     borderRadius: radii.full,
     zIndex: 1,
   },
   tabLabel: {
-    fontSize: fontSize['base+'],
+    fontSize: fontSize.base,
     fontFamily: fonts.semibold,
     includeFontPadding: false,
   },
@@ -192,6 +194,9 @@ const s = StyleSheet.create({
     width: layout.headerButtonSize,
     height: layout.headerButtonSize,
     borderRadius: layout.headerButtonSize / 2,
+    backgroundColor: C.card,
+    borderWidth: 1,
+    borderColor: C.line,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,

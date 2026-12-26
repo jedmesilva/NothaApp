@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, Animated, Pressable,
 } from 'react-native';
-import { X, Check } from 'lucide-react-native';
+import { X, CircleCheck } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
 import type { ToastState } from '@/contexts/ToastContext';
@@ -82,7 +82,7 @@ export default function GlobalToast({ toast, onClose }: Props) {
         <View style={s.row}>
           {/* Ícone */}
           <View style={s.iconWrap}>
-            <Check size={17} color="#fff" strokeWidth={2.8} />
+            <CircleCheck size={20} color={C.green} strokeWidth={2.2} />
           </View>
 
           {/* Textos */}
@@ -145,10 +145,10 @@ const s = StyleSheet.create({
   },
 
   iconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: C.dark,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: C.greenBg,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -158,7 +158,7 @@ const s = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontFamily: fonts.bold,
+    fontFamily: fonts.semibold,
     fontSize: fontSize.base,
     color: C.ink,
     lineHeight: 18,
@@ -173,13 +173,13 @@ const s = StyleSheet.create({
 
   actionBtn: {
     flexShrink: 0,
-    paddingHorizontal: spacing[3],
-    paddingVertical: 7,
-    borderRadius: radii.md,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: radii.full,
     backgroundColor: C.dark,
   },
   actionBtnText: {
-    fontFamily: fonts.bold,
+    fontFamily: fonts.semibold,
     fontSize: fontSize.sm,
     color: '#fff',
   },

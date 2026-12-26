@@ -13,13 +13,21 @@ const router = Router();
 const SALT_ROUNDS = 10;
 
 const registerSchema = z.object({
-  name: z.string().min(2, "Nome deve ter ao menos 2 caracteres"),
-  email: z.string().email("E-mail inválido"),
+  name: z.string().trim().min(2, "Nome deve ter ao menos 2 caracteres"),
+  email: z
+    .string()
+    .trim()
+    .email("E-mail inválido")
+    .transform((v) => v.toLowerCase()),
   password: z.string().min(8, "Senha deve ter ao menos 8 caracteres"),
 });
 
 const loginSchema = z.object({
-  email: z.string().email("E-mail inválido"),
+  email: z
+    .string()
+    .trim()
+    .email("E-mail inválido")
+    .transform((v) => v.toLowerCase()),
   password: z.string().min(1, "Senha obrigatória"),
 });
 

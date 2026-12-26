@@ -200,9 +200,9 @@ const st = StyleSheet.create({
 
   searchRow:      { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: spacing[4], marginBottom: spacing[4] },
   searchField:    { flex: 1 },
-  filterBtn:      { width: 46, height: 46, borderRadius: radii.lg, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
-  filterBtnActive:{ backgroundColor: C.dark },
-  filterBadge:    { position: 'absolute', top: 7, right: 7, width: 8, height: 8, borderRadius: 4, backgroundColor: C.ink, borderWidth: 2, borderColor: C.card },
+  filterBtn:      { width: 46, height: 46, borderRadius: radii.full, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
+  filterBtnActive:{ backgroundColor: C.dark, borderColor: C.dark },
+  filterBadge:    { position: 'absolute', top: 7, right: 7, width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff', borderWidth: 1.5, borderColor: C.dark },
 
   cardsList:    { paddingHorizontal: spacing[4], gap: 12 },
   emptyState:   { textAlign: 'center', paddingVertical: 60, color: C.inkFaint, fontSize: fontSize.md, fontFamily: fonts.regular },
@@ -220,8 +220,8 @@ const st = StyleSheet.create({
   modalSectionLabel: { fontSize: fontSize.sm, fontFamily: fonts.bold, letterSpacing: 0.3, textTransform: 'uppercase', color: C.inkFaint, marginBottom: 10 },
   pillsWrap:         { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 26 },
   modalFooter:       { flexDirection: 'row', gap: 10, marginTop: 6 },
-  footerBtnGhost:    { flex: 1, paddingVertical: 15, borderRadius: radii.lg, alignItems: 'center', borderWidth: 1, borderColor: C.line },
-  footerBtnGhostText:{ fontSize: fontSize['md+'], fontFamily: fonts.bold, color: C.ink },
-  footerBtnSolid:    { flex: 2, paddingVertical: 15, borderRadius: radii.lg, alignItems: 'center', backgroundColor: C.dark },
-  footerBtnSolidText:{ fontSize: fontSize['md+'], fontFamily: fonts.bold, color: '#fff' },
+  footerBtnGhost:    { flex: 1, height: 54, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.line, backgroundColor: C.card },
+  footerBtnGhostText:{ fontSize: fontSize['lg+'], fontFamily: fonts.semibold, color: C.ink },
+  footerBtnSolid:    { flex: 2, height: 54, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center', backgroundColor: C.dark },
+  footerBtnSolidText:{ fontSize: fontSize['lg+'], fontFamily: fonts.semibold, color: '#fff' },
 });

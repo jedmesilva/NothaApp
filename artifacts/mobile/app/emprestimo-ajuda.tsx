@@ -181,10 +181,10 @@ const s = StyleSheet.create({
   section:      { marginHorizontal: spacing[4], marginBottom: spacing[4] },
   sectionLabel: { fontSize: fontSize.base, fontFamily: fonts.bold, color: C.ink, paddingHorizontal: 4, paddingBottom: 10 },
 
-  optionsCard:      { borderRadius: radii.cardLg, backgroundColor: C.card, overflow: 'hidden' },
+  optionsCard:      { borderRadius: radii.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, overflow: 'hidden' },
   optionRow:        { flexDirection: 'row', alignItems: 'center', gap: 14, padding: spacing[4] },
   optionBorder:     { borderBottomWidth: 1, borderBottomColor: C.line },
-  optionIconWrap:   { width: 38, height: 38, borderRadius: radii.md, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  optionIconWrap:   { width: 40, height: 40, borderRadius: 20, backgroundColor: C.chipMuted, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   optionIconDanger: { backgroundColor: C.redBg },
   optionText:       { flex: 1 },
   optionLabel:      { fontSize: fontSize['base+'], fontFamily: fonts.bold, color: C.ink, marginBottom: 2 },

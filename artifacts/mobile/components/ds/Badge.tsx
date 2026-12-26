@@ -1,17 +1,14 @@
 /**
- * StatusBadge — pill badge for emprestimo/ativo status.
+ * StatusBadge — pill badge for emprestimo/ativo status (Notha DS v2.1 Selo).
  *
- * Used in: emprestimos list, emprestimo-detalhe hero, ativos list.
- *
- * context="light"  — shown on a white/light card (default)
- * context="dark"   — shown on the dark hero card (inverted colors)
+ * context="light"  — semantic pastel background + semantic ink
+ * context="dark"   — high-contrast pill on #15301f hero card
  */
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Clock, Users, Zap, AlertTriangle, CheckCircle2, XCircle, type LucideIcon } from 'lucide-react-native';
 import { palette as C, radii, fontSize, fonts } from '@/constants/theme';
 
-/** Retorna sufixo de tempo relativo a partir de um ISO string, ex: "há 3 dias" */
 function tempoRelativo(createdAt: string): string {
   const diff = Date.now() - new Date(createdAt).getTime();
   const mins  = Math.floor(diff / 60_000);
@@ -22,7 +19,7 @@ function tempoRelativo(createdAt: string): string {
   if (mins  < 60) return `há ${mins}min`;
   if (hrs   < 24) return `há ${hrs}h`;
   if (days  <  7) return `há ${days} ${days === 1 ? 'dia' : 'dias'}`;
-  return `há ${weeks} ${weeks === 1 ? 'sem.' : 'sem.'}`;
+  return `há ${weeks} sem.`;
 }
 
 export type LoanStatus = 'analise' | 'captacao' | 'ativo' | 'atrasado' | 'quitado' | 'cancelado';
@@ -30,29 +27,26 @@ export type LoanStatus = 'analise' | 'captacao' | 'ativo' | 'atrasado' | 'quitad
 type Props = {
   status: LoanStatus;
   context?: 'light' | 'dark';
-  /** Optional override for the label text */
   label?: string;
-  /** ISO string — quando fornecido, status analise/captacao exibem
-   *  "Em captação há 3 dias" em vez do label estático */
   createdAt?: string | null;
 };
 
 type BadgeStyle = { bg: string; color: string; border?: string };
 
 const LIGHT_STYLES: Record<LoanStatus, BadgeStyle> = {
-  analise:   { bg: C.chipMuted,     color: C.inkSoft },
-  captacao:  { bg: C.chipMuted,     color: C.inkSoft },
-  ativo:     { bg: C.dark,          color: '#fff' },
-  atrasado:  { bg: C.redBg,         color: C.red },
-  quitado:   { bg: 'transparent',   color: C.inkFaint, border: C.line },
-  cancelado: { bg: 'transparent',   color: C.inkFaint, border: C.line },
+  analise:   { bg: C.amberBg,   color: C.amber },
+  captacao:  { bg: C.blue,      color: C.ink },
+  ativo:     { bg: C.greenBg,   color: C.green },
+  atrasado:  { bg: C.redBg,     color: C.red },
+  quitado:   { bg: C.chipMuted, color: C.inkSoft },
+  cancelado: { bg: C.chipMuted, color: C.inkSoft },
 };
 
 const DARK_STYLES: Record<LoanStatus, BadgeStyle> = {
-  analise:   { bg: C.onDarkSubtle,  color: '#fff' },
+  analise:   { bg: C.amberBg,       color: C.amber },
   captacao:  { bg: C.onDarkSubtle,  color: '#fff' },
-  ativo:     { bg: '#fff',          color: C.dark },
-  atrasado:  { bg: '#fff',          color: C.dark },
+  ativo:     { bg: C.greenBg,       color: C.green },
+  atrasado:  { bg: C.redBg,         color: C.red },
   quitado:   { bg: 'transparent',   color: C.onDarkMid, border: 'rgba(255,255,255,0.3)' },
   cancelado: { bg: 'transparent',   color: C.onDarkMid, border: 'rgba(255,255,255,0.3)' },
 };
@@ -80,7 +74,6 @@ export function StatusBadge({ status, context = 'light', label, createdAt }: Pro
   const style = map[status] ?? map.analise;
   const IconComponent = ICONS[status] ?? Clock;
 
-  // Para analise/captacao com createdAt: "Em captação há 3 dias"
   const base = label ?? STATUS_LABEL[status] ?? status;
   const text = createdAt && (status === 'analise' || status === 'captacao')
     ? `${base} ${tempoRelativo(createdAt)}`
@@ -94,7 +87,7 @@ export function StatusBadge({ status, context = 'light', label, createdAt }: Pro
         style.border ? { borderWidth: 1, borderColor: style.border } : undefined,
       ]}
     >
-      <IconComponent size={13} color={style.color} strokeWidth={2.2} />
+      <IconComponent size={14} color={style.color} strokeWidth={2.1} />
       <Text style={[s.label, { color: style.color }]}>{text}</Text>
     </View>
   );
@@ -104,13 +97,15 @@ const s = StyleSheet.create({
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
+    gap: 5,
+    height: 28,
+    paddingHorizontal: 12,
+    paddingLeft: 9,
     borderRadius: radii.full,
   },
   label: {
     fontSize: fontSize.sm,
-    fontFamily: fonts.bold,
+    fontFamily: fonts.semibold,
+    includeFontPadding: false,
   },
 });

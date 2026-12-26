@@ -129,7 +129,9 @@ const s = StyleSheet.create({
   },
   card: {
     backgroundColor: C.card,
-    borderRadius: radii.xl,
+    borderRadius: radii.card,
+    borderWidth: 1,
+    borderColor: C.line,
     paddingHorizontal: spacing[4],
   },
   row: {

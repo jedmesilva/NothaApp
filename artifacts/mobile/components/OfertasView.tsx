@@ -282,23 +282,23 @@ const s = StyleSheet.create({
 
   searchRow:      { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: spacing[4], marginBottom: spacing[4] },
   searchField:    { flex: 1, minWidth: 0 },
-  filterBtn:      { width: 46, height: 46, borderRadius: radii.lg, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  filterBtnActive:{ backgroundColor: C.dark },
-  filterBadge:    { position: 'absolute', top: 7, right: 7, width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff', borderWidth: 1.5, borderColor: C.card },
+  filterBtn:      { width: 46, height: 46, borderRadius: radii.full, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  filterBtnActive:{ backgroundColor: C.dark, borderColor: C.dark },
+  filterBadge:    { position: 'absolute', top: 7, right: 7, width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff', borderWidth: 1.5, borderColor: C.dark },
 
   list:      { flexGrow: 1 },
   cardsList: { gap: 12, paddingHorizontal: spacing[4] },
   emptyState:{ textAlign: 'center', paddingVertical: 60, color: C.inkFaint, fontFamily: fonts.regular, fontSize: fontSize.base },
 
-  card:        { borderRadius: radii.hero, backgroundColor: C.card, padding: spacing[6], paddingBottom: spacing[5] },
+  card:        { borderRadius: radii.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: spacing[6], paddingBottom: spacing[5] },
   cardTopRow:  { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 6 },
   heroValue:   { fontFamily: fonts.display, fontSize: fontSize.mega, color: C.ink, letterSpacing: -1.1, lineHeight: 50, marginBottom: 8 },
   heroSign:    { fontSize: 24, fontFamily: fonts.display },
   heroCaption:  { fontSize: fontSize['sm+'], color: C.inkSoft, fontFamily: fonts.regular, marginBottom: 14 },
   metricDivider:{ height: 1, backgroundColor: C.line, marginBottom: 20 },
 
-  aceitarBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 18, borderRadius: radii.lg, backgroundColor: C.dark },
-  aceitarBtnText: { fontSize: fontSize.md, fontFamily: fonts.bold, color: '#fff' },
+  aceitarBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, height: layout.buttonHeight, paddingHorizontal: 20, borderRadius: radii.full, backgroundColor: C.dark },
+  aceitarBtnText: { fontSize: fontSize['lg+'], fontFamily: fonts.semibold, color: '#fff' },
 
   modalHeader:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing[5] },
   modalTitle:        { fontFamily: fonts.display, fontSize: fontSize.xl, color: C.ink },

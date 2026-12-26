@@ -205,13 +205,14 @@ const s = StyleSheet.create({
   },
   ctaButton: {
     backgroundColor: C.dark,
-    borderRadius: radii.xl,
-    paddingVertical: 17,
+    borderRadius: radii.full,
+    height: 54,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  ctaButtonDisabled: { backgroundColor: C.line },
+  ctaButtonDisabled: { backgroundColor: C.chipMuted },
   ctaText: {
-    fontFamily: fonts.bold,
+    fontFamily: fonts.semibold,
     fontSize: fontSize['lg+'],
     color: '#fff',
     letterSpacing: 0.1,

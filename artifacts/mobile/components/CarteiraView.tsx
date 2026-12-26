@@ -397,12 +397,12 @@ export default function CarteiraView() {
 const g = StyleSheet.create({
   center:     { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg },
   wrap:       { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28, backgroundColor: C.bg },
-  iconWrap:   { width: 64, height: 64, borderRadius: 32, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', marginBottom: spacing[5] },
+  iconWrap:   { width: 64, height: 64, borderRadius: 32, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center', marginBottom: spacing[5] },
   title:      { fontFamily: fonts.display, fontSize: fontSize['3xl'], color: C.ink, letterSpacing: -0.2, marginBottom: 10, textAlign: 'center' },
   body:       { fontSize: fontSize['base+'], color: C.inkSoft, fontFamily: fonts.regular, textAlign: 'center', lineHeight: 22, marginBottom: 28 },
-  btn:        { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', paddingVertical: 17, borderRadius: radii.lg, backgroundColor: C.dark, minHeight: 54 },
-  btnDisabled:{ opacity: 0.6 },
-  btnText:    { fontSize: fontSize.lg, fontFamily: fonts.bold, color: '#fff' },
+  btn:        { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, borderRadius: radii.full, backgroundColor: C.dark, height: layout.buttonHeight },
+  btnDisabled:{ opacity: 0.45 },
+  btnText:    { fontSize: fontSize['lg+'], fontFamily: fonts.semibold, color: '#fff' },
   errorText:  { marginTop: spacing[3], fontSize: fontSize.sm, color: C.red, fontFamily: fonts.regular, textAlign: 'center' },
 });
 
@@ -433,7 +433,7 @@ const s = StyleSheet.create({
   dateRangeRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 18, gap: 10 },
   dateInputWrap:  { flex: 1, minWidth: 0 },
   dateInputLabel: { fontSize: fontSize['2xs'], fontFamily: fonts.semibold, color: C.inkFaint, letterSpacing: 0.2, textTransform: 'uppercase', marginBottom: 6 },
-  dateInput:      { height: 44, borderRadius: radii.md, backgroundColor: C.bg, paddingHorizontal: 14, fontSize: fontSize.md, fontFamily: fonts.medium, color: C.ink },
+  dateInput:      { height: 46, borderRadius: radii.full, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, paddingHorizontal: 16, fontSize: fontSize.md, fontFamily: fonts.medium, color: C.ink, outlineWidth: 0 } as any,
   dateRangeSep:   { width: 12, height: 1.5, backgroundColor: C.line, marginTop: 18 },
   customEmptyHint: { fontSize: fontSize.base, color: C.inkFaint, fontFamily: fonts.regular, textAlign: 'center', paddingVertical: 24 },
 });

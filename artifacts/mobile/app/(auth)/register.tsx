@@ -34,6 +34,7 @@ export default function RegisterScreen() {
   const emailRef = useRef<TextInput>(null);
   const passwordRef = useRef<TextInput>(null);
 
+  const [hasInitialEmail] = useState(() => email.trim().length > 0);
   const [focusedField, setFocusedField] = useState<'name' | 'email' | 'password' | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -114,6 +115,22 @@ export default function RegisterScreen() {
             Preencha seus dados para começar na Notha.
           </Text>
 
+          {hasInitialEmail ? (
+            <TouchableOpacity
+              style={s.emailChip}
+              onPress={() => router.back()}
+              activeOpacity={0.75}
+              accessibilityRole="button"
+              accessibilityLabel="Trocar e-mail"
+            >
+              <Mail size={18} color={BRAND_INK} strokeWidth={2} />
+              <Text style={s.emailChipText} numberOfLines={1}>
+                {email.trim().toLowerCase()}
+              </Text>
+              <Text style={s.changeText}>Trocar</Text>
+            </TouchableOpacity>
+          ) : null}
+
           <View style={s.fieldBlock}>
             <Text style={s.label}>Nome completo</Text>
             <View
@@ -137,7 +154,7 @@ export default function RegisterScreen() {
                 onFocus={() => setFocusedField('name')}
                 onBlur={() => setFocusedField(null)}
                 onSubmitEditing={() => {
-                  if (email.trim()) {
+                  if (hasInitialEmail) {
                     passwordRef.current?.focus();
                   } else {
                     emailRef.current?.focus();
@@ -154,40 +171,42 @@ export default function RegisterScreen() {
             </View>
           </View>
 
-          <View style={s.fieldBlock}>
-            <Text style={s.label}>E-mail</Text>
-            <View
-              style={[
-                s.inputPill,
-                focusedField === 'email' && s.inputPillFocused,
-              ]}
-            >
-              <Mail size={18} color={BRAND_INK} strokeWidth={2} />
-              <TextInput
-                ref={emailRef}
-                style={s.input}
-                placeholder="seu@email.com"
-                placeholderTextColor={PLACEHOLDER_COLOR}
-                selectionColor={BRAND_INK}
-                value={email}
-                onChangeText={(text) => {
-                  setEmail(text);
-                  if (error) setError('');
-                }}
-                onFocus={() => setFocusedField('email')}
-                onBlur={() => setFocusedField(null)}
-                onSubmitEditing={() => passwordRef.current?.focus()}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                autoComplete="email"
-                textContentType="emailAddress"
-                returnKeyType="next"
-                editable={!loading}
-                accessibilityLabel="E-mail"
-              />
+          {!hasInitialEmail ? (
+            <View style={s.fieldBlock}>
+              <Text style={s.label}>E-mail</Text>
+              <View
+                style={[
+                  s.inputPill,
+                  focusedField === 'email' && s.inputPillFocused,
+                ]}
+              >
+                <Mail size={18} color={BRAND_INK} strokeWidth={2} />
+                <TextInput
+                  ref={emailRef}
+                  style={s.input}
+                  placeholder="seu@email.com"
+                  placeholderTextColor={PLACEHOLDER_COLOR}
+                  selectionColor={BRAND_INK}
+                  value={email}
+                  onChangeText={(text) => {
+                    setEmail(text);
+                    if (error) setError('');
+                  }}
+                  onFocus={() => setFocusedField('email')}
+                  onBlur={() => setFocusedField(null)}
+                  onSubmitEditing={() => passwordRef.current?.focus()}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="email"
+                  textContentType="emailAddress"
+                  returnKeyType="next"
+                  editable={!loading}
+                  accessibilityLabel="E-mail"
+                />
+              </View>
             </View>
-          </View>
+          ) : null}
 
           <View style={s.fieldBlock}>
             <Text style={s.label}>Senha</Text>
@@ -308,6 +327,31 @@ const s = StyleSheet.create({
     fontSize: 15,
     lineHeight: 21,
     color: MUTED_GREEN,
+  },
+  emailChip: {
+    marginTop: 24,
+    height: 54,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: BORDER_COLOR,
+    backgroundColor: '#F7F8F7',
+    paddingHorizontal: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  emailChipText: {
+    flex: 1,
+    fontFamily: fonts.medium,
+    fontSize: 15,
+    color: BRAND_INK,
+    includeFontPadding: false,
+  },
+  changeText: {
+    fontFamily: fonts.semibold,
+    fontSize: 13.5,
+    color: BRAND_INK,
+    includeFontPadding: false,
   },
   fieldBlock: {
     marginTop: 20,

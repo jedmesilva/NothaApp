@@ -140,8 +140,9 @@ const s = StyleSheet.create({
   },
 
   extratoCard: {
-    borderRadius: radii.cardLg, margin: spacing[4],
+    borderRadius: radii.card, margin: spacing[4],
     padding: 22, backgroundColor: C.card,
+    borderWidth: 1, borderColor: C.line,
   },
   extratoRow: {
     flexDirection: 'row', alignItems: 'center', gap: spacing[3],
@@ -149,8 +150,8 @@ const s = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: C.line,
   },
   extratoIcon: {
-    width: 36, height: 36, borderRadius: radii.sm,
-    backgroundColor: C.chipUrgent,
+    width: 38, height: 38, borderRadius: 19,
+    backgroundColor: C.chipMuted,
     alignItems: 'center', justifyContent: 'center',
   },
   extratoDesc:  { fontSize: fontSize['base+'], fontFamily: fonts.semibold, color: C.ink, marginBottom: 2 },

@@ -1,10 +1,10 @@
 /**
- * Button primitives used throughout the app.
+ * Button primitives — Notha DS v2.1 (pill radius, 54px height, Plus Jakarta Sans 600).
  *
- *  PrimaryButton  — full-width CTA on dark hero cards (white bg / dark text)
- *  DarkButton     — full-width CTA on light cards (dark bg / white text)
- *  GhostButton    — outlined button (border only)
- *  ActionButton   — Sacar / Depositar style (icon + label, flex-1)
+ *  PrimaryButton  — full-width CTA on dark hero cards (white bg / #15301f text)
+ *  DarkButton     — full-width CTA on light screens (#15301f bg / white text)
+ *  GhostButton    — outlined button (1px #d3d6d5 border) or filled (#EEF0EF)
+ *  ActionButton   — pill action button (icon + label, flex-1)
  */
 import React from 'react';
 import {
@@ -29,7 +29,7 @@ import {
   AlertTriangle,
   Info,
 } from 'lucide-react-native';
-import { palette as C, radii, fontSize, fonts, spacing } from '@/constants/theme';
+import { palette as C, radii, fontSize, fonts, layout } from '@/constants/theme';
 
 function renderLucideOrNamed(
   icon: LucideIcon | string | undefined,
@@ -57,7 +57,7 @@ function renderLucideOrNamed(
 }
 
 // ---------------------------------------------------------------------------
-// PrimaryButton — white on dark hero card
+// PrimaryButton — white pill on #15301f dark hero card
 // ---------------------------------------------------------------------------
 type PrimaryButtonProps = {
   label: string;
@@ -79,7 +79,7 @@ export function PrimaryButton({ label, onPress, disabled, style }: PrimaryButton
 }
 
 // ---------------------------------------------------------------------------
-// DarkButton — dark bg on light card (Investir, Solicitar, etc.)
+// DarkButton — #15301f pill CTA on light screens
 // ---------------------------------------------------------------------------
 type DarkButtonProps = {
   label: string;
@@ -116,15 +116,15 @@ export function DarkButton({
       {loading ? (
         <ActivityIndicator size="small" color="#fff" />
       ) : (
-        renderLucideOrNamed(icon, 16, disabled ? C.inkFaint : '#fff')
+        renderLucideOrNamed(icon, 18, '#fff')
       )}
-      <Text style={[s.darkText, disabled && !loading && s.darkTextDisabled]}>{label}</Text>
+      <Text style={s.darkText}>{label}</Text>
     </TouchableOpacity>
   );
 }
 
 // ---------------------------------------------------------------------------
-// GhostButton — bordered outline or soft filled secondary button
+// GhostButton — bordered outline (#d3d6d5) or soft filled (#EEF0EF) pill
 // ---------------------------------------------------------------------------
 type GhostButtonProps = {
   label: string;
@@ -151,20 +151,20 @@ export function GhostButton({
       disabled={disabled}
       activeOpacity={0.75}
     >
-      {renderLucideOrNamed(icon, 16, filled ? C.ink : C.inkSoft)}
+      {renderLucideOrNamed(icon, 18, C.ink)}
       <Text style={[s.ghostText, filled && s.ghostFilledText, textStyle]}>{label}</Text>
     </TouchableOpacity>
   );
 }
 
 // ---------------------------------------------------------------------------
-// ActionButton — Sacar / Depositar (icon + label, fills available space)
+// ActionButton — Sacar / Depositar (icon + label pill, fills available space)
 // ---------------------------------------------------------------------------
 type ActionButtonProps = {
   icon: LucideIcon | string;
   label: string;
   onPress?: () => void;
-  /** 'light' = light bg on a white card; 'dark' = semi-transparent on dark card */
+  /** 'light' = soft neutral bg on a white card; 'dark' = semi-transparent on dark card */
   context?: 'light' | 'dark';
   style?: ViewStyle;
 };
@@ -176,7 +176,7 @@ export function ActionButton({ icon, label, onPress, context = 'light', style }:
       onPress={onPress}
       activeOpacity={0.8}
     >
-      {renderLucideOrNamed(icon, 17, dark ? '#fff' : C.ink)}
+      {renderLucideOrNamed(icon, 18, dark ? '#fff' : C.ink)}
       <Text style={[s.actionText, { color: dark ? '#fff' : C.ink }]}>{label}</Text>
     </TouchableOpacity>
   );
@@ -203,56 +203,72 @@ const s = StyleSheet.create({
   // PrimaryButton
   primary: {
     width: '100%',
-    paddingVertical: 17,
-    borderRadius: spacing[4],
+    height: layout.buttonHeight,
+    borderRadius: radii.full,
     backgroundColor: '#fff',
     alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
   },
-  primaryDisabled: { backgroundColor: 'rgba(255,255,255,0.10)' },
+  primaryDisabled: { backgroundColor: C.onDarkSubtle },
   primaryText: {
     fontSize: fontSize['lg+'],
-    fontFamily: fonts.bold,
+    fontFamily: fonts.semibold,
     color: C.dark,
-    letterSpacing: 0.1,
+    includeFontPadding: false,
   },
-  primaryTextDisabled: { color: 'rgba(255,255,255,0.35)' },
+  primaryTextDisabled: { color: 'rgba(255,255,255,0.5)' },
 
   // DarkButton
   dark: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    minHeight: 52,
-    paddingVertical: 16,
-    borderRadius: spacing[4],
+    gap: 9,
+    minHeight: layout.buttonHeight,
+    paddingHorizontal: 20,
+    borderRadius: radii.full,
     backgroundColor: C.dark,
   },
-  darkSuccess: { backgroundColor: '#2D7A4F' },
-  darkDisabled: { backgroundColor: C.chipUrgent },
+  darkSuccess: { backgroundColor: C.green },
+  darkDisabled: { opacity: 0.45 },
   darkLoading: { opacity: 0.72 },
-  darkText: { fontSize: fontSize.lg, fontFamily: fonts.bold, color: '#fff', includeFontPadding: false },
-  darkTextDisabled: { color: C.inkFaint },
+  darkText: {
+    fontSize: fontSize['lg+'],
+    fontFamily: fonts.semibold,
+    color: '#fff',
+    includeFontPadding: false,
+  },
 
   // GhostButton
   ghost: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    minHeight: 52,
-    paddingVertical: 15,
-    borderRadius: spacing[4],
+    gap: 9,
+    minHeight: layout.buttonHeight,
+    paddingHorizontal: 20,
+    borderRadius: radii.full,
     borderWidth: 1,
     borderColor: C.line,
+    backgroundColor: C.card,
   },
   ghostFilled: {
-    backgroundColor: C.chipUrgent,
+    backgroundColor: C.chipMuted,
     borderWidth: 0,
   },
   ghostDisabled: { opacity: 0.45 },
-  ghostText: { fontSize: fontSize['base+'], fontFamily: fonts.semibold, color: C.inkSoft, includeFontPadding: false },
-  ghostFilledText: { fontSize: fontSize.lg, fontFamily: fonts.bold, color: C.ink },
+  ghostText: {
+    fontSize: fontSize['lg+'],
+    fontFamily: fonts.semibold,
+    color: C.ink,
+    includeFontPadding: false,
+  },
+  ghostFilledText: {
+    fontSize: fontSize['lg+'],
+    fontFamily: fonts.semibold,
+    color: C.ink,
+  },
 
   // ActionButton
   action: {
@@ -260,12 +276,14 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 13,
-    borderRadius: radii.lg,
+    minHeight: 48,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: radii.full,
   },
-  actionLight: { backgroundColor: C.bg },
+  actionLight: { backgroundColor: C.chipMuted },
   actionDark:  { backgroundColor: C.onDarkSubtle },
-  actionText:  { fontSize: fontSize['md+'], fontFamily: fonts.semibold },
+  actionText:  { fontSize: fontSize.md, fontFamily: fonts.semibold, includeFontPadding: false },
 
   // ActionRow
   row: { flexDirection: 'row', gap: 10 },

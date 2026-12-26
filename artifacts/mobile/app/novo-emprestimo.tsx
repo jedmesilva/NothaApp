@@ -444,14 +444,15 @@ const s = StyleSheet.create({
     minWidth: 60,
     borderBottomWidth: 1.5,
     borderBottomColor: 'rgba(255,255,255,0.4)',
-  },
+    outlineWidth: 0,
+  } as any,
 
   // Steppers
   stepperGroup: { flexDirection: 'row', gap: 8 },
   stepperBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: radii.md,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: C.onDarkSubtle,
     alignItems: 'center',
     justifyContent: 'center',
@@ -470,8 +471,10 @@ const s = StyleSheet.create({
 
   // Plan card
   prazoCard: {
-    borderRadius: radii.cardLg,
+    borderRadius: radii.card,
     backgroundColor: C.card,
+    borderWidth: 1,
+    borderColor: C.line,
     padding: spacing[5],
   },
   planBlockLabel: {
@@ -512,15 +515,16 @@ const s = StyleSheet.create({
     letterSpacing: -0.5,
     paddingBottom: 3,
     borderBottomWidth: 1.5,
-    borderBottomColor: 'rgba(21,21,29,0.25)',
+    borderBottomColor: C.line,
     minWidth: 30,
-  },
+    outlineWidth: 0,
+  } as any,
   prazoUnit: { fontSize: fontSize.lg, fontFamily: fonts.semibold, color: C.inkSoft },
   prazoStepperBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: radii.md,
-    backgroundColor: C.bg,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: C.chipMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -540,7 +544,7 @@ const s = StyleSheet.create({
   quickPillTextActive: { color: '#fff' },
 
   // Summary card
-  summaryCard: { borderRadius: radii.cardLg, backgroundColor: C.card, padding: spacing[5] },
+  summaryCard: { borderRadius: radii.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: spacing[5] },
   summaryValueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 5, marginBottom: 6 },
   summaryValue: { fontFamily: fonts.display, fontSize: fontSize['6xl'], color: C.ink, letterSpacing: -0.5 },
   summaryValueUnit: { fontSize: fontSize.lg, fontFamily: fonts.semibold, color: C.inkFaint },
@@ -561,9 +565,10 @@ const s = StyleSheet.create({
   },
   modalCard: {
     backgroundColor: C.card,
-    borderRadius: radii.cardLg,
+    borderRadius: radii.hero,
     padding: spacing[6],
     width: '100%',
+    maxWidth: 400,
   },
   modalHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
   modalTitle: { fontFamily: fonts.bold, fontSize: fontSize.base, color: C.ink },
@@ -571,11 +576,12 @@ const s = StyleSheet.create({
   modalClose: {
     marginTop: 20,
     backgroundColor: C.dark,
-    borderRadius: radii.xl,
-    paddingVertical: 13,
+    borderRadius: radii.full,
+    height: 50,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  modalCloseText: { fontFamily: fonts.bold, fontSize: fontSize.base, color: '#fff' },
+  modalCloseText: { fontFamily: fonts.semibold, fontSize: fontSize.base, color: '#fff' },
 
   // CTA
   ctaBar: {
@@ -587,9 +593,10 @@ const s = StyleSheet.create({
   },
   ctaButton: {
     backgroundColor: C.dark,
-    borderRadius: radii.xl,
-    paddingVertical: 17,
+    borderRadius: radii.full,
+    height: 54,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  ctaText: { fontFamily: fonts.bold, fontSize: fontSize['lg+'], color: '#fff', letterSpacing: 0.1 },
+  ctaText: { fontFamily: fonts.semibold, fontSize: fontSize['lg+'], color: '#fff', letterSpacing: 0.1 },
 });

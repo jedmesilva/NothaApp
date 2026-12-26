@@ -198,7 +198,7 @@ const s = StyleSheet.create({
 
   section: { marginHorizontal: spacing[4], marginTop: 20 },
   sectionLabel: { paddingHorizontal: 4, marginBottom: 10 },
-  pixInputWrap: { borderRadius: radii.cardLg, minHeight: 54 },
+  pixInputWrap: { borderRadius: radii.full, minHeight: 54 },
 
   tipoRow: {
     flexDirection: 'row',
@@ -229,10 +229,10 @@ const s = StyleSheet.create({
     paddingBottom: 0,
   },
   historicoIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.sm,
-    backgroundColor: C.chipUrgent,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: C.chipMuted,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,

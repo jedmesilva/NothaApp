@@ -1,7 +1,7 @@
 /**
- * Input primitives — flat, reusable form fields for the notha design system.
+ * Input primitives — Notha DS v2.1 form fields.
  *
- *  TextField     — standalone labeled input (default 'subtle' bg or 'card' white bg)
+ *  TextField     — standalone labeled pill input (white surface + 1px #d3d6d5 border)
  *  PasswordField — TextField with built-in show/hide eye toggle
  *  InlineField   — compact label + borderless input for grouped card rows
  */
@@ -18,13 +18,13 @@ import {
   TextInputProps,
 } from 'react-native';
 import { XCircle, Eye, EyeOff, type LucideIcon } from 'lucide-react-native';
-import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { palette as C, fonts, fontSize, radii, spacing, layout } from '@/constants/theme';
 
 export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   label?: string;
   error?: string;
   hint?: string;
-  /** 'subtle' = C.bg (inside white cards); 'card' = C.card (directly on C.bg) */
+  /** 'subtle' | 'card' — both render crisp white v2.1 inputs with #d3d6d5 border */
   surface?: 'subtle' | 'card';
   leftIcon?: LucideIcon | string;
   rightSlot?: React.ReactNode;
@@ -39,7 +39,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
     label,
     error,
     hint,
-    surface = 'subtle',
+    surface = 'card',
     leftIcon,
     rightSlot,
     clearable = false,
@@ -48,6 +48,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
     editable = true,
     onFocus,
     onBlur,
+    multiline,
     containerStyle,
     inputWrapStyle,
     inputStyle,
@@ -70,24 +71,24 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
   const showClear = clearable && editable && typeof value === 'string' && value.length > 0 && !!onChangeText;
 
   return (
-    <View style={containerStyle}>
+    <View style={[!editable && s.disabledWrap, containerStyle]}>
       {label ? <Text style={s.label}>{label}</Text> : null}
 
       <View
         style={[
           s.wrap,
-          surface === 'card' ? s.wrapCard : s.wrapSubtle,
+          multiline ? s.wrapMultiline : s.wrapPill,
+          surface === 'subtle' ? s.wrapSubtle : s.wrapCard,
           focused && s.wrapFocused,
           !!error && s.wrapError,
-          !editable && s.wrapDisabled,
           inputWrapStyle,
         ]}
       >
         {leftIcon ? (
           typeof leftIcon !== 'string' ? (
             React.createElement(leftIcon, {
-              size: 16,
-              color: focused ? C.ink : C.inkFaint,
+              size: 19,
+              color: error ? C.red : focused ? C.ink : C.inkSoft,
               strokeWidth: 2,
               style: s.leftIcon,
             })
@@ -102,6 +103,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
           value={value}
           onChangeText={onChangeText}
           editable={editable}
+          multiline={multiline}
           onFocus={handleFocus}
           onBlur={handleBlur}
           {...rest}
@@ -115,7 +117,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
             accessibilityLabel="Limpar campo"
             style={s.accessoryBtn}
           >
-            <XCircle size={16} color={C.inkFaint} strokeWidth={2} />
+            <XCircle size={18} color={C.inkFaint} strokeWidth={2} />
           </TouchableOpacity>
         ) : null}
 
@@ -197,50 +199,59 @@ export const InlineField = forwardRef<TextInput, InlineFieldProps>(function Inli
 });
 
 const s = StyleSheet.create({
+  disabledWrap: {
+    opacity: 0.45,
+  },
   label: {
-    fontFamily: fonts.semibold,
-    fontSize: fontSize.sm,
-    color: C.inkFaint,
-    marginBottom: 8,
-    textTransform: 'uppercase',
-    letterSpacing: 0.3,
+    fontFamily: fonts.medium,
+    fontSize: fontSize['sm+'],
+    color: C.inkSoft,
+    marginBottom: 6,
+    paddingLeft: 4,
     includeFontPadding: false,
   },
   wrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: radii.lg,
-    minHeight: 48,
-    paddingHorizontal: spacing[4],
-    borderWidth: 1.5,
-    borderColor: 'transparent',
+    minHeight: layout.buttonHeight,
+    paddingHorizontal: 18,
+    borderWidth: 1,
+    borderColor: C.line,
+  },
+  wrapPill: {
+    borderRadius: radii.full,
+  },
+  wrapMultiline: {
+    borderRadius: radii.card,
+    alignItems: 'flex-start',
+    paddingVertical: 12,
   },
   wrapSubtle: {
-    backgroundColor: C.bg,
+    backgroundColor: C.card,
   },
   wrapCard: {
     backgroundColor: C.card,
   },
   wrapFocused: {
-    borderColor: C.ink,
+    borderColor: C.focus,
+    borderWidth: 1.5,
   },
   wrapError: {
     borderColor: C.red,
-  },
-  wrapDisabled: {
-    opacity: 0.7,
+    borderWidth: 1.5,
   },
   leftIcon: {
-    marginRight: spacing[3],
+    marginRight: 10,
     flexShrink: 0,
   },
   input: {
     flex: 1,
     minWidth: 0,
-    paddingVertical: 14,
-    fontSize: fontSize.base,
+    paddingVertical: 12,
+    fontSize: fontSize.lg,
     fontFamily: fonts.regular,
     color: C.ink,
+    outlineWidth: 0,
   },
   inputDisabled: {
     color: C.inkSoft,
@@ -254,14 +265,16 @@ const s = StyleSheet.create({
   },
   errorText: {
     marginTop: 6,
+    paddingLeft: 18,
     fontFamily: fonts.regular,
-    fontSize: fontSize.xs,
+    fontSize: fontSize['sm+'],
     color: C.red,
   },
   hintText: {
     marginTop: 6,
+    paddingLeft: 18,
     fontFamily: fonts.regular,
-    fontSize: fontSize.xs,
+    fontSize: fontSize['sm+'],
     color: C.inkSoft,
   },
 
@@ -271,16 +284,17 @@ const s = StyleSheet.create({
   },
   inlineLabel: {
     fontFamily: fonts.medium,
-    fontSize: fontSize.sm,
-    color: C.inkFaint,
+    fontSize: fontSize['sm+'],
+    color: C.inkSoft,
     marginBottom: 4,
     includeFontPadding: false,
   },
   inlineInput: {
     fontFamily: fonts.semibold,
-    fontSize: fontSize['base+'],
+    fontSize: fontSize.lg,
     color: C.ink,
     padding: 0,
+    outlineWidth: 0,
   },
   inlineInputReadOnly: {
     color: C.inkSoft,

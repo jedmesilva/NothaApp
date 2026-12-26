@@ -201,6 +201,7 @@ export function ModalSheet({
 const s = StyleSheet.create({
   root: {
     flex: 1,
+    alignItems: 'center',
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
@@ -209,19 +210,20 @@ const s = StyleSheet.create({
   sheet: {
     position: 'absolute',
     bottom: 0,
-    left: 0,
-    right: 0,
+    width: '100%',
+    maxWidth: 440,
+    alignSelf: 'center',
     borderTopLeftRadius: radii.hero,
     borderTopRightRadius: radii.hero,
     padding: 24,
-    paddingTop: 14,
+    paddingTop: 12,
   },
   grabber: {
-    width: 36,
+    width: 40,
     height: 4,
     borderRadius: radii.full,
     backgroundColor: C.line,
     alignSelf: 'center',
-    marginBottom: 20,
+    marginBottom: 18,
   },
 });

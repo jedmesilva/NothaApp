@@ -225,7 +225,7 @@ const s = StyleSheet.create({
   },
 
   // Summary card
-  summaryCard: { borderRadius: radii.cardLg, backgroundColor: C.card, padding: spacing[5] },
+  summaryCard: { borderRadius: radii.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: spacing[5] },
   planBlockLabel: {
     fontSize: fontSize.xs,
     fontFamily: fonts.bold,
@@ -252,7 +252,7 @@ const s = StyleSheet.create({
   totalValue: { fontFamily: fonts.display, fontSize: fontSize.xl, color: C.ink },
 
   // Contract card
-  contractCard: { borderRadius: radii.cardLg, backgroundColor: C.card, padding: spacing[5] },
+  contractCard: { borderRadius: radii.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: spacing[5] },
   contractTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -261,10 +261,10 @@ const s = StyleSheet.create({
   },
   contractTitleGroup: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   contractIconBadge: {
-    width: 30,
-    height: 30,
-    borderRadius: radii.sm,
-    backgroundColor: C.bg,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: C.chipMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -282,11 +282,12 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: C.bg,
-    borderRadius: radii.lg,
-    padding: 13,
+    backgroundColor: C.chipMuted,
+    borderRadius: radii.full,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
   },
-  contractNavText: { fontSize: fontSize['base+'], fontFamily: fonts.bold, color: C.ink },
+  contractNavText: { fontSize: fontSize['base+'], fontFamily: fonts.semibold, color: C.ink },
 
   // CTA
   ctaBar: {
@@ -298,12 +299,13 @@ const s = StyleSheet.create({
   },
   ctaButton: {
     backgroundColor: C.dark,
-    borderRadius: radii.xl,
-    paddingVertical: 17,
+    borderRadius: radii.full,
+    height: 54,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   ctaButtonDisabled: {
-    opacity: 0.6,
+    opacity: 0.45,
   },
-  ctaText: { fontFamily: fonts.bold, fontSize: fontSize['lg+'], color: '#fff', letterSpacing: 0.1 },
+  ctaText: { fontFamily: fonts.semibold, fontSize: fontSize['lg+'], color: '#fff', letterSpacing: 0.1 },
 });

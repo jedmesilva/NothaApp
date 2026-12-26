@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronRight, Calendar, Check } from 'lucide-react-native';
+import { ChevronRight, Calendar, Landmark, TriangleAlert, CircleAlert, CircleCheck } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWallet } from '@/hooks/useWallet';
 import { useLoans } from '@/hooks/useLoans';
@@ -109,6 +109,14 @@ export default function CreditoHome() {
         <DarkCard>
           {borrowerLoading ? (
             <ActivityIndicator color="#fff" style={{ marginVertical: 32 }} />
+          ) : limiteTotal <= 0 ? (
+            <>
+              <Eyebrow context="dark">Limite</Eyebrow>
+              <Text style={s.semLimiteTitle}>Sem limite disponível</Text>
+              <Text style={s.semLimiteSub}>
+                Ainda não há um limite liberado para você.
+              </Text>
+            </>
           ) : (
             <>
               <Eyebrow context="dark">Limite disponível</Eyebrow>
@@ -123,10 +131,26 @@ export default function CreditoHome() {
                 </Text>
                 <Text style={s.progressCaptionPct}>{percentUsado}%</Text>
               </View>
+              {limiteDisponivel <= 0 ? (
+                <View style={s.limitWarnRow}>
+                  <CircleAlert size={18} color={C.redLight} strokeWidth={2} />
+                  <Text style={[s.limitWarnText, { color: C.redLight }]}>
+                    Você usou todo o seu limite
+                  </Text>
+                </View>
+              ) : percentUsado >= 80 ? (
+                <View style={s.limitWarnRow}>
+                  <TriangleAlert size={18} color={C.amberLight} strokeWidth={2} />
+                  <Text style={[s.limitWarnText, { color: C.amberLight }]}>
+                    Limite quase atingido
+                  </Text>
+                </View>
+              ) : null}
               <PrimaryButton
-                label={limiteDisponivel > 0 ? 'Solicitar empréstimo' : 'Limite esgotado'}
+                label={limiteDisponivel > 0 ? 'Pedir empréstimo' : 'Limite esgotado'}
                 disabled={limiteDisponivel <= 0}
                 onPress={() => router.push('/novo-emprestimo')}
+                style={limiteDisponivel <= 0 || percentUsado >= 80 ? { marginTop: 16 } : undefined}
               />
             </>
           )}
@@ -141,19 +165,16 @@ export default function CreditoHome() {
         <SectionTitle style={s.sectionTitle}>Meus Empréstimos</SectionTitle>
 
         <TouchableOpacity activeOpacity={0.85} onPress={() => router.push('/emprestimos' as any)}>
-          <LightCard>
+          <LightCard style={s.loansDadoCard}>
             <View style={s.heroTopRow}>
+              <View style={s.loansIconCircle}>
+                <Landmark size={22} color={C.ink} strokeWidth={2} />
+              </View>
               <View style={s.heroTextWrap}>
-                <BigValue
-                  context="light"
-                  size="display"
-                  style={{ lineHeight: 38 }}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                >
+                <Text style={s.loansDadoValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                   R$ {formatBRL(Math.round(totalEmAberto))}
-                </BigValue>
-                <BodyText color={C.inkSoft} style={{ marginTop: 4 }}>
+                </Text>
+                <BodyText color={C.inkSoft} size={fontSize['sm+']} style={{ marginTop: 2 }}>
                   {!hasAnyLoan
                     ? 'Nenhum empréstimo ativo'
                     : !hasActive
@@ -163,7 +184,7 @@ export default function CreditoHome() {
                         : `${activeLoans.length} ${activeLoans.length === 1 ? 'empréstimo' : 'empréstimos'} em aberto`}
                 </BodyText>
               </View>
-              <ChevronRight size={20} color={C.inkFaint} strokeWidth={2} style={s.heroChevron} />
+              <ChevronRight size={20} color={C.ink} strokeWidth={2} style={s.heroChevron} />
             </View>
 
             {proximoVencimentoGeral && (
@@ -188,7 +209,7 @@ export default function CreditoHome() {
                 />
               ) : hasActive && hasAnyPastDueDate ? (
                 <View style={s.statusEmDia}>
-                  <Check size={14} color={C.ink} strokeWidth={2.5} />
+                  <CircleCheck size={14} color={C.green} strokeWidth={2.2} />
                   <Text style={s.statusEmDiaText}>Em dia</Text>
                 </View>
               ) : null
@@ -230,6 +251,19 @@ const s = StyleSheet.create({
     fontFamily: fonts.regular,
   },
   greetingName: { color: C.ink, fontFamily: fonts.bold },
+  semLimiteTitle: {
+    fontFamily: fonts.semibold,
+    fontSize: 28,
+    color: '#fff',
+    letterSpacing: -0.5,
+    marginTop: 4,
+    marginBottom: 6,
+  },
+  semLimiteSub: {
+    fontSize: fontSize.base,
+    color: C.onDarkMid,
+    fontFamily: fonts.regular,
+  },
   totalText: {
     fontSize: fontSize.md,
     color: C.onDarkMid,
@@ -243,7 +277,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     marginTop: 9,
-    marginBottom: 22,
+    marginBottom: 20,
   },
   progressCaptionText: {
     flex: 1,
@@ -258,17 +292,48 @@ const s = StyleSheet.create({
     color: C.onDarkFaint,
     fontFamily: fonts.regular,
   },
+  limitWarnRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: -4,
+    marginBottom: 2,
+  },
+  limitWarnText: {
+    fontSize: fontSize.base,
+    fontFamily: fonts.semibold,
+  },
 
   sectionTitle: { marginHorizontal: spacing[4], marginTop: 14, marginBottom: 12 },
 
+  loansDadoCard: {
+    paddingVertical: 18,
+    paddingHorizontal: 20,
+  },
   heroTopRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
   },
+  loansIconCircle: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: C.yellow,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
   heroTextWrap: { flex: 1, minWidth: 0 },
-  heroChevron: { marginTop: 4, flexShrink: 0 },
+  loansDadoValue: {
+    fontFamily: fonts.semibold,
+    fontSize: fontSize['4xl'],
+    color: C.ink,
+    letterSpacing: -0.3,
+    includeFontPadding: false,
+  },
+  heroChevron: { flexShrink: 0 },
   proximoVencRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -280,16 +345,18 @@ const s = StyleSheet.create({
   },
 
   statusEmDia: {
+    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 5,
     marginTop: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: radii.md,
-    backgroundColor: '#ECECEF',
+    height: 28,
+    paddingLeft: 9,
+    paddingRight: 12,
+    borderRadius: radii.full,
+    backgroundColor: C.greenBg,
   },
-  statusEmDiaText: { fontSize: fontSize['sm+'], fontFamily: fonts.bold, color: C.ink },
+  statusEmDiaText: { fontSize: fontSize.sm, fontFamily: fonts.semibold, color: C.green },
 
   loanList: { paddingHorizontal: spacing[4], gap: 12, marginTop: 4 },
 });

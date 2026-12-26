@@ -112,28 +112,29 @@ const t = StyleSheet.create({
     includeFontPadding: false,
   },
   eyebrow: {
-    fontSize: fontSize.sm,
-    fontFamily: fonts.semibold,
-    letterSpacing: 0.3,
-    marginBottom: 10,
+    fontSize: fontSize.base,
+    fontFamily: fonts.medium,
+    letterSpacing: 0,
+    marginBottom: 8,
   },
   detailLabel: {
     fontSize: fontSize.xs,
     fontFamily: fonts.semibold,
     letterSpacing: 0.2,
     textTransform: 'uppercase',
-    color: C.inkFaint,
-    marginBottom: spacing[2], // DS standard: 8px between a section label and its content
+    color: C.inkSoft,
+    marginBottom: spacing[2],
   },
   bigValue: {
     fontFamily: fonts.display,
-    letterSpacing: -1,
-    lineHeight: 48,
+    letterSpacing: -1.1,
+    lineHeight: 50,
   },
   sectionTitle: {
     fontFamily: fonts.display,
-    fontSize: fontSize.lg,
+    fontSize: fontSize['3xl'],
     color: C.ink,
+    letterSpacing: -0.4,
     marginBottom: 4,
   },
   pageTitle: {
@@ -145,7 +146,7 @@ const t = StyleSheet.create({
     fontFamily: fonts.display,
     fontSize: fontSize['3xl'],
     color: C.ink,
-    letterSpacing: -0.2,
+    letterSpacing: -0.3,
   },
   body: {
     fontFamily: fonts.regular,

@@ -1,11 +1,5 @@
 /**
- * Chip / FilterChip — pill-shaped toggle used for:
- *   - Period selector in carteira (7d, 1m, 1a, Personalizado)
- *   - Filter pills in ativos bottom-sheet
- *
- * Two visual variants:
- *  'default'  — inactive: light bg; active: dark bg + white text
- *  'outlined' — inactive: white bg + border; active: dark bg + white text
+ * Chip — pill-shaped toggle (Notha DS v2.1: #15301f active, #d3d6d5 border inactive).
  */
 import React from 'react';
 import { Text, TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
@@ -41,15 +35,18 @@ export function Chip({ label, active = false, onPress, variant = 'default', styl
 
 const s = StyleSheet.create({
   chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    minHeight: 40,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
     borderRadius: radii.full,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  plain:    { backgroundColor: C.bg },
+  plain:    { backgroundColor: C.chipMuted },
   outlined: { backgroundColor: C.card, borderWidth: 1, borderColor: C.line },
-  active:   { backgroundColor: C.dark, borderColor: C.dark },
-  label:    { fontSize: fontSize['sm+'], fontFamily: fonts.semibold },
-  labelPlain:    { color: C.inkSoft },
-  labelOutlined: { color: C.inkSoft },
+  active:   { backgroundColor: C.dark, borderWidth: 1, borderColor: C.dark },
+  label:    { fontSize: fontSize.base, fontFamily: fonts.semibold, includeFontPadding: false },
+  labelPlain:    { color: C.ink },
+  labelOutlined: { color: C.ink },
   labelActive:   { color: '#fff' },
 });

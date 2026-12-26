@@ -1,53 +1,58 @@
 /**
- * notha design tokens — single source of truth for all styling.
- *
- * Import the `palette` object directly (no hook needed while the app is
- * light-only).  When dark mode is added, pipe consumption through
- * useColors() so it can switch palettes at runtime.
+ * notha design tokens (v2.1) — single source of truth for all styling.
  */
 
 // ---------------------------------------------------------------------------
 // Colors
 // ---------------------------------------------------------------------------
 export const palette = {
-  // Backgrounds
-  bg: '#F4F5F7',
+  // Backgrounds & surfaces
+  bg: '#FFFFFF',
   card: '#FFFFFF',
   // Brand / ink
-  dark: '#15151D',
-  darkSoft: '#26262F',
-  ink: '#15151D',
-  inkSoft: '#6C707A',
-  inkFaint: '#A2A6AF',
-  line: '#EBEBF0',
-  // Surface chips
-  chipUrgent: '#ECECEF',
-  chipMuted: '#F4F5F7',
-  // Semantic alerts
-  red: '#C0392B',
-  redBg: '#FBEAE8',
-  amber: '#A6690A',
-  amberBg: '#FCF1DC',
+  dark: '#15301f',
+  darkSoft: '#244732',
+  black: '#000000',
+  ink: '#15301f',
+  inkSoft: '#526a5e',
+  inkFaint: '#6d8177',
+  line: '#d3d6d5',
+  focus: '#3d7a57',
+  // Pastel accents (v2.1)
+  blue: '#D6EEF9',
+  yellow: '#FAEBB0',
+  // Neutral surface chips / pills
+  chipUrgent: '#EEF0EF',
+  chipMuted: '#EEF0EF',
+  // Semantic alerts (v2.1)
+  red: '#B23B2E',
+  redBg: '#FBE9E7',
+  redLight: '#F5968A',
+  green: '#2F6B48',
+  greenBg: '#E3F4EA',
+  amber: '#805A00',
+  amberBg: '#FDF3D0',
+  amberLight: '#F5C451',
   // Badges / selos
   gold: '#E9B949',
   goldInk: '#5C4308',
-  // On-dark overlays (content inside dark hero cards)
-  onDarkSoft: 'rgba(255,255,255,0.55)' as const,
-  onDarkMid: 'rgba(255,255,255,0.50)' as const,
-  onDarkFaint: 'rgba(255,255,255,0.45)' as const,
-  onDarkMuted: '#B4B6C0',
+  // On-dark overlays (content inside #15301f hero cards)
+  onDarkSoft: 'rgba(255,255,255,0.72)' as const,
+  onDarkMid: '#b5c4bb',
+  onDarkFaint: '#b5c4bb',
+  onDarkMuted: '#b5c4bb',
   onDarkSubtle: 'rgba(255,255,255,0.12)' as const,
   onDarkTrack: 'rgba(255,255,255,0.15)' as const,
-  onDarkBorder: 'rgba(255,255,255,0.14)' as const,
+  onDarkBorder: 'rgba(255,255,255,0.18)' as const,
   // Dashed empty badge outline
-  dashedMuted: '#B9BBC4',
+  dashedMuted: '#b5c4bb',
   // Modal scrims
-  scrim: 'rgba(21,21,29,0.44)' as const,
-  scrimHeavy: 'rgba(21,21,29,0.50)' as const,
+  scrim: 'rgba(0,0,0,0.47)' as const,
+  scrimHeavy: 'rgba(0,0,0,0.52)' as const,
 };
 
 // ---------------------------------------------------------------------------
-// Spacing scale  (4-point grid)
+// Spacing scale (4-point grid)
 // ---------------------------------------------------------------------------
 export const spacing = {
   1: 4,
@@ -61,18 +66,18 @@ export const spacing = {
 } as const;
 
 // ---------------------------------------------------------------------------
-// Border-radius scale
+// Border-radius scale (v2.1: card=24, destaque=32, pill=999)
 // ---------------------------------------------------------------------------
 export const radii = {
-  sm: 11,   // icon cells, small decorative elements
-  md: 12,   // action buttons, small inputs
-  lg: 14,   // larger action buttons, chips
-  xl: 16,   // modal close button, medium cards
-  '2xl': 20, // bottom nav pill
-  card: 22,  // list-item cards
-  cardLg: 24, // light section cards
-  hero: 28,  // dark hero cards, bottom sheets
-  full: 999, // pills, badges, progress tracks
+  sm: 12,
+  md: 14,
+  lg: 16,
+  xl: 20,
+  '2xl': 24,
+  card: 24,
+  cardLg: 24,
+  hero: 32,
+  full: 999,
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -80,36 +85,36 @@ export const radii = {
 // ---------------------------------------------------------------------------
 export const fontSize = {
   '2xs': 11,
-  xs: 11.5,
-  sm: 12,
-  'sm+': 12.5,
-  base: 13,
-  'base+': 13.5,
-  md: 14,
-  'md+': 14.5,
-  lg: 15,
-  'lg+': 15.5,
-  xl: 16,
-  '2xl': 17,
-  '3xl': 18,
-  '4xl': 20,
-  '5xl': 21,
-  '6xl': 24,
-  '7xl': 32,
-  display: 34,
-  hero: 42,
-  mega: 44,
+  xs: 12,
+  sm: 12.5,
+  'sm+': 13.5,
+  base: 14,
+  'base+': 14.5,
+  md: 15,
+  'md+': 15.5,
+  lg: 16,
+  'lg+': 16.5,
+  xl: 18,
+  '2xl': 18,
+  '3xl': 20,
+  '4xl': 22,
+  '5xl': 24,
+  '6xl': 28,
+  '7xl': 34,
+  display: 40,
+  hero: 44,
+  mega: 48,
 } as const;
 
 // ---------------------------------------------------------------------------
-// Font families
+// Font families (Plus Jakarta Sans)
 // ---------------------------------------------------------------------------
 export const fonts = {
-  regular: 'Inter_400Regular',
-  medium: 'Inter_500Medium',
-  semibold: 'Inter_600SemiBold',
-  bold: 'Inter_700Bold',
-  display: 'SpaceGrotesk_700Bold',
+  regular: 'PlusJakartaSans_400Regular',
+  medium: 'PlusJakartaSans_500Medium',
+  semibold: 'PlusJakartaSans_600SemiBold',
+  bold: 'PlusJakartaSans_700Bold',
+  display: 'PlusJakartaSans_600SemiBold',
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -122,15 +127,16 @@ export const shadows = {
 } as const;
 
 // ---------------------------------------------------------------------------
-// Layout constants
+// Layout constants (v2.1: buttonHeight=54, minTouchTarget=44)
 // ---------------------------------------------------------------------------
 export const layout = {
   gutter: spacing[4],
   screenPadX: spacing[5],
   minTouchTarget: 44,
+  buttonHeight: 54,
   bottomNavHeight: 64,
   bottomScrollPad: 112,
-  headerButtonSize: 40,
+  headerButtonSize: 44,
   maxContentWidth: 640,
 } as const;
 

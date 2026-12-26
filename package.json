@@ -25,6 +25,7 @@
     "typecheck": "npm run typecheck:libs && npm run typecheck --workspace=artifacts/api-server"
   },
   "dependencies": {
+    "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
     "@replit/connectors-sdk": "^0.4.1",
     "lucide-react-native": "^1.96.0"
   },

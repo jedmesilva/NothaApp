@@ -98,7 +98,7 @@ export function LoanCard({ loan }: Props) {
 }
 
 const st = StyleSheet.create({
-  card:         { borderRadius: radii.card, backgroundColor: C.card, padding: 20 },
+  card:         { borderRadius: radii.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: 20 },
   cardAtrasado: { borderWidth: 1.5, borderColor: C.red },
   cardCaptacao: { borderWidth: 1.5, borderColor: C.inkFaint, borderStyle: 'dashed' },
   eyebrowRow: {

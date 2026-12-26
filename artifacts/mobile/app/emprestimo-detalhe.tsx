@@ -311,7 +311,7 @@ const s = StyleSheet.create({
   atividadesBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 4, marginBottom: 4, paddingVertical: 10 },
   atividadesBtnText: { fontSize: fontSize.sm, fontFamily: fonts.semibold, color: C.inkFaint },
 
-  vencimentosCard:     { marginHorizontal: spacing[4], marginBottom: spacing[4], borderRadius: radii.card, backgroundColor: C.card, overflow: 'hidden' },
+  vencimentosCard:     { marginHorizontal: spacing[4], marginBottom: spacing[4], borderRadius: radii.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, overflow: 'hidden' },
   sectionHeader:       { paddingHorizontal: spacing[4] + 2, paddingTop: spacing[3] + 2, paddingBottom: spacing[2], position: 'relative' },
   sectionChevron:      { position: 'absolute', right: spacing[4] + 2, top: 0, bottom: 0, justifyContent: 'center', alignItems: 'center' },
   paymentBarContainer: { paddingHorizontal: spacing[4] + 2, paddingBottom: spacing[4] },
@@ -323,9 +323,9 @@ const s = StyleSheet.create({
   parcelaLabel:        { fontSize: fontSize['sm+'], color: C.inkFaint, fontFamily: fonts.regular, marginBottom: 2 },
   parcelaLabelAtrasada:{ color: C.red, fontFamily: fonts.bold },
   parcelaValue:        { fontFamily: fonts.display, fontSize: fontSize.base },
-  payBtn:              { paddingHorizontal: 16, paddingVertical: 10, borderRadius: radii.md, backgroundColor: C.ink },
+  payBtn:              { paddingHorizontal: 18, paddingVertical: 10, borderRadius: radii.full, backgroundColor: C.dark },
   payBtnAtrasado:      { backgroundColor: C.red },
-  payBtnText:          { fontSize: fontSize.base, fontFamily: fonts.bold, color: '#fff' },
+  payBtnText:          { fontSize: fontSize.base, fontFamily: fonts.semibold, color: '#fff' },
   statusTag:           { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 0 },
   statusTagText:       { fontSize: fontSize['sm+'], fontFamily: fonts.bold, color: C.inkSoft },
   statusTagPrevisto:   { color: C.inkFaint },
@@ -333,6 +333,6 @@ const s = StyleSheet.create({
   previsaoAvisoText:   { flex: 1, fontSize: fontSize.xs, color: C.inkFaint, fontFamily: fonts.regular, lineHeight: 16 },
 
   contratoId: { fontSize: fontSize.sm, color: C.inkFaint, fontFamily: fonts.regular, textAlign: 'center', marginTop: 20, marginHorizontal: spacing[5] },
-  helpBtn:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginHorizontal: spacing[4], marginTop: 18, paddingVertical: 15, borderRadius: spacing[4], borderWidth: 1, borderColor: C.line },
-  helpText:   { fontSize: fontSize['base+'], fontFamily: fonts.semibold, color: C.inkSoft },
+  helpBtn:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginHorizontal: spacing[4], marginTop: 18, minHeight: 54, paddingHorizontal: 20, borderRadius: radii.full, borderWidth: 1, borderColor: C.line, backgroundColor: C.card },
+  helpText:   { fontSize: fontSize['base+'], fontFamily: fonts.semibold, color: C.ink },
 });

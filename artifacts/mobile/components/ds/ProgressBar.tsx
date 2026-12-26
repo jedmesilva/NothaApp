@@ -133,18 +133,26 @@ export function ThinBar({
   style?: ViewStyle;
 }) {
   const dark = context === 'dark';
+  const fillColor = dark
+    ? pct >= 100
+      ? C.redLight
+      : pct >= 80
+        ? C.amberLight
+        : '#fff'
+    : C.ink;
+
   return (
     <View
       style={[
         s.thinTrack,
-        { backgroundColor: dark ? C.onDarkSubtle : C.line },
+        { backgroundColor: dark ? C.onDarkTrack : C.line },
         style,
       ]}
     >
       <View
         style={[
           s.thinFill,
-          { width: `${Math.min(pct, 100)}%` as any, backgroundColor: dark ? '#fff' : C.ink },
+          { width: `${Math.min(pct, 100)}%` as any, backgroundColor: fillColor },
         ]}
       />
     </View>

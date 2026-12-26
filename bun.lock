@@ -5,6 +5,7 @@
     "": {
       "name": "workspace",
       "dependencies": {
+        "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
         "@replit/connectors-sdk": "^0.4.1",
         "lucide-react-native": "^1.96.0",
       },
@@ -53,6 +54,7 @@
         "@react-navigation/stack": "7.13.0",
         "expo-device": "~8.0.10",
         "expo-notifications": "~0.32.17",
+        "lucide-react-native": "^1.96.0",
       },
       "devDependencies": {
         "@babel/core": "^7.25.2",
@@ -397,6 +399,8 @@
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.27.3", "", { "os": "win32", "cpu": "x64" }, "sha512-4uJGhsxuptu3OcpVAzli+/gWusVGwZZHTlS63hh++ehExkVT8SgiEf7/uC/PclrPPkLhZqGgCTjd0VWLo6xMqA=="],
 
     "@expo-google-fonts/inter": ["@expo-google-fonts/inter@0.4.3", "", {}, "sha512-wXmsU0xo/mE4B6MblYXLa0QAXbSnkHXqqaX31sXVbI2ZH9A+dMX7zukR+a0UeU3s46GdUt9ehZtsqKsJoDoptw=="],
+
+    "@expo-google-fonts/plus-jakarta-sans": ["@expo-google-fonts/plus-jakarta-sans@0.4.2", "", {}, "sha512-6LYVmVGwjQvH+uzzWlVc9+oMj4lkNQ41aymVDjO+x8aFk8kCye20wOyLomYMZaMezA++Uf1mZRCw3W3Fy/hxEA=="],
 
     "@expo-google-fonts/space-grotesk": ["@expo-google-fonts/space-grotesk@0.4.1", "", {}, "sha512-ZVQYw4Ok/pgcSJiufP8oRZE3AVxS9xtmKEUfsurbHkHNdMc/GA1gDXP9G4Cr7KL4KqSc0haexR2TuMigotCn4Q=="],
 

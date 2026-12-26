@@ -1,18 +1,10 @@
 /**
- * ContaCard — compact account notification row.
- *
- * Discreet by design: small label, modest value, chevron on the right.
- * Renders nothing when `valor` is 0 or negative.
- *
- * Variants:
- *   deposito   — loan was deposited into the account
- *   rendimento — investment return was credited
- *   saldo      — current available balance
+ * ContaCard — Notha DS v2.1 Dado card (46px pastel blue icon circle, 22px value, 13.5px subtitle, chevron).
  */
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
-import { palette as C, radii, fontSize, fonts } from '@/constants/theme';
+import { ChevronRight, Wallet } from 'lucide-react-native';
+import { palette as C, fontSize, fonts } from '@/constants/theme';
 import { LightCard } from './Card';
 
 export type ContaCardVariant = 'deposito' | 'rendimento' | 'saldo';
@@ -24,14 +16,14 @@ export type ContaCardProps = {
   style?: ViewStyle;
 };
 
-const CONFIG: Record<ContaCardVariant, { sub: string; showPlus?: boolean; cta: string }> = {
-  deposito:   { sub: 'disponível no saldo',  showPlus: true,  cta: 'Ver saldo' },
-  rendimento: { sub: 'creditado no saldo',   showPlus: true,  cta: 'Ver saldo' },
-  saldo:      { sub: 'saldo disponível',     showPlus: false, cta: 'Ver saldo' },
+const CONFIG: Record<ContaCardVariant, { sub: string; showPlus?: boolean }> = {
+  deposito:   { sub: 'disponível em conta', showPlus: true },
+  rendimento: { sub: 'creditado no saldo',  showPlus: true },
+  saldo:      { sub: 'disponível no saldo', showPlus: false },
 };
 
 export function ContaCard({ variant, valor, onPress, style }: ContaCardProps) {
-  const { sub, showPlus, cta } = CONFIG[variant];
+  const { sub, showPlus } = CONFIG[variant];
   const formatted = valor.toLocaleString('pt-BR', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -40,16 +32,16 @@ export function ContaCard({ variant, valor, onPress, style }: ContaCardProps) {
   return (
     <LightCard style={[s.card, style ?? {}]}>
       <TouchableOpacity style={s.row} onPress={onPress} activeOpacity={0.7}>
+        <View style={s.iconCircle}>
+          <Wallet size={22} color={C.ink} strokeWidth={2} />
+        </View>
         <View style={s.left}>
           <Text style={s.value} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
             {showPlus ? '+' : ''}R$ {formatted}
           </Text>
           <Text style={s.sub} numberOfLines={1}>{sub}</Text>
         </View>
-        <View style={s.ctaWrap}>
-          <Text style={s.ctaText} numberOfLines={1}>{cta}</Text>
-          <ChevronRight size={14} color={C.inkSoft} strokeWidth={2} />
-        </View>
+        <ChevronRight size={20} color={C.ink} strokeWidth={2} style={s.chevron} />
       </TouchableOpacity>
     </LightCard>
   );
@@ -57,23 +49,31 @@ export function ContaCard({ variant, valor, onPress, style }: ContaCardProps) {
 
 const s = StyleSheet.create({
   card: {
-    paddingVertical: 16,
-    paddingHorizontal: 18,
+    paddingVertical: 18,
+    paddingHorizontal: 20,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: 12,
+  },
+  iconCircle: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: C.blue,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
   },
   left: {
     flex: 1,
     minWidth: 0,
-    gap: 3,
+    gap: 2,
   },
   value: {
-    fontFamily: fonts.display,
-    fontSize: fontSize['4xl'], // 20px
+    fontFamily: fonts.semibold,
+    fontSize: fontSize['4xl'],
     color: C.ink,
     letterSpacing: -0.3,
     includeFontPadding: false,
@@ -81,19 +81,10 @@ const s = StyleSheet.create({
   sub: {
     fontSize: fontSize['sm+'],
     fontFamily: fonts.regular,
-    color: C.inkFaint,
-    includeFontPadding: false,
-  },
-  ctaWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    flexShrink: 0,
-  },
-  ctaText: {
-    fontSize: fontSize['sm+'],
-    fontFamily: fonts.semibold,
     color: C.inkSoft,
     includeFontPadding: false,
+  },
+  chevron: {
+    flexShrink: 0,
   },
 });

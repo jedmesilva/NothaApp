@@ -72,7 +72,7 @@ export default function SaqueValorScreen() {
         </View>
 
         <View style={s.saldoRow}>
-          <Info size={13} color={excedeSaldo ? '#F87171' : C.onDarkSoft} strokeWidth={2} />
+          <Info size={13} color={excedeSaldo ? C.redLight : C.onDarkSoft} strokeWidth={2} />
           <Text style={[s.saldoText, excedeSaldo && s.saldoError]}>
             {excedeSaldo
               ? `Saldo insuficiente — disponível R$ ${formatBRL(SALDO_CONTA)}`
@@ -135,7 +135,8 @@ const s = StyleSheet.create({
     borderBottomWidth: 1.5,
     borderBottomColor: 'rgba(255,255,255,0.35)',
     paddingBottom: 4,
-  },
+    outlineWidth: 0,
+  } as any,
   saldoRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -147,7 +148,7 @@ const s = StyleSheet.create({
     fontFamily: fonts.regular,
     color: C.onDarkSoft,
   },
-  saldoError: { color: '#F87171' },
+  saldoError: { color: C.redLight },
   quickRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   quickBtn: {
     paddingHorizontal: 14,

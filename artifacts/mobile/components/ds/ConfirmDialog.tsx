@@ -201,31 +201,35 @@ const s = StyleSheet.create({
     marginTop: spacing[4],
   },
   cancelBtn: {
-    paddingVertical: 15,
-    borderRadius: radii.xl,
+    minHeight: 50,
+    paddingVertical: 14,
+    borderRadius: radii.full,
     backgroundColor: C.chipMuted,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   cancelText: {
-    fontFamily: fonts.bold,
+    fontFamily: fonts.semibold,
     fontSize: fontSize['lg+'],
-    color: C.inkSoft,
+    color: C.ink,
   },
   confirmBtn: {
-    paddingVertical: 15,
-    borderRadius: radii.xl,
+    minHeight: 50,
+    paddingVertical: 14,
+    borderRadius: radii.full,
     backgroundColor: C.dark,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   confirmBtnDanger: {
     backgroundColor: C.red,
   },
   confirmText: {
-    fontFamily: fonts.bold,
+    fontFamily: fonts.semibold,
     fontSize: fontSize['lg+'],
     color: '#fff',
   },
   btnDisabled: {
-    opacity: 0.6,
+    opacity: 0.45,
   },
 });

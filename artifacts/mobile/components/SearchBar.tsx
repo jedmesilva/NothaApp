@@ -26,6 +26,6 @@ export function SearchBar({ value, onChangeText, placeholder = 'Buscar', style }
 }
 
 const s = StyleSheet.create({
-  wrap:  { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 13, borderRadius: radii.lg, backgroundColor: C.card },
-  input: { flex: 1, fontSize: fontSize['md+'], color: C.ink, fontFamily: fonts.regular, padding: 0 },
+  wrap:  { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46, paddingHorizontal: 18, borderRadius: radii.full, backgroundColor: C.card, borderWidth: 1, borderColor: C.line },
+  input: { flex: 1, minWidth: 0, fontSize: fontSize.md, color: C.ink, fontFamily: fonts.regular, paddingVertical: 10, outlineWidth: 0 },
 });

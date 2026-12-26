@@ -16,11 +16,11 @@
     "ios": {
       "bundleIdentifier": "com.notha.app",
       "supportsTablet": false,
-      "backgroundColor": "#F3F4F6"
+      "backgroundColor": "#FFFFFF"
     },
     "android": {
       "package": "com.notha.app",
-      "backgroundColor": "#F3F4F6"
+      "backgroundColor": "#FFFFFF"
     },
     "web": {
       "favicon": "./assets/images/icon.png"

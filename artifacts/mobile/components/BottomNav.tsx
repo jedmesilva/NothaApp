@@ -78,7 +78,7 @@ const s = StyleSheet.create({
   pill: {
     flexDirection: 'row',
     backgroundColor: C.dark,
-    borderRadius: radii['2xl'],
+    borderRadius: radii.full,
     paddingHorizontal: 8,
     paddingVertical: 8,
     width: '100%',

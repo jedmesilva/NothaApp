@@ -253,7 +253,7 @@ const s = StyleSheet.create({
   },
 
   grabber: {
-    width: 36, height: 4,
+    width: 40, height: 4,
     borderRadius: 2,
     backgroundColor: C.line,
     alignSelf: 'center',
@@ -275,13 +275,13 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderRadius: radii.full,
-    backgroundColor: C.bg,
+    backgroundColor: C.chipMuted,
   },
   countdownBadgeUrgent: {
-    backgroundColor: '#FBEAE8',
+    backgroundColor: C.redBg,
   },
   countdownText: {
     fontSize: fontSize.xs,

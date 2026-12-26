@@ -1,9 +1,9 @@
 /**
- * Card primitives — three surface levels used throughout the app.
+ * Card primitives — Notha DS v2.1 surface levels.
  *
- *  DarkCard  — hero section, dark bg, r28, p24, mx16
- *  LightCard — section card, white bg, r24, p22, mx16
- *  ListCard  — list items,   white bg, r22, p20, mx16
+ *  DarkCard  — hero section, #15301f bg, r32, p24, mx16
+ *  LightCard — section card, white bg + 1px #d3d6d5 border, r24, p22, mx16
+ *  ListCard  — list items,   white bg + 1px #d3d6d5 border, r24, p20, mx16
  */
 import React from 'react';
 import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
@@ -38,11 +38,13 @@ const s = StyleSheet.create({
   },
   light: {
     alignSelf: 'stretch',
-    borderRadius: radii.cardLg,
+    borderRadius: radii.card,
     marginHorizontal: spacing[4],
     marginBottom: 14,
     padding: 22,
     backgroundColor: C.card,
+    borderWidth: 1,
+    borderColor: C.line,
   },
   list: {
     alignSelf: 'stretch',
@@ -51,5 +53,7 @@ const s = StyleSheet.create({
     marginTop: 14,
     padding: spacing[5],
     backgroundColor: C.card,
+    borderWidth: 1,
+    borderColor: C.line,
   },
 });
