@@ -272,47 +272,50 @@ export default function CarteiraView() {
             {saudacao}, <Text style={s.greetingName}>{user?.name ?? ''}</Text>
           </Text>
 
-          <DarkCard>
-            <ScalePressable
-              onPress={() => router.push('/ativos' as any)}
-              style={s.heroTopRow}
-            >
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Eyebrow context="dark">Total investido</Eyebrow>
-                <BigValue context="dark" numberOfLines={1} adjustsFontSizeToFit>
-                  R$ {formatBRL(investido)}
-                </BigValue>
-                <Text style={s.ativosInlineLabel}>
-                  {ativosCount} {ativosCount === 1 ? 'ativo' : 'ativos'}
-                </Text>
+          <ScalePressable
+            style={s.heroCardWrap}
+            onPress={() => router.push('/ativos' as any)}
+            accessibilityRole="button"
+          >
+            <DarkCard style={s.heroCard}>
+              <View style={s.heroTopRow}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Eyebrow context="dark">Total investido</Eyebrow>
+                  <BigValue context="dark" numberOfLines={1} adjustsFontSizeToFit>
+                    R$ {formatBRL(investido)}
+                  </BigValue>
+                  <Text style={s.ativosInlineLabel}>
+                    {ativosCount} {ativosCount === 1 ? 'ativo' : 'ativos'}
+                  </Text>
+                </View>
+                <ChevronRight size={22} color="rgba(255,255,255,0.45)" strokeWidth={2} style={{ flexShrink: 0, marginLeft: 8 }} />
               </View>
-              <ChevronRight size={22} color="rgba(255,255,255,0.45)" strokeWidth={2} style={{ flexShrink: 0, marginLeft: 8 }} />
-            </ScalePressable>
 
-            {hasInvestments && (
-              <>
-                <View style={s.heroDivider} />
+              {hasInvestments && (
+                <>
+                  <View style={s.heroDivider} />
 
-                <Eyebrow context="dark" style={{ marginBottom: 10 }}>Recebido</Eyebrow>
-                <View style={s.capitalPctRow}>
-                  <Text style={s.capitalPct}>{percentRecebido}</Text>
-                  <Text style={s.capitalPctSign}>%</Text>
-                  <Text style={s.capitalPctLabel}>já retornou</Text>
-                </View>
+                  <Eyebrow context="dark" style={{ marginBottom: 10 }}>Recebido</Eyebrow>
+                  <View style={s.capitalPctRow}>
+                    <Text style={s.capitalPct}>{percentRecebido}</Text>
+                    <Text style={s.capitalPctSign}>%</Text>
+                    <Text style={s.capitalPctLabel}>já retornou</Text>
+                  </View>
 
-                <ThinBar pct={percentRecebido} context="dark" style={{ marginTop: 2, marginBottom: 18 }} />
+                  <ThinBar pct={percentRecebido} context="dark" style={{ marginTop: 2, marginBottom: 18 }} />
 
-                <View style={s.receivedValuesRow}>
-                  <Text style={s.receivedValue} numberOfLines={1} adjustsFontSizeToFit>
-                    R$ {formatBRL(recebido)}
-                  </Text>
-                  <Text style={[s.receivedValue, { textAlign: 'right' }]} numberOfLines={1} adjustsFontSizeToFit>
-                    R$ {formatBRL(aReceber)}
-                  </Text>
-                </View>
-              </>
-            )}
-          </DarkCard>
+                  <View style={s.receivedValuesRow}>
+                    <Text style={s.receivedValue} numberOfLines={1} adjustsFontSizeToFit>
+                      R$ {formatBRL(recebido)}
+                    </Text>
+                    <Text style={[s.receivedValue, { textAlign: 'right' }]} numberOfLines={1} adjustsFontSizeToFit>
+                      R$ {formatBRL(aReceber)}
+                    </Text>
+                  </View>
+                </>
+              )}
+            </DarkCard>
+          </ScalePressable>
 
           {hasInvestments && <SectionTitle style={s.sectionTitle}>Rentabilidade</SectionTitle>}
           {hasInvestments && (
@@ -416,6 +419,8 @@ const s = StyleSheet.create({
   capitalPctSign: { fontFamily: fonts.display, fontSize: fontSize['4xl'], color: 'rgba(255,255,255,0.55)', lineHeight: 52, includeFontPadding: false },
   capitalPctLabel:{ fontFamily: fonts.medium, fontSize: fontSize.md, color: 'rgba(255,255,255,0.40)', marginLeft: 4 },
   statLabel:   { fontSize: fontSize.xs, color: C.inkFaint, fontFamily: fonts.semibold, letterSpacing: 0.2, textTransform: 'uppercase', marginBottom: 5 },
+  heroCardWrap:     { marginHorizontal: spacing[4], marginBottom: 14 },
+  heroCard:         { marginHorizontal: 0, marginBottom: 0 },
   heroTopRow:       { flexDirection: 'row', alignItems: 'center', marginBottom: 2 },
   ativosInlineLabel:{ fontSize: fontSize['sm+'], color: 'rgba(255,255,255,0.5)', fontFamily: fonts.medium, marginTop: 6 },
   heroDivider:      { height: 1, backgroundColor: 'rgba(255,255,255,0.12)', marginVertical: 20 },
@@ -430,7 +435,7 @@ const s = StyleSheet.create({
   dateRangeRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 18, gap: 10 },
   dateInputWrap:  { flex: 1, minWidth: 0 },
   dateInputLabel: { fontSize: fontSize['2xs'], fontFamily: fonts.semibold, color: C.inkFaint, letterSpacing: 0.2, textTransform: 'uppercase', marginBottom: 6 },
-  dateInput:      { height: 46, borderRadius: radii.full, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, paddingHorizontal: 16, fontSize: fontSize.md, fontFamily: fonts.medium, color: C.ink, outlineWidth: 0 } as any,
+  dateInput:      { height: 46, borderRadius: radii.full, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, paddingHorizontal: 16, paddingVertical: 0, margin: 0, fontSize: fontSize.md, fontFamily: fonts.medium, color: C.ink, includeFontPadding: false, textAlignVertical: 'center', outlineWidth: 0 } as any,
   dateRangeSep:   { width: 12, height: 1.5, backgroundColor: C.line, marginTop: 18 },
   customEmptyHint: { fontSize: fontSize.base, color: C.inkFaint, fontFamily: fonts.regular, textAlign: 'center', paddingVertical: 24 },
 });

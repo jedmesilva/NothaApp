@@ -214,6 +214,7 @@ export default function OfertasView() {
 
                   <ScalePressable
                     style={[s.aceitarBtn, isResponding && { opacity: 0.6 }]}
+                    onPressIn={(e) => e.stopPropagation?.()}
                     onPress={(e) => { e.stopPropagation?.(); handleAceitar(o); }}
                     disabled={isResponding}
                   >

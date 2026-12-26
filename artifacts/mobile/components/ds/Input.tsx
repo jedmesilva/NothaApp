@@ -84,20 +84,24 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
           inputWrapStyle,
         ]}
       >
-        {leftIcon ? (
-          typeof leftIcon !== 'string' ? (
-            React.createElement(leftIcon, {
+        {leftIcon && typeof leftIcon !== 'string' ? (
+          <View style={s.leftIconWrap}>
+            {React.createElement(leftIcon, {
               size: 19,
               color: error ? C.red : focused ? C.ink : C.inkSoft,
               strokeWidth: 2,
-              style: s.leftIcon,
-            })
-          ) : null
+            })}
+          </View>
         ) : null}
 
         <TextInput
           ref={ref}
-          style={[s.input, !editable && s.inputDisabled, inputStyle]}
+          style={[
+            s.input,
+            multiline ? s.inputMultiline : s.inputSingleLine,
+            !editable && s.inputDisabled,
+            inputStyle,
+          ]}
           placeholderTextColor={C.inkFaint}
           selectionColor={C.ink}
           value={value}
@@ -216,15 +220,16 @@ const s = StyleSheet.create({
   wrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: layout.buttonHeight,
     paddingHorizontal: 18,
     borderWidth: 1,
     borderColor: C.line,
   },
   wrapPill: {
+    height: layout.buttonHeight,
     borderRadius: radii.full,
   },
   wrapMultiline: {
+    minHeight: layout.buttonHeight,
     borderRadius: radii.card,
     alignItems: 'flex-start',
     paddingVertical: 12,
@@ -237,31 +242,45 @@ const s = StyleSheet.create({
   },
   wrapFocused: {
     borderColor: C.focus,
-    borderWidth: 1.5,
   },
   wrapError: {
     borderColor: C.red,
-    borderWidth: 1.5,
   },
-  leftIcon: {
+  leftIconWrap: {
+    width: 20,
+    height: 20,
     marginRight: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
     flexShrink: 0,
   },
   input: {
     flex: 1,
     minWidth: 0,
-    paddingVertical: 12,
     fontSize: fontSize.lg,
     fontFamily: fonts.regular,
     color: C.ink,
+    margin: 0,
+    includeFontPadding: false,
     outlineWidth: 0,
+  } as any,
+  inputSingleLine: {
+    height: '100%',
+    paddingVertical: 0,
+    textAlignVertical: 'center',
+  },
+  inputMultiline: {
+    paddingVertical: 0,
+    textAlignVertical: 'top',
   },
   inputDisabled: {
     color: C.inkSoft,
   },
   accessoryBtn: {
-    paddingLeft: spacing[2],
-    minHeight: 44,
+    width: 36,
+    height: 36,
+    marginLeft: spacing[1],
+    marginRight: -6,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -297,8 +316,11 @@ const s = StyleSheet.create({
     fontSize: fontSize.lg,
     color: C.ink,
     padding: 0,
+    margin: 0,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
     outlineWidth: 0,
-  },
+  } as any,
   inlineInputReadOnly: {
     color: C.inkSoft,
   },

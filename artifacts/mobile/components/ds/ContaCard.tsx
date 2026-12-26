@@ -31,8 +31,8 @@ export function ContaCard({ variant, valor, onPress, style }: ContaCardProps) {
   });
 
   return (
-    <ScalePressable onPress={onPress} accessibilityRole="button">
-      <LightCard style={[s.card, style ?? {}]}>
+    <ScalePressable style={[s.wrap, style]} onPress={onPress} accessibilityRole="button">
+      <LightCard style={s.card}>
         <View style={s.row}>
           <View style={s.iconCircle}>
             <Wallet size={22} color={C.ink} strokeWidth={2} />
@@ -51,7 +51,13 @@ export function ContaCard({ variant, valor, onPress, style }: ContaCardProps) {
 }
 
 const s = StyleSheet.create({
+  wrap: {
+    marginHorizontal: 16,
+    marginBottom: 14,
+  },
   card: {
+    marginHorizontal: 0,
+    marginBottom: 0,
     paddingVertical: 18,
     paddingHorizontal: 20,
   },

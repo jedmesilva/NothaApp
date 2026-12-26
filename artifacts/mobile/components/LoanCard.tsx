@@ -96,61 +96,67 @@ export function LoanCard({ loan }: Props) {
   };
 
   return (
-    <View style={[st.card, !jaConcedido && st.cardPendente]}>
-      <ScalePressable onPress={openDetail} accessibilityRole="button">
-        {/* Cabeçalho: eyebrow + selo */}
-        <View style={st.headerRow}>
-          <Text style={st.eyebrow}>Valor do empréstimo</Text>
-          <View style={[st.selo, { backgroundColor: seloStyle.bg }]}>
-            <IconeSelo size={14} color={seloStyle.color} strokeWidth={2.1} />
-            <Text style={[st.seloText, { color: seloStyle.color }]} numberOfLines={1}>
-              {seloTexto}
-            </Text>
-          </View>
+    <ScalePressable
+      style={[st.card, !jaConcedido && st.cardPendente]}
+      onPress={openDetail}
+      accessibilityRole="button"
+    >
+      {/* Cabeçalho: eyebrow + selo */}
+      <View style={st.headerRow}>
+        <Text style={st.eyebrow}>Valor do empréstimo</Text>
+        <View style={[st.selo, { backgroundColor: seloStyle.bg }]}>
+          <IconeSelo size={14} color={seloStyle.color} strokeWidth={2.1} />
+          <Text style={[st.seloText, { color: seloStyle.color }]} numberOfLines={1}>
+            {seloTexto}
+          </Text>
+        </View>
+      </View>
+
+      {/* Valor principal + parcela por período */}
+      <Text style={st.value} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+        R$ {formatBRL(loan.valor)}
+      </Text>
+      <Text style={st.subValue}>
+        R$ {formatBRL(Math.round(valorParcela))}/{cicloMeta.unidade}
+      </Text>
+
+      {/* Progresso: Pagamento ou Captação */}
+      <View style={st.progressSection}>
+        <Text style={st.rotulo}>{jaConcedido ? 'Pagamento' : 'Captação'}</Text>
+
+        <View style={st.progressHead}>
+          <Text style={st.progressLeft}>
+            {jaConcedido
+              ? (loan.parcelasTotal > 0 ? parcelasLabel(loan.ciclo, loan.parcelasTotal) : '—')
+              : `${percentCaptado}% captado`}
+          </Text>
+          <Text style={st.progressRight}>
+            {jaConcedido
+              ? `${percentPago}% pago`
+              : `R$ ${formatBRL(Math.round(valorCaptado))} de R$ ${formatBRL(loan.valor)}`}
+          </Text>
         </View>
 
-        {/* Valor principal + parcela por período */}
-        <Text style={st.value} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-          R$ {formatBRL(loan.valor)}
-        </Text>
-        <Text style={st.subValue}>
-          R$ {formatBRL(Math.round(valorParcela))}/{cicloMeta.unidade}
-        </Text>
-
-        {/* Progresso: Pagamento ou Captação */}
-        <View style={st.progressSection}>
-          <Text style={st.rotulo}>{jaConcedido ? 'Pagamento' : 'Captação'}</Text>
-
-          <View style={st.progressHead}>
-            <Text style={st.progressLeft}>
-              {jaConcedido
-                ? (loan.parcelasTotal > 0 ? parcelasLabel(loan.ciclo, loan.parcelasTotal) : '—')
-                : `${percentCaptado}% captado`}
-            </Text>
-            <Text style={st.progressRight}>
-              {jaConcedido
-                ? `${percentPago}% pago`
-                : `R$ ${formatBRL(Math.round(valorCaptado))} de R$ ${formatBRL(loan.valor)}`}
-            </Text>
-          </View>
-
-          <View style={st.barTrack}>
-            <View style={[st.barFill, { width: `${pct}%` as any }]} />
-          </View>
-
-          {jaConcedido && (
-            <View style={st.progressFooter}>
-              <Text style={st.footerText}>R$ {formatBRL(Math.round(valorPago))} pago</Text>
-              <Text style={st.footerText}>R$ {formatBRL(Math.round(totalAPagar))} total</Text>
-            </View>
-          )}
+        <View style={st.barTrack}>
+          <View style={[st.barFill, { width: `${pct}%` as any }]} />
         </View>
-      </ScalePressable>
+
+        {jaConcedido && (
+          <View style={st.progressFooter}>
+            <Text style={st.footerText}>R$ {formatBRL(Math.round(valorPago))} pago</Text>
+            <Text style={st.footerText}>R$ {formatBRL(Math.round(totalAPagar))} total</Text>
+          </View>
+        )}
+      </View>
 
       {/* Botão Ver detalhes / Ocultar detalhes */}
       <ScalePressable
         style={st.detailsToggle}
-        onPress={() => setAberto((v) => !v)}
+        onPressIn={(e) => e.stopPropagation?.()}
+        onPress={(e) => {
+          e.stopPropagation?.();
+          setAberto((v) => !v);
+        }}
         accessibilityRole="button"
       >
         <Text style={st.detailsToggleText}>
@@ -166,26 +172,24 @@ export function LoanCard({ loan }: Props) {
 
       {/* Grid de detalhes colapsável */}
       {aberto && (
-        <ScalePressable onPress={openDetail} accessibilityRole="button">
-          <DetailGrid
-            style={st.detailGrid}
-            items={[
-              {
-                label: 'Parcelas',
-                value: `${loan.parcelasTotal} ${loan.parcelasTotal === 1 ? cicloMeta.unidade : cicloMeta.unidadePlural}`,
-                sub: jaConcedido ? `vence ${formatDataShort(dataVencimento)}` : undefined,
-              },
-              { label: 'Ciclo', value: cicloMeta.label },
-              { label: 'Taxa total', value: `${loan.taxaJurosTotal}%` },
-              {
-                label: loan.status === 'quitado' ? 'Total pago' : 'Total a pagar',
-                value: `R$ ${formatBRL(Math.round(totalAPagar))}`,
-              },
-            ]}
-          />
-        </ScalePressable>
+        <DetailGrid
+          style={st.detailGrid}
+          items={[
+            {
+              label: 'Parcelas',
+              value: `${loan.parcelasTotal} ${loan.parcelasTotal === 1 ? cicloMeta.unidade : cicloMeta.unidadePlural}`,
+              sub: jaConcedido ? `vence ${formatDataShort(dataVencimento)}` : undefined,
+            },
+            { label: 'Ciclo', value: cicloMeta.label },
+            { label: 'Taxa total', value: `${loan.taxaJurosTotal}%` },
+            {
+              label: loan.status === 'quitado' ? 'Total pago' : 'Total a pagar',
+              value: `R$ ${formatBRL(Math.round(totalAPagar))}`,
+            },
+          ]}
+        />
       )}
-    </View>
+    </ScalePressable>
   );
 }
 

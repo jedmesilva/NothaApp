@@ -137,7 +137,9 @@ export default function RegisterScreen() {
                 focusedField === 'name' && s.inputPillFocused,
               ]}
             >
-              <User size={18} color={BRAND_INK} strokeWidth={2} />
+              <View style={s.inputIconWrap}>
+                <User size={18} color={BRAND_INK} strokeWidth={2} />
+              </View>
               <TextInput
                 ref={nameRef}
                 style={s.input}
@@ -178,7 +180,9 @@ export default function RegisterScreen() {
                   focusedField === 'email' && s.inputPillFocused,
                 ]}
               >
-                <Mail size={18} color={BRAND_INK} strokeWidth={2} />
+                <View style={s.inputIconWrap}>
+                  <Mail size={18} color={BRAND_INK} strokeWidth={2} />
+                </View>
                 <TextInput
                   ref={emailRef}
                   style={s.input}
@@ -215,7 +219,9 @@ export default function RegisterScreen() {
                 !!error && password.length > 0 && password.length < 8 && s.inputPillError,
               ]}
             >
-              <Lock size={18} color={BRAND_INK} strokeWidth={2} />
+              <View style={s.inputIconWrap}>
+                <Lock size={18} color={BRAND_INK} strokeWidth={2} />
+              </View>
               <TextInput
                 ref={passwordRef}
                 style={s.input}
@@ -378,6 +384,13 @@ const s = StyleSheet.create({
   inputPillError: {
     borderColor: C.red,
   },
+  inputIconWrap: {
+    width: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
   input: {
     flex: 1,
     minWidth: 0,
@@ -386,8 +399,11 @@ const s = StyleSheet.create({
     fontSize: 16,
     color: BRAND_INK,
     paddingVertical: 0,
+    margin: 0,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
     outlineWidth: 0,
-  },
+  } as any,
   eyeBtn: {
     width: 36,
     height: 36,

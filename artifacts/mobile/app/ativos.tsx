@@ -276,7 +276,7 @@ const s = StyleSheet.create({
   navBar:  { paddingHorizontal: spacing[5], paddingBottom: spacing[2] },
   cardsList: { paddingHorizontal: spacing[4], gap: 12 },
   searchRow:   { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: spacing[4], marginBottom: spacing[4] },
-  searchField: { flex: 1 },
+  searchField: { flex: 1, minWidth: 0 },
   filterBtn:       { width: 46, height: 46, borderRadius: radii.full, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
   filterBtnActive: { backgroundColor: C.dark, borderColor: C.dark },
   filterBadge:     { position: 'absolute', top: 7, right: 7, width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff', borderWidth: 1.5, borderColor: C.dark },

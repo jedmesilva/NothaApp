@@ -2,41 +2,48 @@
  * ModalSheet — bottom-sheet animado com Reanimated + Gesture Handler.
  *
  * Features:
+ *   - GestureHandlerRootView próprio dentro do Modal (obrigatório em portais/Android)
  *   - Entrada com spring / saída com timing suave
- *   - Backdrop com opacidade animada via shared value dedicado
- *   - Drag-to-dismiss com detecção de posição e velocidade
+ *   - Backdrop com opacidade animada proporcional ao arrasto
+ *   - Drag-to-dismiss em todo o sheet (e na alça) com posição, velocidade e rubber-band
  *   - Tap no backdrop fecha o sheet
  */
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Modal,
   Platform,
+  Pressable,
   StyleSheet,
-  TouchableWithoutFeedback,
   View,
-  ViewStyle,
+  type ViewStyle,
   useWindowDimensions,
 } from 'react-native';
 import Animated, {
+  Easing,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import {
+  Gesture,
+  GestureDetector,
+  GestureHandlerRootView,
+} from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { palette as C, radii } from '@/constants/theme';
 
 const SPRING: Parameters<typeof withSpring>[1] = {
-  damping: 50,
-  stiffness: 400,
+  damping: 34,
+  stiffness: 380,
   mass: 0.8,
 };
-const OPEN_BACKDROP_MS  = 250; // ms para o backdrop aparecer
-const OUT_MS            = 260; // ms para a saída
-const DISMISS_PX        = 80;  // px arrastados para acionar dismiss
-const DISMISS_VEL       = 800; // px/s de velocidade para acionar dismiss
+const OPEN_BACKDROP_MS = 220;
+const OUT_MS = 220;
+const DISMISS_PX = 80;
+const DISMISS_VEL = 700;
+const EASE_OUT = Easing.out(Easing.cubic);
 
 type Props = {
   visible: boolean;
@@ -65,89 +72,116 @@ export function ModalSheet({
 
   const [mounted, setMounted] = useState(visible);
 
-  // translateY controla a posição vertical do sheet
-  const translateY      = useSharedValue(screenH || 800);
-  // backdropOpacity é um shared value dedicado — sem depender de refs em worklets
+  const fallbackH = screenH || 800;
+  const translateY = useSharedValue(fallbackH);
   const backdropOpacity = useSharedValue(0);
+  const sheetHSV = useSharedValue(fallbackH);
+  const isClosingSV = useSharedValue(false);
 
-  // Altura real do sheet (medida no onLayout), usada apenas em código JS
-  const sheetH  = useRef(screenH || 800);
-  // Evita double-dismiss quando o parent reage ao onClose setando visible=false
   const closing = useRef(false);
+  const mountedRef = useRef(mounted);
+  mountedRef.current = mounted;
 
-  // Referência estável ao onClose para não criar closures antigas nas worklets
   const onCloseRef = useRef(onClose);
-  useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
-  // Chamado na thread JS após a animação de saída terminar
   const handleDismissed = useCallback(() => {
     setMounted(false);
-    onCloseRef.current();
-    // Reseta closing SÓ depois de unmount para impedir que o useEffect do
-    // visible=false dispare um segundo dismiss enquanto ainda animamos
     closing.current = false;
-  }, []);
+    isClosingSV.value = false;
+    onCloseRef.current();
+  }, [isClosingSV]);
 
   const animateOut = useCallback(() => {
-    // Anima backdrop e sheet de forma independente; sheet pode usar a altura
-    // real porque isso roda na thread JS, não num worklet
-    backdropOpacity.value = withTiming(0, { duration: OUT_MS });
-    translateY.value = withTiming(sheetH.current, { duration: OUT_MS }, () => {
-      runOnJS(handleDismissed)();
-    });
-  }, [backdropOpacity, handleDismissed, translateY]);
+    const targetY = Math.max(sheetHSV.value, 320);
+    isClosingSV.value = true;
+    backdropOpacity.value = withTiming(0, { duration: OUT_MS, easing: EASE_OUT });
+    translateY.value = withTiming(
+      targetY,
+      { duration: OUT_MS, easing: EASE_OUT },
+      (finished) => {
+        if (finished) {
+          runOnJS(handleDismissed)();
+        }
+      },
+    );
+  }, [backdropOpacity, handleDismissed, isClosingSV, sheetHSV, translateY]);
 
   const dismiss = useCallback(() => {
-    if (closing.current) return;
+    if (!mountedRef.current || closing.current) return;
     closing.current = true;
     animateOut();
   }, [animateOut]);
 
   // Abre o sheet ao montar
   useEffect(() => {
-    if (mounted) {
-      closing.current = false;
-      translateY.value      = sheetH.current;
-      backdropOpacity.value = 0;
-      translateY.value      = withSpring(0, SPRING);
-      backdropOpacity.value = withTiming(1, { duration: OPEN_BACKDROP_MS });
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted]);
+    if (!mounted) return;
+    closing.current = false;
+    isClosingSV.value = false;
+    const startY = Math.max(sheetHSV.value, 320);
+    translateY.value = startY;
+    backdropOpacity.value = 0;
+    const id = requestAnimationFrame(() => {
+      translateY.value = withSpring(0, SPRING);
+      backdropOpacity.value = withTiming(1, { duration: OPEN_BACKDROP_MS, easing: EASE_OUT });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [mounted, backdropOpacity, isClosingSV, sheetHSV, translateY]);
 
-  // Reage a mudanças externas de visible
+  // Reage a mudanças externas de visible (sem disparar onClose ao montar fechado)
   useEffect(() => {
     if (visible) {
       setMounted(true);
-    } else {
+    } else if (mountedRef.current) {
       dismiss();
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible]);
+  }, [visible, dismiss]);
 
-  // ── Gesto de arrastar ────────────────────────────────────────────────────
-  const pan = Gesture.Pan()
-    .onUpdate((e) => {
-      if (e.translationY > 0) {
-        translateY.value      = e.translationY;
-        // Dimmer o backdrop proporcionalmente enquanto arrasta
-        backdropOpacity.value = Math.max(
-          0,
-          1 - e.translationY / (sheetH.current || screenH || 800),
-        );
-      }
-    })
-    .onEnd((e) => {
-      const shouldDismiss =
-        e.translationY > DISMISS_PX || e.velocityY > DISMISS_VEL;
-      if (shouldDismiss) {
-        runOnJS(dismiss)();
-      } else {
-        // Snap de volta para aberto
-        translateY.value      = withSpring(0, SPRING);
-        backdropOpacity.value = withTiming(1, { duration: OPEN_BACKDROP_MS });
-      }
-    });
+  // ── Gesto de arrastar para baixo ─────────────────────────────────────────
+  const pan = useMemo(
+    () =>
+      Gesture.Pan()
+        .activeOffsetY([6, 9999])
+        .failOffsetX([-20, 20])
+        .onUpdate((e) => {
+          'worklet';
+          if (isClosingSV.value) return;
+          const h = sheetHSV.value > 0 ? sheetHSV.value : 600;
+          if (e.translationY >= 0) {
+            translateY.value = e.translationY;
+            backdropOpacity.value = Math.max(0, 1 - e.translationY / h);
+          } else {
+            // Resistência suave (rubber-band) ao puxar para cima
+            translateY.value = e.translationY * 0.12;
+            backdropOpacity.value = 1;
+          }
+        })
+        .onEnd((e) => {
+          'worklet';
+          if (isClosingSV.value) return;
+          const h = sheetHSV.value > 0 ? sheetHSV.value : 600;
+          const threshold = Math.min(DISMISS_PX, h * 0.25);
+          const shouldDismiss =
+            e.translationY > threshold || (e.velocityY > DISMISS_VEL && e.translationY > 12);
+          if (shouldDismiss) {
+            isClosingSV.value = true;
+            runOnJS(dismiss)();
+          } else {
+            translateY.value = withSpring(0, SPRING);
+            backdropOpacity.value = withTiming(1, { duration: OPEN_BACKDROP_MS, easing: EASE_OUT });
+          }
+        })
+        .onFinalize(() => {
+          'worklet';
+          if (!isClosingSV.value) {
+            translateY.value = withSpring(0, SPRING);
+            backdropOpacity.value = withTiming(1, { duration: OPEN_BACKDROP_MS, easing: EASE_OUT });
+          }
+        }),
+    [backdropOpacity, dismiss, isClosingSV, sheetHSV, translateY],
+  );
 
   // ── Estilos animados ─────────────────────────────────────────────────────
   const sheetAnimStyle = useAnimatedStyle(() => ({
@@ -168,12 +202,10 @@ export function ModalSheet({
       statusBarTranslucent
       onRequestClose={dismiss}
     >
-      <View style={s.root}>
+      <GestureHandlerRootView style={s.root}>
         {/* Backdrop com opacidade animada */}
         <Animated.View style={[s.backdrop, backdropAnimStyle]}>
-          <TouchableWithoutFeedback onPress={dismiss}>
-            <View style={StyleSheet.absoluteFillObject} />
-          </TouchableWithoutFeedback>
+          <Pressable style={StyleSheet.absoluteFillObject} onPress={dismiss} />
         </Animated.View>
 
         {/* Sheet arrastável */}
@@ -182,18 +214,25 @@ export function ModalSheet({
             style={[
               s.sheet,
               { backgroundColor: bgColor, paddingBottom: botPad },
-              sheetAnimStyle,
               style,
+              sheetAnimStyle,
             ]}
             onLayout={(e) => {
-              sheetH.current = e.nativeEvent.layout.height;
+              const h = e.nativeEvent.layout.height;
+              if (h > 0) {
+                sheetHSV.value = h;
+              }
             }}
           >
-            {grabber && <View style={s.grabber} />}
+            {grabber && (
+              <View style={s.grabberArea}>
+                <View style={s.grabber} />
+              </View>
+            )}
             {children}
           </Animated.View>
         </GestureDetector>
-      </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
@@ -202,14 +241,13 @@ const s = StyleSheet.create({
   root: {
     flex: 1,
     alignItems: 'center',
+    justifyContent: 'flex-end',
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: C.scrim,
   },
   sheet: {
-    position: 'absolute',
-    bottom: 0,
     width: '100%',
     maxWidth: 440,
     alignSelf: 'center',
@@ -217,13 +255,25 @@ const s = StyleSheet.create({
     borderTopRightRadius: radii.hero,
     padding: 24,
     paddingTop: 12,
+    ...(Platform.OS === 'web'
+      ? ({
+          touchAction: 'none',
+          userSelect: 'none',
+        } as unknown as ViewStyle)
+      : null),
+  },
+  grabberArea: {
+    alignItems: 'center',
+    paddingTop: 2,
+    paddingBottom: 16,
+    ...(Platform.OS === 'web'
+      ? ({ cursor: 'grab' } as unknown as ViewStyle)
+      : null),
   },
   grabber: {
     width: 40,
     height: 4,
     borderRadius: radii.full,
     backgroundColor: C.line,
-    alignSelf: 'center',
-    marginBottom: 18,
   },
 });

@@ -188,7 +188,9 @@ export default function LoginScreen() {
               !!emailError && s.emailWrapError,
             ]}
           >
-            <Mail size={19} color={BRAND_INK} strokeWidth={2} />
+            <View style={s.inputIconWrap}>
+              <Mail size={19} color={BRAND_INK} strokeWidth={2} />
+            </View>
             <TextInput
               ref={emailRef}
               style={s.emailInput}
@@ -383,6 +385,13 @@ const s = StyleSheet.create({
   emailWrapError: {
     borderColor: C.red,
   },
+  inputIconWrap: {
+    width: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
   emailInput: {
     flex: 1,
     minWidth: 0,
@@ -391,8 +400,11 @@ const s = StyleSheet.create({
     fontSize: 16,
     color: BRAND_INK,
     paddingVertical: 0,
+    margin: 0,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
     outlineWidth: 0,
-  },
+  } as any,
   sendBtn: {
     width: 38,
     height: 38,

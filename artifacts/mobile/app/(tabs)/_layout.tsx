@@ -535,7 +535,7 @@ export default function TabLayout() {
       {/* Menu sobreposto (entra da esquerda com paralax) */}
       <GestureDetector gesture={closeMenuGesture}>
         <Animated.View
-          style={[s.panelOverlay, s.menuPanel, menuOverlayStyle]}
+          style={[s.panelOverlay, menuOverlayStyle]}
           pointerEvents={openPanelState === 'menu' ? 'auto' : 'none'}
         >
           <MenuView onBack={() => animateMenuTo(0)} />
@@ -545,7 +545,7 @@ export default function TabLayout() {
       {/* Notificações sobrepostas (entra da direita com paralax) */}
       <GestureDetector gesture={closeNotifGesture}>
         <Animated.View
-          style={[s.panelOverlay, s.notifPanel, notifOverlayStyle]}
+          style={[s.panelOverlay, notifOverlayStyle]}
           pointerEvents={openPanelState === 'notificacoes' ? 'auto' : 'none'}
         >
           <NotificacoesView
@@ -609,13 +609,5 @@ const s = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     backgroundColor: C.bg,
     zIndex: 20,
-  },
-  menuPanel: {
-    borderRightWidth: 1,
-    borderRightColor: C.line,
-  },
-  notifPanel: {
-    borderLeftWidth: 1,
-    borderLeftColor: C.line,
   },
 });

@@ -63,8 +63,8 @@ export function ResumoEmprestimos({
   // Sem empréstimos ativos, mas com pedidos em análise/captação
   if (ativos === 0 || !vencimento) {
     return (
-      <View style={s.card}>
-        <ScalePressable style={s.topBtn} onPress={onAbrir} accessibilityRole="button">
+      <ScalePressable style={s.card} onPress={onAbrir} accessibilityRole="button">
+        <View style={s.topBtn}>
           <View style={s.entre}>
             <View style={s.leftHeader}>
               <View style={s.iconCircle}>
@@ -82,10 +82,18 @@ export function ResumoEmprestimos({
             <ChevronRight size={20} color={C.ink} strokeWidth={2} />
           </View>
           <Text style={s.apoio}>Nenhum empréstimo ativo</Text>
-        </ScalePressable>
+        </View>
 
         {emAnalise > 0 && (
-          <ScalePressable style={s.analiseRow} onPress={onVerAnalise ?? onAbrir} accessibilityRole="button">
+          <ScalePressable
+            style={s.analiseRow}
+            onPressIn={(e) => e.stopPropagation?.()}
+            onPress={(e) => {
+              e.stopPropagation?.();
+              (onVerAnalise ?? onAbrir)?.();
+            }}
+            accessibilityRole="button"
+          >
             <Clock size={18} color={C.inkSoft} strokeWidth={2} />
             <Text style={s.analiseText} numberOfLines={1}>
               {emAnalise} {emAnalise === 1 ? 'pedido em análise' : 'pedidos em análise'}
@@ -93,7 +101,7 @@ export function ResumoEmprestimos({
             <ChevronRight size={18} color={C.inkSoft} strokeWidth={2} />
           </ScalePressable>
         )}
-      </View>
+      </ScalePressable>
     );
   }
 
@@ -118,9 +126,9 @@ export function ResumoEmprestimos({
   const diaNum = vencZero.getDate();
 
   return (
-    <View style={s.card}>
-      {/* Cabeçalho clicável -> abre lista completa */}
-      <ScalePressable style={s.topBtn} onPress={onAbrir} accessibilityRole="button">
+    <ScalePressable style={s.card} onPress={onAbrir} accessibilityRole="button">
+      {/* Cabeçalho do resumo */}
+      <View style={s.topBtn}>
         <View style={s.entre}>
           <View style={s.leftHeader}>
             <View style={s.iconCircle}>
@@ -141,7 +149,7 @@ export function ResumoEmprestimos({
         <Text style={s.apoio}>
           {ativos} {ativos === 1 ? 'empréstimo ativo' : 'empréstimos ativos'}
         </Text>
-      </ScalePressable>
+      </View>
 
       {/* Caixa destacada da próxima parcela / parcela atrasada */}
       <View style={[s.parcelaBox, { backgroundColor: fundo }]}>
@@ -168,7 +176,11 @@ export function ResumoEmprestimos({
             s.ctaBtn,
             status === 'emDia' ? s.ctaOutlined : s.ctaPrimary,
           ]}
-          onPress={onPagar}
+          onPressIn={(e) => e.stopPropagation?.()}
+          onPress={(e) => {
+            e.stopPropagation?.();
+            onPagar?.();
+          }}
           accessibilityRole="button"
         >
           <Text
@@ -184,7 +196,15 @@ export function ResumoEmprestimos({
 
       {/* Rodapé com pedidos em análise / captação */}
       {emAnalise > 0 && (
-        <ScalePressable style={s.analiseRow} onPress={onVerAnalise ?? onAbrir} accessibilityRole="button">
+        <ScalePressable
+          style={s.analiseRow}
+          onPressIn={(e) => e.stopPropagation?.()}
+          onPress={(e) => {
+            e.stopPropagation?.();
+            (onVerAnalise ?? onAbrir)?.();
+          }}
+          accessibilityRole="button"
+        >
           <Clock size={18} color={C.inkSoft} strokeWidth={2} />
           <Text style={s.analiseText} numberOfLines={1}>
             {emAnalise} {emAnalise === 1 ? 'pedido em análise' : 'pedidos em análise'}
@@ -192,7 +212,7 @@ export function ResumoEmprestimos({
           <ChevronRight size={18} color={C.inkSoft} strokeWidth={2} />
         </ScalePressable>
       )}
-    </View>
+    </ScalePressable>
   );
 }
 
