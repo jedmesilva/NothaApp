@@ -54,7 +54,7 @@ export default function MenuScreen() {
 
   const contaItems: MenuListItem[] = [
     { id: 'pagamentos', label: 'Pagamentos', icon: 'credit-card', onPress: () => router.push('/conta' as any) },
-    { id: 'seguranca', label: 'Segurança', icon: 'shield', onPress: () => soon('Segurança') },
+    { id: 'seguranca', label: 'Segurança', icon: 'shield', onPress: () => router.push('/seguranca' as any) },
   ];
 
   const appItems: MenuListItem[] = [

@@ -302,7 +302,7 @@ const s = StyleSheet.create({
 
   modalHeader:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing[5] },
   modalTitle:        { fontFamily: fonts.display, fontSize: fontSize.xl, color: C.ink },
-  modalClose:        { width: 32, height: 32, borderRadius: radii.full, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
+  modalClose:        { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   pillsWrap:         { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: spacing[5] },
   modalFooter:       { flexDirection: 'row', gap: 10, marginTop: spacing[1] },
 });

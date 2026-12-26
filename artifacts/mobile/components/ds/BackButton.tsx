@@ -1,33 +1,36 @@
 /**
- * BackButton — 38×38 icon touch target used as a page back control.
+ * BackButton — 44×44 borderless icon touch target used as a page back control.
  * Defaults to routing back via expo-router; pass onPress to override.
  */
 import React from 'react';
-import { TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
+import { TouchableOpacity, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { palette as C, radii } from '@/constants/theme';
+import { palette as C } from '@/constants/theme';
 
 type Props = {
   onPress?: () => void;
   color?: string;
   bgColor?: string;
   size?: number;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 };
 
 export function BackButton({
   onPress,
   color = C.ink,
-  bgColor = C.card,
-  size = 18,
+  bgColor = 'transparent',
+  size = 22,
   style,
 }: Props) {
   return (
     <TouchableOpacity
-      style={[s.btn, { backgroundColor: bgColor }, style]}
+      style={[s.btn, bgColor !== 'transparent' && { backgroundColor: bgColor }, style]}
       onPress={onPress ?? (() => router.back())}
-      activeOpacity={0.8}
+      activeOpacity={0.6}
+      hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+      accessibilityRole="button"
+      accessibilityLabel="Voltar"
     >
       <Feather name="arrow-left" size={size} color={color} />
     </TouchableOpacity>
@@ -36,10 +39,11 @@ export function BackButton({
 
 const s = StyleSheet.create({
   btn: {
-    width: 38,
-    height: 38,
-    borderRadius: radii.md,
+    width: 44,
+    height: 44,
+    marginLeft: -10,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
 });

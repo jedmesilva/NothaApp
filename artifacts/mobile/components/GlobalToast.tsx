@@ -14,7 +14,7 @@ interface Props {
 
 export default function GlobalToast({ toast, onClose }: Props) {
   const insets     = useSafeAreaInsets();
-  const translateY = useRef(new Animated.Value(120)).current;
+  const translateY = useRef(new Animated.Value(-120)).current;
   const opacity    = useRef(new Animated.Value(0)).current;
   const progress   = useRef(new Animated.Value(1)).current;
   const exitAnim   = useRef<Animated.CompositeAnimation | null>(null);
@@ -23,7 +23,7 @@ export default function GlobalToast({ toast, onClose }: Props) {
     if (!toast) return;
     const duration = toast.duration ?? 5000;
 
-    translateY.setValue(120);
+    translateY.setValue(-120);
     opacity.setValue(0);
     progress.setValue(1);
 
@@ -58,7 +58,7 @@ export default function GlobalToast({ toast, onClose }: Props) {
 
   if (!toast) return null;
 
-  const bottomOffset = (insets.bottom || 0) + 72; // acima do bottom nav
+  const topOffset = Math.max(insets.top, 8) + 8;
 
   const widthInterp = progress.interpolate({
     inputRange: [0, 1],
@@ -67,14 +67,14 @@ export default function GlobalToast({ toast, onClose }: Props) {
 
   return (
     <Pressable
-      style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end' }]}
+      style={[StyleSheet.absoluteFill, { justifyContent: 'flex-start' }]}
       onPress={onClose}
       pointerEvents="box-none"
     >
       <Animated.View
         style={[
           s.card,
-          { bottom: bottomOffset, opacity, transform: [{ translateY }] },
+          { top: topOffset, opacity, transform: [{ translateY }] },
         ]}
         onStartShouldSetResponder={() => true}
       >

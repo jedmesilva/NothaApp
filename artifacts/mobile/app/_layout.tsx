@@ -79,37 +79,51 @@ function RootLayoutNav({ fontsReady }: { fontsReady: boolean }) {
                 screenOptions={{
                   headerShown: false,
                   headerBackTitle: 'Back',
+                  animation: 'slide_from_right',
+                  animationDuration: 240,
+                  gestureEnabled: true,
                   contentStyle: { backgroundColor: C.bg },
                 }}
               >
                 <Stack.Protected guard={!user}>
-                  <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+                  <Stack.Screen name="(auth)" options={{ headerShown: false, animation: 'fade' }} />
                 </Stack.Protected>
 
                 <Stack.Protected guard={!!user}>
-                  <Stack.Screen name="(tabs)"                options={{ headerShown: false }} />
-                  <Stack.Screen name="emprestimos"           options={{ headerShown: false }} />
-                  <Stack.Screen name="emprestimo-detalhe"    options={{ headerShown: false }} />
-                  <Stack.Screen name="ativos"                options={{ headerShown: false }} />
-                  <Stack.Screen name="ativo-detalhe"         options={{ headerShown: false }} />
-                  <Stack.Screen name="oferta-detalhe"        options={{ headerShown: false }} />
-                  <Stack.Screen name="conta"                 options={{ headerShown: false }} />
-                  <Stack.Screen name="novo-emprestimo"       options={{ headerShown: false }} />
-                  <Stack.Screen name="aceite-contrato"       options={{ headerShown: false }} />
-                  <Stack.Screen name="contrato-leitura"      options={{ headerShown: false }} />
-                  <Stack.Screen name="notificacoes"          options={{ headerShown: false }} />
-                  <Stack.Screen name="saque-valor"           options={{ headerShown: false }} />
-                  <Stack.Screen name="saque-pix"             options={{ headerShown: false }} />
-                  <Stack.Screen name="saque-confirmacao"     options={{ headerShown: false }} />
-                  <Stack.Screen name="saque-comprovante"     options={{ headerShown: false }} />
-                  <Stack.Screen name="depositar"             options={{ headerShown: false }} />
-                  <Stack.Screen name="menu"                  options={{ headerShown: false }} />
-                  <Stack.Screen name="perfil"                options={{ headerShown: false }} />
-                  <Stack.Screen name="dados-pessoais"        options={{ headerShown: false }} />
-                  <Stack.Screen name="emprestimo-ajuda"      options={{ headerShown: false }} />
-                  <Stack.Screen name="emprestimo-atividades" options={{ headerShown: false }} />
-                  <Stack.Screen name="ativo-atividades"      options={{ headerShown: false }} />
-                  <Stack.Screen name="oferta-atividades"     options={{ headerShown: false }} />
+                  <Stack.Screen name="(tabs)"                options={{ headerShown: false, animation: 'fade' }} />
+
+                  {/* Menu: abre e fecha pela esquerda (mesmo lado do avatar) */}
+                  <Stack.Screen name="menu"                  options={{ headerShown: false, animation: 'slide_from_left' }} />
+
+                  {/* Notificações e navegação interna: abrem pela direita */}
+                  <Stack.Screen name="notificacoes"          options={{ headerShown: false, animation: 'slide_from_right' }} />
+                  <Stack.Screen name="perfil"                options={{ headerShown: false, animation: 'slide_from_right' }} />
+                  <Stack.Screen name="dados-pessoais"        options={{ headerShown: false, animation: 'slide_from_right' }} />
+                  <Stack.Screen name="editar-dados-pessoais" options={{ headerShown: false, animation: 'slide_from_right' }} />
+                  <Stack.Screen name="endereco"              options={{ headerShown: false, animation: 'slide_from_right' }} />
+                  <Stack.Screen name="seguranca"             options={{ headerShown: false, animation: 'slide_from_right' }} />
+                  <Stack.Screen name="emprestimos"           options={{ headerShown: false, animation: 'slide_from_right' }} />
+                  <Stack.Screen name="emprestimo-detalhe"    options={{ headerShown: false, animation: 'slide_from_right' }} />
+                  <Stack.Screen name="emprestimo-ajuda"      options={{ headerShown: false, animation: 'slide_from_right' }} />
+                  <Stack.Screen name="emprestimo-atividades" options={{ headerShown: false, animation: 'slide_from_right' }} />
+                  <Stack.Screen name="ativos"                options={{ headerShown: false, animation: 'slide_from_right' }} />
+                  <Stack.Screen name="ativo-detalhe"         options={{ headerShown: false, animation: 'slide_from_right' }} />
+                  <Stack.Screen name="ativo-atividades"      options={{ headerShown: false, animation: 'slide_from_right' }} />
+                  <Stack.Screen name="oferta-detalhe"        options={{ headerShown: false, animation: 'slide_from_right' }} />
+                  <Stack.Screen name="oferta-atividades"     options={{ headerShown: false, animation: 'slide_from_right' }} />
+                  <Stack.Screen name="conta"                 options={{ headerShown: false, animation: 'slide_from_right' }} />
+                  <Stack.Screen name="aceite-contrato"       options={{ headerShown: false, animation: 'slide_from_right' }} />
+                  <Stack.Screen name="contrato-leitura"      options={{ headerShown: false, animation: 'slide_from_right' }} />
+                  <Stack.Screen name="saque-pix"             options={{ headerShown: false, animation: 'slide_from_right' }} />
+                  <Stack.Screen name="saque-confirmacao"     options={{ headerShown: false, animation: 'slide_from_right' }} />
+
+                  {/* Fluxos de ação/entrada: sobem de baixo */}
+                  <Stack.Screen name="novo-emprestimo"       options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+                  <Stack.Screen name="depositar"             options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+                  <Stack.Screen name="saque-valor"           options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+
+                  {/* Comprovante final: transição suave */}
+                  <Stack.Screen name="saque-comprovante"     options={{ headerShown: false, animation: 'fade' }} />
                 </Stack.Protected>
               </Stack>
 

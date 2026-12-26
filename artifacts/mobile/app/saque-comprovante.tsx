@@ -170,10 +170,9 @@ const s = StyleSheet.create({
     paddingBottom: 40,
   },
   fecharBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: radii.xl,
-    backgroundColor: C.card,
+    width: 44,
+    height: 44,
+    marginRight: -10,
     alignItems: 'center',
     justifyContent: 'center',
   },

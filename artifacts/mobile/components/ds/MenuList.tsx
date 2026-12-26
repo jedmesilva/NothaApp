@@ -9,8 +9,11 @@ import { palette as C, fonts, fontSize, radii, spacing } from '@/constants/theme
 export type MenuListItem = {
   id: string;
   label: string;
+  subtitle?: string;
+  value?: string;
   icon: React.ComponentProps<typeof Feather>['name'];
-  onPress: () => void;
+  showChevron?: boolean;
+  onPress?: () => void;
 };
 
 type MenuGroupCardProps = {
@@ -24,19 +27,48 @@ export function MenuGroupCard({ title, items, style }: MenuGroupCardProps) {
     <View style={[s.group, style]}>
       <Text style={s.title}>{title}</Text>
       <View style={s.card}>
-        {items.map((item, idx) => (
-          <TouchableOpacity
-            key={item.id}
-            style={[s.row, idx > 0 && s.rowBorder]}
-            onPress={item.onPress}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-          >
-            <Feather name={item.icon} size={20} color={C.ink} style={s.icon} />
-            <Text style={s.label} numberOfLines={1}>{item.label}</Text>
-            <Feather name="chevron-right" size={18} color={C.inkSoft} />
-          </TouchableOpacity>
-        ))}
+        {items.map((item, idx) => {
+          const interactive = !!item.onPress;
+          const showChevron = item.showChevron ?? interactive;
+
+          const content = (
+            <>
+              <Feather name={item.icon} size={20} color={C.ink} style={s.icon} />
+              <View style={s.textWrap}>
+                <Text style={s.label} numberOfLines={1}>{item.label}</Text>
+                {item.subtitle ? (
+                  <Text style={s.subtitle} numberOfLines={1}>{item.subtitle}</Text>
+                ) : null}
+              </View>
+              {item.value ? (
+                <Text style={s.value} numberOfLines={1}>{item.value}</Text>
+              ) : null}
+              {showChevron ? (
+                <Feather name="chevron-right" size={18} color={C.inkSoft} style={s.chevron} />
+              ) : null}
+            </>
+          );
+
+          if (!interactive) {
+            return (
+              <View key={item.id} style={[s.row, idx > 0 && s.rowBorder]}>
+                {content}
+              </View>
+            );
+          }
+
+          return (
+            <TouchableOpacity
+              key={item.id}
+              style={[s.row, idx > 0 && s.rowBorder]}
+              onPress={item.onPress}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+            >
+              {content}
+            </TouchableOpacity>
+          );
+        })}
       </View>
     </View>
   );
@@ -64,6 +96,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: spacing[3],
     minHeight: 56,
+    paddingVertical: 10,
   },
   rowBorder: {
     borderTopWidth: 1,
@@ -72,11 +105,31 @@ const s = StyleSheet.create({
   icon: {
     flexShrink: 0,
   },
-  label: {
+  textWrap: {
     flex: 1,
+    minWidth: 0,
+  },
+  label: {
     fontFamily: fonts.medium,
     fontSize: fontSize.md,
     color: C.ink,
     includeFontPadding: false,
+  },
+  subtitle: {
+    fontFamily: fonts.regular,
+    fontSize: fontSize.xs,
+    color: C.inkSoft,
+    marginTop: 3,
+    includeFontPadding: false,
+  },
+  value: {
+    fontFamily: fonts.regular,
+    fontSize: fontSize.xs,
+    color: C.inkFaint,
+    flexShrink: 0,
+    includeFontPadding: false,
+  },
+  chevron: {
+    flexShrink: 0,
   },
 });

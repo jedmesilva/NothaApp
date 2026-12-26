@@ -188,4 +188,71 @@ router.get("/me", requireAuth, async (req, res) => {
   res.json(user);
 });
 
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Senha atual obrigatória"),
+  newPassword: z.string().min(8, "A nova senha deve ter ao menos 8 caracteres"),
+});
+
+// POST /api/auth/change-password
+router.post("/change-password", requireAuth, async (req, res) => {
+  const { userId } = (req as AuthRequest).user;
+
+  const parsed = changePasswordSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({
+      error: parsed.error.issues[0]?.message ?? "Dados inválidos",
+    });
+    return;
+  }
+
+  const { currentPassword, newPassword } = parsed.data;
+
+  if (currentPassword === newPassword) {
+    res.status(400).json({ error: "A nova senha deve ser diferente da senha atual" });
+    return;
+  }
+
+  if (!hasDatabase) {
+    const user = memoryStore.users.find((u) => u.id === userId);
+    if (!user) {
+      res.status(404).json({ error: "Usuário não encontrado" });
+      return;
+    }
+    const ok = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!ok) {
+      res.status(401).json({ error: "Senha atual incorreta" });
+      return;
+    }
+    user.passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+    user.updatedAt = new Date();
+    res.json({ ok: true });
+    return;
+  }
+
+  const [user] = await db
+    .select({ id: usersTable.id, passwordHash: usersTable.passwordHash })
+    .from(usersTable)
+    .where(eq(usersTable.id, userId))
+    .limit(1);
+
+  if (!user) {
+    res.status(404).json({ error: "Usuário não encontrado" });
+    return;
+  }
+
+  const ok = await bcrypt.compare(currentPassword, user.passwordHash);
+  if (!ok) {
+    res.status(401).json({ error: "Senha atual incorreta" });
+    return;
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+  await db
+    .update(usersTable)
+    .set({ passwordHash, updatedAt: new Date() })
+    .where(eq(usersTable.id, userId));
+
+  res.json({ ok: true });
+});
+
 export default router;

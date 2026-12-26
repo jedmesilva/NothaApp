@@ -192,7 +192,6 @@ const s = StyleSheet.create({
     width: layout.headerButtonSize,
     height: layout.headerButtonSize,
     borderRadius: layout.headerButtonSize / 2,
-    backgroundColor: C.card,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,

@@ -299,7 +299,7 @@ const s = StyleSheet.create({
   legendText: { fontSize: fontSize.xs, color: C.inkSoft, fontFamily: fonts.medium },
   // Modal
   modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
-  modalClose:  { width: 32, height: 32, borderRadius: 16, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
+  modalClose:  { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   pillsWrap:    { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 26 },
   modalFooter:  { flexDirection: 'row', gap: 10, marginTop: 6 },
   footerBtnGhost:    { flex: 1, paddingVertical: 15, borderRadius: radii.lg, alignItems: 'center', borderWidth: 1, borderColor: C.line },
