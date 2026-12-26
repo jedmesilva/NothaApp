@@ -142,6 +142,7 @@ export default function BottomNav({ mode }: BottomNavProps) {
 const s = StyleSheet.create({
   footer: {
     width: '100%',
+    flexShrink: 0,
     backgroundColor: C.bg,
     paddingTop: 10,
     paddingHorizontal: 16,

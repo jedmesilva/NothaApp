@@ -61,6 +61,7 @@ export default function TabLayout() {
   const { settings, lastArea, hydrated: settingsHydrated, saveLastArea } = useSettings();
 
   const [measuredWidth, setMeasuredWidth] = useState(0);
+  const [measuredHeight, setMeasuredHeight] = useState(0);
   const [openPanelState, setOpenPanelState] = useState<ActivePanel>('none');
   const [hasVisitedEmprestimos, setHasVisitedEmprestimos] = useState(false);
   const [hasVisitedSaldo, setHasVisitedSaldo] = useState(false);
@@ -72,6 +73,7 @@ export default function TabLayout() {
   const scrollRef = useRef<Animated.ScrollView>(null);
   const areaRef = useRef<Area>(area);
   const pageWidthRef = useRef<number>(pageWidth);
+  const pageHeightRef = useRef<number>(measuredHeight);
   const pageWidthSV = useSharedValue<number>(pageWidth);
   const isProgrammaticRef = useRef(false);
   const progTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -323,6 +325,14 @@ export default function TabLayout() {
     const nextW = Math.round(e.nativeEvent.layout.width);
     if (nextW > 0 && nextW !== pageWidthRef.current) {
       setMeasuredWidth(nextW);
+    }
+  }, []);
+
+  const handlePagerLayout = useCallback((e: LayoutChangeEvent) => {
+    const nextH = Math.round(e.nativeEvent.layout.height);
+    if (nextH > 0 && nextH !== pageHeightRef.current) {
+      pageHeightRef.current = nextH;
+      setMeasuredHeight(nextH);
     }
   }, []);
 
@@ -604,7 +614,7 @@ export default function TabLayout() {
         <GlobalHeader />
 
         <GestureDetector gesture={edgeOpenGesture}>
-          <View style={s.pagerWrap}>
+          <View style={s.pagerWrap} onLayout={handlePagerLayout}>
             <GestureDetector gesture={nativeScrollGesture}>
               <Animated.ScrollView
                 ref={scrollRef}
@@ -621,10 +631,13 @@ export default function TabLayout() {
                 onMomentumScrollEnd={handleMomentumScrollEnd}
                 onScrollEndDrag={handleScrollEndDrag}
                 style={s.pager}
-                contentContainerStyle={[s.pagerContent, { width: pageWidth * 2 }]}
+                contentContainerStyle={[
+                  s.pagerContent,
+                  { width: pageWidth * 2, height: measuredHeight > 0 ? measuredHeight : '100%' },
+                ]}
               >
                 {/* Página 1: Crédito (Início + Meus empréstimos + Saldo + BottomNav) */}
-                <View style={[s.page, { width: pageWidth }]}>
+                <View style={[s.page, { width: pageWidth, height: measuredHeight > 0 ? measuredHeight : '100%' }]}>
                   <View style={[s.tabPane, creditoTab !== 'inicio' && s.hidden]}>
                     <CreditoHome />
                   </View>
@@ -642,7 +655,7 @@ export default function TabLayout() {
                 </View>
 
                 {/* Página 2: Investimento (Início + Ofertas + BottomNav) */}
-                <View style={[s.page, { width: pageWidth }]}>
+                <View style={[s.page, { width: pageWidth, height: measuredHeight > 0 ? measuredHeight : '100%' }]}>
                   <View style={[s.tabPane, investirTab !== 'carteira' && s.hidden]}>
                     <CarteiraView />
                   </View>
@@ -715,6 +728,7 @@ const s = StyleSheet.create({
   pagerContent: {
     flexDirection: 'row',
     flexGrow: 0,
+    height: '100%',
   },
   page: {
     flexGrow: 0,
@@ -725,6 +739,7 @@ const s = StyleSheet.create({
   },
   tabPane: {
     flex: 1,
+    minHeight: 0,
     width: '100%',
   },
   hidden: {
