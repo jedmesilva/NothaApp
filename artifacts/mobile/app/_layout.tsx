@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, ActivityIndicator, Animated, Easing } from 'react-native';
+import { View, ActivityIndicator, Easing } from 'react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -65,31 +65,25 @@ const transitionSpec: StackNavigationOptions['transitionSpec'] = {
   },
 };
 
-// Menu entra e sai pela esquerda; quando outra tela abre pela direita por cima do menu,
-// o menu recua suavemente para a esquerda acompanhando a transição.
+// Menu entra e sai pela esquerda; enquanto o menu entra pela esquerda, a tela anterior
+// recua suavemente para a direita. Sem multiplicar por `inverted` para evitar dupla
+// inversão quando `gestureDirection` é `'horizontal-inverted'`.
 const slideFromLeftInterpolator: StackCardStyleInterpolator = ({
   current,
   next,
-  inverted,
   layouts: { screen },
 }) => {
-  const translateFocused = Animated.multiply(
-    current.progress.interpolate({
-      inputRange: [0, 1],
-      outputRange: [-screen.width, 0],
-      extrapolate: 'clamp',
-    }),
-    inverted,
-  );
+  const translateFocused = current.progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-screen.width, 0],
+    extrapolate: 'clamp',
+  });
   const translateUnfocused = next
-    ? Animated.multiply(
-        next.progress.interpolate({
-          inputRange: [0, 1],
-          outputRange: [0, screen.width * -0.3],
-          extrapolate: 'clamp',
-        }),
-        inverted,
-      )
+    ? next.progress.interpolate({
+        inputRange: [0, 1],
+        outputRange: [0, screen.width * 0.3],
+        extrapolate: 'clamp',
+      })
     : 0;
   const overlayOpacity = current.progress.interpolate({
     inputRange: [0, 1],
@@ -109,24 +103,28 @@ const slideFromLeftInterpolator: StackCardStyleInterpolator = ({
 };
 
 const fromRightOptions: StackNavigationOptions = {
+  animation: 'slide_from_right',
   cardStyleInterpolator: CardStyleInterpolators.forHorizontalIOS,
   gestureDirection: 'horizontal',
   gestureEnabled: true,
 };
 
 const fromLeftOptions: StackNavigationOptions = {
+  animation: 'slide_from_left',
   cardStyleInterpolator: slideFromLeftInterpolator,
   gestureDirection: 'horizontal-inverted',
   gestureEnabled: true,
 };
 
 const fromBottomOptions: StackNavigationOptions = {
+  animation: 'slide_from_bottom',
   cardStyleInterpolator: CardStyleInterpolators.forVerticalIOS,
   gestureDirection: 'vertical',
   gestureEnabled: true,
 };
 
 const fadeOptions: StackNavigationOptions = {
+  animation: 'fade',
   cardStyleInterpolator: CardStyleInterpolators.forFadeFromCenter,
   gestureEnabled: false,
 };
