@@ -13,10 +13,10 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Eye, EyeOff, Lock, Mail, X } from 'lucide-react-native';
+import { Eye, EyeOff, Lock, Mail } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthDraft } from '@/contexts/AuthDraftContext';
-import { AlertBanner, BackButton, ModalSheet, ScalePressable } from '@/components/ds';
+import { AlertBanner, BackButton, ScalePressable } from '@/components/ds';
 import { fonts, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
@@ -34,7 +34,6 @@ export default function PasswordScreen() {
   const [emailFocused, setEmailFocused] = useState(false);
   const [passFocused, setPassFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [forgotOpen, setForgotOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -213,7 +212,7 @@ export default function PasswordScreen() {
             <ScalePressable
               onPress={() => {
                 Keyboard.dismiss();
-                setForgotOpen(true);
+                router.push('/(auth)/forgot-password' as any);
               }}
               disabled={loading}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -250,29 +249,6 @@ export default function PasswordScreen() {
           </View>
         </View>
       </ScrollView>
-
-      <ModalSheet
-        visible={forgotOpen}
-        onClose={() => setForgotOpen(false)}
-        bgColor={C.cardElevated}
-      >
-        <View style={s.sheetHeader}>
-          <Text style={s.sheetTitle}>Recuperar senha</Text>
-          <ScalePressable
-            variant="small"
-            onPress={() => setForgotOpen(false)}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            accessibilityLabel="Fechar"
-          >
-            <X size={20} color={C.ink} strokeWidth={2} />
-          </ScalePressable>
-        </View>
-        <Text style={s.sheetBody}>
-          {email.trim()
-            ? `A redefinição automática de senha para ${email.trim().toLowerCase()} estará disponível em breve. Caso precise recuperar seu acesso agora, entre em contato com nosso suporte.`
-            : 'A redefinição automática de senha estará disponível em breve. Caso precise recuperar seu acesso agora, entre em contato com nosso suporte.'}
-        </Text>
-      </ModalSheet>
     </KeyboardAvoidingView>
   );
 }
@@ -443,22 +419,5 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     fontSize: 14,
     color: C.ink,
     includeFontPadding: false,
-  },
-  sheetHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 14,
-  },
-  sheetTitle: {
-    fontFamily: fonts.semibold,
-    fontSize: 18,
-    color: C.ink,
-  },
-  sheetBody: {
-    fontFamily: fonts.regular,
-    fontSize: 14,
-    lineHeight: 21,
-    color: C.inkSoft,
   },
 });

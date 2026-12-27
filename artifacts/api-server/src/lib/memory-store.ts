@@ -173,6 +173,19 @@ export interface MemNotification {
   createdAt: Date;
 }
 
+export interface MemPasswordResetToken {
+  id: string;
+  userId: string;
+  channel: "email" | "phone" | "session";
+  targetHash: string;
+  tokenHash: string;
+  attempts: number;
+  maxAttempts: number;
+  expiresAt: Date;
+  usedAt: Date | null;
+  createdAt: Date;
+}
+
 function isoDateOffset(daysOffset: number): string {
   const d = new Date();
   d.setDate(d.getDate() + daysOffset);
@@ -669,6 +682,7 @@ function createSeededStore() {
     revokedTokens,
     pushTokens,
     notifications,
+    passwordResetTokens: [] as MemPasswordResetToken[],
   };
 }
 

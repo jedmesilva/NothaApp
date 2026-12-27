@@ -69,6 +69,7 @@ export default function AuthLayout() {
           <AuthStack.Screen name="login" options={{ gestureEnabled: false }} />
           <AuthStack.Screen name="password" />
           <AuthStack.Screen name="register" />
+          <AuthStack.Screen name="forgot-password" />
         </AuthStack>
       </ThemeProvider>
     </AuthDraftProvider>

@@ -195,6 +195,8 @@ function RootLayoutNav({ fontsReady }: { fontsReady: boolean }) {
                     ...fromRightOptions,
                   }}
                 >
+                  <Stack.Screen name="reset-password" options={{ headerShown: false, ...fromRightOptions }} />
+
                   <Stack.Protected guard={!user}>
                     <Stack.Screen name="(auth)" options={{ headerShown: false, ...fadeOptions }} />
                   </Stack.Protected>

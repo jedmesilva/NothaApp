@@ -246,6 +246,21 @@ CREATE TABLE IF NOT EXISTS "notifications" (
   "created_at" timestamp DEFAULT now() NOT NULL
 );
 CREATE INDEX IF NOT EXISTS "notifications_user_id_created_at_idx" ON "notifications" ("user_id", "created_at");
+
+CREATE TABLE IF NOT EXISTS "password_reset_tokens" (
+  "id" text PRIMARY KEY NOT NULL,
+  "user_id" text NOT NULL REFERENCES "users"("id") ON DELETE cascade,
+  "channel" text NOT NULL,
+  "target_hash" text NOT NULL,
+  "token_hash" text NOT NULL,
+  "attempts" integer DEFAULT 0 NOT NULL,
+  "max_attempts" integer DEFAULT 5 NOT NULL,
+  "expires_at" timestamp NOT NULL,
+  "used_at" timestamp,
+  "created_at" timestamp DEFAULT now() NOT NULL
+);
+CREATE INDEX IF NOT EXISTS "password_reset_tokens_token_hash_idx" ON "password_reset_tokens" ("token_hash");
+CREATE INDEX IF NOT EXISTS "password_reset_tokens_user_channel_idx" ON "password_reset_tokens" ("user_id", "channel");
 `;
 
 export async function ensureSchema(): Promise<boolean> {
