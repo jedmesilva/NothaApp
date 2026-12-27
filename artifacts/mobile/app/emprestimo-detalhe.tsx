@@ -2,15 +2,11 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  ScrollView,
   ActivityIndicator,
   StyleSheet,
-  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
 import {
-  ArrowLeft,
   Zap,
   Users,
   Clock,
@@ -30,7 +26,18 @@ import {
 import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useToast } from '@/contexts/ToastContext';
-import { ScalePressable } from '@/components/ds';
+import {
+  ScreenContainer,
+  ScreenTopBar,
+  FadeScrollView,
+  DarkCard,
+  LightCard,
+  SectionTitle,
+  BigValue,
+  InfoRows,
+  GhostButton,
+  ScalePressable,
+} from '@/components/ds';
 import { useLoan, mapLoan } from '@/hooks/useLoans';
 
 type VisualStatus =
@@ -162,7 +169,7 @@ function TimelineMarker({
   if (paid) {
     return (
       <View style={[s.marker, { backgroundColor: filledColor, borderColor: filledColor }]}>
-        <Check size={12} color={C.isDark ? '#0E1712' : '#FFFFFF'} strokeWidth={2.8} />
+        <Check size={13} color={C.isDark ? '#0E1712' : '#FFFFFF'} strokeWidth={2.8} />
       </View>
     );
   }
@@ -182,17 +189,15 @@ export default function EmprestimoDetalheScreen() {
   const insets = useSafeAreaInsets();
   const { showToast } = useToast();
   const { id } = useLocalSearchParams<{ id: string; expand?: string }>();
-  const topPad = Platform.OS === 'web' ? 20 : insets.top;
-  const bottomPad = Math.max(insets.bottom, 20) + 20;
   const [showAllInstallments, setShowAllInstallments] = useState(false);
 
   const { data, isLoading } = useLoan(id ?? '');
 
   if (isLoading || !data) {
     return (
-      <View style={[s.screen, s.loadingWrap, { paddingTop: topPad }]}>
+      <ScreenContainer style={s.loadingWrap}>
         <ActivityIndicator color={C.ink} />
-      </View>
+      </ScreenContainer>
     );
   }
 
@@ -293,7 +298,7 @@ export default function EmprestimoDetalheScreen() {
     isFunding && raised > 0 && progress < 1 ? '<1' : String(Math.floor(progress));
   const toPay = nextItem?.value ?? valorParcela;
 
-  // Cabeçalho do hero
+  // Cabeçalho do hero card
   let statusTitle = 'Ativo';
   let statusDate = '';
   let statusColor = '#FFFFFF';
@@ -316,7 +321,7 @@ export default function EmprestimoDetalheScreen() {
             ? 'Vence amanhã'
             : `Vence em ${diasLabel(daysToDue ?? 0)}`;
       statusColor = tone!.onDark;
-      statusDate = nextItem?.due ? formatDueDate(nextItem.due) : '';
+      statusDate = nextItem?.due ? `dia ${formatDueDate(nextItem.due)}` : '';
       break;
     case 'atrasada':
       statusTitle = overdueDays > 0 ? `Atrasada há ${diasLabel(overdueDays)}` : 'Atrasada';
@@ -342,7 +347,7 @@ export default function EmprestimoDetalheScreen() {
   }
 
   const renderStatusIcon = () => {
-    const props = { size: 14, color: statusColor, strokeWidth: 2.25 };
+    const props = { size: 15, color: statusColor, strokeWidth: 2.2 };
     switch (visualStatus) {
       case 'captacao':
         return <Users {...props} />;
@@ -360,7 +365,7 @@ export default function EmprestimoDetalheScreen() {
     }
   };
 
-  // Quando ainda não concedido e há mais de 3 parcelas, mostra 1ª + atalho + última
+  // Quando ainda não concedido e há mais de 3 parcelas, recolhe as intermediárias
   const rows: InstallmentRow[] =
     !jaConcedido && !showAllInstallments && items.length > 3
       ? [items[0], { kind: 'gap', count: items.length - 2 }, items[items.length - 1]]
@@ -378,42 +383,24 @@ export default function EmprestimoDetalheScreen() {
     });
   };
 
-  const conditions = [
-    { label: 'Valor total', value: brl(totalAPagar) },
-    { label: 'Taxa no período', value: pctLabel(taxaPct) },
-    { label: 'Contrato', value: contratoId ?? `EMP-${id}` },
-  ];
-
   const markerActiveColor = tone?.fill ?? (C.isDark ? C.green : C.ink);
 
   return (
-    <View style={s.screen}>
-      <StatusBar style="light" />
-      <ScrollView
-        style={s.scroll}
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: bottomPad }}
-        showsVerticalScrollIndicator={false}
-        bounces={false}
-        overScrollMode="never"
-      >
-        {/* Hero escuro de ponta a ponta */}
-        <View style={[s.hero, { paddingTop: topPad + 12 }]}>
-          <View style={s.heroInner}>
-            <View style={s.header}>
-              <ScalePressable
-                variant="small"
-                style={s.backBtn}
-                onPress={() => router.back()}
-                accessibilityRole="button"
-                accessibilityLabel="Voltar"
-              >
-                <ArrowLeft size={22} color="#FFFFFF" strokeWidth={2.2} />
-              </ScalePressable>
-              <Text style={s.headerTitle} numberOfLines={1}>
-                Detalhes do empréstimo
-              </Text>
-            </View>
+    <ScreenContainer>
+      <ScreenTopBar
+        title="Detalhes do empréstimo"
+        onBack={() => router.back()}
+      />
 
+      <FadeScrollView
+        contentContainerStyle={[
+          s.scrollContent,
+          { paddingBottom: Math.max(insets.bottom, 20) + spacing[6] },
+        ]}
+      >
+        <View style={s.inner}>
+          {/* Hero Card oficial do Notha DS */}
+          <DarkCard style={s.heroCard}>
             <View style={s.statusRow}>
               <View style={s.statusLeft}>
                 {renderStatusIcon()}
@@ -428,14 +415,16 @@ export default function EmprestimoDetalheScreen() {
               ) : null}
             </View>
 
-            <Text
-              style={s.heroAmount}
+            <BigValue
+              context="dark"
+              size="hero"
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.75}
+              style={s.heroAmount}
             >
               {brl(valor)}
-            </Text>
+            </BigValue>
+
             <Text style={s.heroSub}>
               {parcelasLabel(ciclo, parcelasTotal)} de{' '}
               <Text style={s.heroSubStrong}>{brl(valorParcela)}</Text>
@@ -486,29 +475,27 @@ export default function EmprestimoDetalheScreen() {
                 </Text>
               </ScalePressable>
             )}
-          </View>
-        </View>
+          </DarkCard>
 
-        {/* Sheet arredondado que sobe sobre o hero */}
-        <View style={s.sheet}>
-          <View style={s.sheetInner}>
-            {/* Parcelas */}
-            <View style={s.block}>
-              <Text style={s.blockTitle}>Parcelas</Text>
+          {/* Parcelas — LightCard oficial do Notha DS */}
+          <LightCard style={s.sectionCard}>
+            <SectionTitle style={s.cardTitle}>Parcelas</SectionTitle>
 
-              {!jaConcedido && (
-                <View style={s.infoRow}>
-                  <Info size={16} color={C.inkSoft} strokeWidth={2} style={{ marginTop: 1 }} />
-                  <Text style={s.infoText}>
-                    {isFunding
-                      ? 'As datas dos vencimentos serão confirmadas após a conclusão da captação.'
-                      : 'As datas dos vencimentos serão definidas após a análise e a captação.'}
-                  </Text>
-                </View>
-              )}
+            {!jaConcedido && (
+              <View style={s.infoRow}>
+                <Info size={16} color={C.inkSoft} strokeWidth={2} style={{ marginTop: 2 }} />
+                <Text style={s.infoText}>
+                  {isFunding
+                    ? 'As datas dos vencimentos serão confirmadas após a conclusão da captação.'
+                    : 'As datas dos vencimentos serão definidas após a análise e a captação.'}
+                </Text>
+              </View>
+            )}
 
+            <View style={s.timelineList}>
               {rows.map((row, idx) => {
                 const isLast = idx === rows.length - 1;
+
                 if (row.kind === 'gap') {
                   return (
                     <View key="gap" style={s.timelineRow}>
@@ -603,111 +590,79 @@ export default function EmprestimoDetalheScreen() {
                 );
               })}
             </View>
+          </LightCard>
 
-            {/* Condições */}
-            <View style={s.block}>
-              <Text style={[s.blockTitle, { marginBottom: 6 }]}>Condições</Text>
-              {conditions.map((item, idx) => (
-                <View
-                  key={item.label}
-                  style={[s.conditionRow, idx > 0 && s.conditionDivider]}
-                >
-                  <Text style={s.conditionLabel}>{item.label}</Text>
-                  <Text style={s.conditionValue}>{item.value}</Text>
-                </View>
-              ))}
-            </View>
+          {/* Condições — LightCard + InfoRows oficiais do Notha DS */}
+          <LightCard style={s.conditionsCard}>
+            <SectionTitle style={s.conditionsTitle}>Condições</SectionTitle>
+            <InfoRows
+              items={[
+                { label: 'Valor total', value: brl(totalAPagar) },
+                { label: 'Taxa no período', value: pctLabel(taxaPct) },
+                { label: 'Contrato', value: contratoId ?? `EMP-${id}` },
+              ]}
+            />
+          </LightCard>
 
-            {/* Rodapé */}
-            <View style={s.footer}>
-              <ScalePressable
-                style={s.activityLink}
-                onPress={() =>
-                  router.push({
-                    pathname: '/emprestimo-atividades',
-                    params: { id: id ?? '' },
-                  })
-                }
-                accessibilityRole="button"
-              >
-                <Text style={s.activityLinkText}>Registro de atividades</Text>
-              </ScalePressable>
+          {/* Rodapé com componentes oficiais do Notha DS */}
+          <ScalePressable
+            style={s.activityLink}
+            onPress={() =>
+              router.push({
+                pathname: '/emprestimo-atividades',
+                params: { id: id ?? '' },
+              })
+            }
+            accessibilityRole="button"
+          >
+            <Text style={s.activityLinkText}>Registro de atividades</Text>
+          </ScalePressable>
 
-              <ScalePressable
-                style={s.helpBtn}
-                onPress={() =>
-                  router.push({
-                    pathname: '/emprestimo-ajuda',
-                    params: {
-                      id: id ?? '',
-                      status,
-                      contratoId: contratoId ?? '',
-                      valor: String(Math.round(valor)),
-                    },
-                  })
-                }
-                accessibilityRole="button"
-              >
-                <HelpCircle size={20} color={C.ink} strokeWidth={2} />
-                <Text style={s.helpBtnText}>Precisa de ajuda com esse empréstimo?</Text>
-              </ScalePressable>
-            </View>
-          </View>
+          <GhostButton
+            label="Precisa de ajuda?"
+            icon={HelpCircle}
+            onPress={() =>
+              router.push({
+                pathname: '/emprestimo-ajuda',
+                params: {
+                  id: id ?? '',
+                  status,
+                  contratoId: contratoId ?? '',
+                  valor: String(Math.round(valor)),
+                },
+              })
+            }
+            style={s.helpBtn}
+          />
         </View>
-      </ScrollView>
-    </View>
+      </FadeScrollView>
+    </ScreenContainer>
   );
 }
 
 const makeStyles = (C: AppPalette) => StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: C.bg,
-  },
   loadingWrap: {
     alignItems: 'center',
     justifyContent: 'center',
   },
-  scroll: {
-    flex: 1,
+  scrollContent: {
+    paddingTop: spacing[3],
   },
-
-  // Hero
-  hero: {
-    backgroundColor: C.heroBg,
-    paddingHorizontal: spacing[5],
-    paddingBottom: 48,
-  },
-  heroInner: {
+  inner: {
     width: '100%',
     maxWidth: layout.maxContentWidth,
     alignSelf: 'center',
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  backBtn: {
-    width: 40,
-    height: 40,
-    marginLeft: -9,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitle: {
-    flex: 1,
-    fontFamily: fonts.bold,
-    fontSize: fontSize.lg,
-    color: '#FFFFFF',
-    includeFontPadding: false,
+
+  // Hero card
+  heroCard: {
+    marginBottom: spacing[4],
   },
   statusRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    marginTop: 22,
   },
   statusLeft: {
     flexDirection: 'row',
@@ -717,31 +672,24 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
   },
   statusText: {
     fontFamily: fonts.bold,
-    fontSize: fontSize.sm,
+    fontSize: fontSize.md,
     includeFontPadding: false,
   },
   statusDate: {
     fontFamily: fonts.regular,
-    fontSize: fontSize.sm,
+    fontSize: fontSize.base,
     color: C.onDarkMid,
     flexShrink: 0,
     includeFontPadding: false,
   },
   heroAmount: {
-    marginTop: 8,
-    fontFamily: fonts.bold,
-    fontSize: fontSize.display,
-    lineHeight: 48,
-    letterSpacing: -0.6,
-    color: '#FFFFFF',
-    includeFontPadding: false,
+    marginTop: spacing[4],
     fontVariant: ['tabular-nums'],
   },
   heroSub: {
-    marginTop: 2,
+    marginTop: 4,
     fontFamily: fonts.regular,
-    fontSize: fontSize.base,
-    lineHeight: 20,
+    fontSize: fontSize.md,
     color: C.onDarkMid,
     includeFontPadding: false,
   },
@@ -753,11 +701,11 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
   heroTrack: {
     flexDirection: 'row',
     gap: 2,
-    height: 6,
-    marginTop: 24,
+    height: 10,
+    marginTop: spacing[6],
     borderRadius: radii.full,
     overflow: 'hidden',
-    backgroundColor: 'rgba(255,255,255,0.22)',
+    backgroundColor: C.onDarkTrack,
   },
   heroFill: {
     height: '100%',
@@ -770,91 +718,65 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     height: '100%',
   },
   heroPct: {
-    marginTop: 8,
+    marginTop: spacing[2.5],
     fontFamily: fonts.bold,
-    fontSize: fontSize.sm,
+    fontSize: fontSize.md,
     color: '#FFFFFF',
     includeFontPadding: false,
     fontVariant: ['tabular-nums'],
   },
   heroPayBtn: {
     width: '100%',
-    height: 48,
-    marginTop: 20,
+    height: layout.buttonHeight,
+    marginTop: spacing[5],
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
   heroPayBtnText: {
-    fontFamily: fonts.bold,
-    fontSize: fontSize.md,
+    fontFamily: fonts.semibold,
+    fontSize: fontSize['lg+'],
     includeFontPadding: false,
   },
 
-  // Overlapping sheet
-  sheet: {
-    flex: 1,
-    marginTop: -24,
-    paddingHorizontal: spacing[5],
-    paddingTop: spacing[3],
-    borderTopLeftRadius: radii['2xl'],
-    borderTopRightRadius: radii['2xl'],
-    backgroundColor: C.bg,
-    borderTopWidth: C.isDark ? 1 : 0,
-    borderTopColor: C.heroBorder,
+  // Parcelas card
+  sectionCard: {
+    marginBottom: spacing[4],
   },
-  sheetInner: {
-    width: '100%',
-    maxWidth: layout.maxContentWidth,
-    alignSelf: 'center',
+  cardTitle: {
+    marginBottom: spacing[4],
   },
-
-  // Card blocks
-  block: {
-    backgroundColor: C.card,
-    borderWidth: 1,
-    borderColor: C.line,
-    borderRadius: radii.xl,
-    padding: spacing[4],
-    marginTop: spacing[3],
-  },
-  blockTitle: {
-    fontFamily: fonts.bold,
-    fontSize: fontSize.md,
-    color: C.ink,
-    marginBottom: 14,
-    includeFontPadding: false,
-  },
-
-  // Info banner in funding/review
   infoRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 8,
-    marginTop: -4,
-    marginBottom: 16,
+    gap: spacing[2],
+    marginBottom: spacing[4],
+    padding: spacing[3],
+    borderRadius: radii.md,
+    backgroundColor: C.chipMuted,
   },
   infoText: {
     flex: 1,
     fontFamily: fonts.regular,
-    fontSize: fontSize.sm,
-    lineHeight: 18,
+    fontSize: fontSize['sm+'],
+    lineHeight: 19,
     color: C.inkSoft,
   },
-
-  // Timeline
+  timelineList: {
+    marginTop: 2,
+  },
   timelineRow: {
     flexDirection: 'row',
-    gap: 12,
+    gap: spacing[3],
   },
   timelineRail: {
-    width: 20,
+    width: 24,
     alignItems: 'center',
   },
   marker: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     backgroundColor: C.card,
     borderWidth: 2,
     borderColor: C.line,
@@ -862,9 +784,9 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     justifyContent: 'center',
   },
   markerDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   railLine: {
     flex: 1,
@@ -880,15 +802,15 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     minWidth: 0,
   },
   timelineGapBottom: {
-    paddingBottom: 20,
+    paddingBottom: spacing[5],
   },
   expandBtn: {
     alignSelf: 'flex-start',
     paddingVertical: 2,
   },
   expandBtnText: {
-    fontFamily: fonts.bold,
-    fontSize: fontSize.sm,
+    fontFamily: fonts.semibold,
+    fontSize: fontSize.base,
     color: C.inkSoft,
     includeFontPadding: false,
   },
@@ -896,37 +818,38 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: spacing[3],
   },
   installmentMeta: {
     flex: 1,
     minWidth: 0,
   },
   installmentWhen: {
-    fontFamily: fonts.medium,
-    fontSize: fontSize.sm,
+    fontFamily: fonts.regular,
+    fontSize: fontSize['sm+'],
     color: C.inkSoft,
     includeFontPadding: false,
   },
   installmentWhenNext: {
-    fontFamily: fonts.bold,
+    fontFamily: fonts.semibold,
   },
   installmentAmount: {
     marginTop: 2,
-    fontFamily: fonts.bold,
-    fontSize: fontSize.md,
+    fontFamily: fonts.semibold,
+    fontSize: fontSize.lg,
     color: C.ink,
     includeFontPadding: false,
     fontVariant: ['tabular-nums'],
   },
   installmentAmountNext: {
-    fontSize: 17,
+    fontFamily: fonts.bold,
+    fontSize: fontSize.xl,
   },
   installmentAmountPaid: {
     color: C.inkSoft,
   },
   inlinePayBtn: {
-    height: 40,
+    minHeight: 40,
     paddingHorizontal: 18,
     borderRadius: radii.full,
     alignItems: 'center',
@@ -938,12 +861,12 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
   },
   inlinePayBtnGhost: {
     backgroundColor: C.card,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: C.line,
   },
   inlinePayText: {
-    fontFamily: fonts.bold,
-    fontSize: fontSize.sm,
+    fontFamily: fonts.semibold,
+    fontSize: fontSize.base,
     includeFontPadding: false,
   },
   inlinePayTextPrimary: {
@@ -953,65 +876,30 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     color: C.ink,
   },
 
-  // Conditions
-  conditionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    paddingVertical: 10,
+  // Condições card
+  conditionsCard: {
+    marginBottom: spacing[4],
+    paddingBottom: spacing[2],
   },
-  conditionDivider: {
-    borderTopWidth: 1,
-    borderTopColor: C.line,
-  },
-  conditionLabel: {
-    fontFamily: fonts.regular,
-    fontSize: fontSize.sm,
-    color: C.inkSoft,
-    includeFontPadding: false,
-  },
-  conditionValue: {
-    fontFamily: fonts.bold,
-    fontSize: fontSize.base,
-    color: C.ink,
-    includeFontPadding: false,
-    fontVariant: ['tabular-nums'],
+  conditionsTitle: {
+    marginBottom: spacing[3],
   },
 
   // Footer
-  footer: {
-    marginTop: 28,
-    alignItems: 'center',
-  },
   activityLink: {
-    paddingVertical: 10,
-    paddingHorizontal: 12,
+    alignSelf: 'center',
+    paddingVertical: spacing[3],
+    paddingHorizontal: spacing[4],
+    marginTop: spacing[1],
   },
   activityLinkText: {
-    fontFamily: fonts.bold,
+    fontFamily: fonts.semibold,
     fontSize: fontSize.base,
     color: C.inkSoft,
     includeFontPadding: false,
   },
   helpBtn: {
-    width: '100%',
-    minHeight: 56,
-    marginTop: 16,
-    paddingHorizontal: 20,
-    borderRadius: radii.full,
-    borderWidth: 1.5,
-    borderColor: C.line,
-    backgroundColor: C.card,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-  },
-  helpBtnText: {
-    fontFamily: fonts.bold,
-    fontSize: fontSize.md,
-    color: C.ink,
-    includeFontPadding: false,
+    marginHorizontal: spacing[4],
+    marginTop: spacing[2],
   },
 });
