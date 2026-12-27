@@ -21,6 +21,9 @@ export type LoanAPI = {
   fundedAmountCents: number;
   lendersCount: number;
   fundingStartedAt: string | null;
+  nextDueDate?: string | null;
+  nextDueAmountCents?: number | null;
+  endDate?: string | null;
 };
 
 export type InstallmentAPI = {
@@ -71,6 +74,10 @@ export function mapLoan(loan: LoanAPI): Emprestimo {
     contratoId: loan.contractId,
     createdAt: loan.createdAt,
     fundingStartedAt: loan.fundingStartedAt ?? undefined,
+    proximaData: loan.nextDueDate ?? undefined,
+    proximaParcelaValor:
+      loan.nextDueAmountCents != null ? loan.nextDueAmountCents / 100 : undefined,
+    dataFinal: loan.endDate ?? undefined,
   };
 }
 

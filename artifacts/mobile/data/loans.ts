@@ -51,6 +51,8 @@ export interface Emprestimo {
   contratoId?: string;
   createdAt: string;
   fundingStartedAt?: string;
+  proximaParcelaValor?: number;
+  dataFinal?: string;
 }
 
 export const EMPRESTIMOS: Emprestimo[] = [

@@ -352,7 +352,7 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     includeFontPadding: false,
   },
   loanList: {
-    gap: 12,
-    marginBottom: 6,
+    gap: spacing[4],
+    marginBottom: 8,
   },
 });

@@ -215,7 +215,7 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
   sectionRow:   { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
   sectionLabel: { fontFamily: fonts.bold, fontSize: fontSize.sm, color: C.inkSoft, textTransform: 'uppercase', letterSpacing: 0.8, flexShrink: 0 },
   sectionLine:  { flex: 1, height: 1, backgroundColor: C.line },
-  groupCards:   { gap: spacing[3] },
+  groupCards:   { gap: spacing[4] },
 
   modalHeader:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
   modalTitle:        { fontFamily: fonts.display, fontSize: fontSize['3xl'], color: C.ink, letterSpacing: -0.3 },

@@ -227,12 +227,23 @@ router.get("/", requireAuth, async (req, res) => {
         const fundingEvent = memoryStore.loanEvents.find(
           (e) => e.loanId === loan.id && e.eventType === "loan_funding_started",
         );
+        const unpaid = memoryStore.loanInstallments
+          .filter((i) => i.loanId === loan.id && i.status !== "paid")
+          .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+        const allDates = memoryStore.loanInstallments
+          .filter((i) => i.loanId === loan.id)
+          .map((i) => i.dueDate)
+          .sort();
+        const nextInst = unpaid[0] ?? null;
         return {
           ...loan,
           installmentsPaid,
           fundedAmountCents,
           lendersCount,
           fundingStartedAt: fundingEvent?.occurredAt.toISOString() ?? null,
+          nextDueDate: nextInst?.dueDate ?? null,
+          nextDueAmountCents: nextInst?.amountCents ?? null,
+          endDate: allDates.length > 0 ? allDates[allDates.length - 1] : null,
         };
       });
     res.json({ loans });
@@ -258,16 +269,15 @@ router.get("/", requireAuth, async (req, res) => {
 
   const loansWithData = await Promise.all(
     loans.map(async (loan) => {
-      const [paidResult, filledOrders, lendersResult, fundingEvent] = await Promise.all([
+      const [installments, filledOrders, lendersResult, fundingEvent] = await Promise.all([
         db
-          .select({ count: count() })
+          .select({
+            dueDate: loanInstallmentsTable.dueDate,
+            amountCents: loanInstallmentsTable.amountCents,
+            status: loanInstallmentsTable.status,
+          })
           .from(loanInstallmentsTable)
-          .where(
-            and(
-              eq(loanInstallmentsTable.loanId, loan.id),
-              eq(loanInstallmentsTable.status, "paid"),
-            ),
-          ),
+          .where(eq(loanInstallmentsTable.loanId, loan.id)),
         db
           .select({ amountCents: positionsTable.originalPrincipalCents })
           .from(positionsTable)
@@ -293,12 +303,22 @@ router.get("/", requireAuth, async (req, res) => {
           .limit(1),
       ]);
 
+      const installmentsPaid = installments.filter((i) => i.status === "paid").length;
+      const unpaid = installments
+        .filter((i) => i.status !== "paid")
+        .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+      const allDates = installments.map((i) => i.dueDate).sort();
+      const nextInst = unpaid[0] ?? null;
+
       return {
         ...loan,
-        installmentsPaid: Number(paidResult[0]?.count ?? 0),
+        installmentsPaid,
         fundedAmountCents: filledOrders.reduce((s, o) => s + o.amountCents, 0),
         lendersCount: Number(lendersResult[0]?.count ?? 0),
         fundingStartedAt: fundingEvent[0]?.occurredAt?.toISOString() ?? null,
+        nextDueDate: nextInst?.dueDate ?? null,
+        nextDueAmountCents: nextInst?.amountCents ?? null,
+        endDate: allDates.length > 0 ? allDates[allDates.length - 1] : null,
       };
     }),
   );
