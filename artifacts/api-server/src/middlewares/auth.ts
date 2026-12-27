@@ -5,7 +5,7 @@ import { verifyToken, extractRawToken } from "../lib/auth.js";
 import { memoryStore } from "../lib/memory-store.js";
 
 export type AuthRequest = Request & {
-  user: { jti: string; userId: string; email: string };
+  user: { jti: string; userId: string; email: string | null; phone?: string | null };
 };
 
 export async function requireAuth(

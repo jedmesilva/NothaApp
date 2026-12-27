@@ -55,7 +55,7 @@ export default function LoginScreen() {
   const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const { email, setEmail } = useAuthDraft();
+  const { email, setEmail, setAuthMethod } = useAuthDraft();
   const { showToast } = useToast();
   const emailRef = useRef<TextInput>(null);
 
@@ -76,11 +76,10 @@ export default function LoginScreen() {
   };
 
   const handlePhone = () => {
+    emailRef.current?.blur();
     Keyboard.dismiss();
-    showToast({
-      title: 'Em breve',
-      subtitle: 'O acesso por telefone estará disponível em breve.',
-    });
+    setAuthMethod('phone');
+    router.push('/(auth)/phone' as any);
   };
 
   const handleEmailContinue = async () => {
@@ -101,6 +100,7 @@ export default function LoginScreen() {
     Keyboard.dismiss();
     setEmailError('');
     setEmail(trimmedEmail);
+    setAuthMethod('email');
     setChecking(true);
 
     try {

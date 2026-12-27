@@ -51,6 +51,7 @@ export type MenuListItem = {
   label: string;
   subtitle?: string;
   value?: string;
+  valueTone?: 'default' | 'success' | 'warning';
   icon: LucideIcon | string;
   showChevron?: boolean;
   onPress?: () => void;
@@ -86,7 +87,16 @@ export function MenuGroupCard({ title, items, style }: MenuGroupCardProps) {
                 ) : null}
               </View>
               {item.value ? (
-                <Text style={s.value} numberOfLines={1}>{item.value}</Text>
+                <Text
+                  style={[
+                    s.value,
+                    item.valueTone === 'success' && s.valueSuccess,
+                    item.valueTone === 'warning' && s.valueWarning,
+                  ]}
+                  numberOfLines={1}
+                >
+                  {item.value}
+                </Text>
               ) : null}
               {showChevron ? (
                 <ChevronRight size={18} color={C.inkSoft} strokeWidth={2} style={s.chevron} />
@@ -172,6 +182,14 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     color: C.inkFaint,
     flexShrink: 0,
     includeFontPadding: false,
+  },
+  valueSuccess: {
+    fontFamily: fonts.medium,
+    color: C.green,
+  },
+  valueWarning: {
+    fontFamily: fonts.medium,
+    color: C.amber,
   },
   chevron: {
     flexShrink: 0,

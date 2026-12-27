@@ -14,7 +14,10 @@ import type {
 export interface MemUser {
   id: string;
   name: string;
-  email: string;
+  email: string | null;
+  phone: string | null;
+  emailVerifiedAt: Date | null;
+  phoneVerifiedAt: Date | null;
   passwordHash: string;
   createdAt: Date;
   updatedAt: Date;
@@ -209,6 +212,9 @@ function createSeededStore() {
       id: rafaelId,
       name: "Rafael Silva",
       email: "rafael@notha.com.br",
+      phone: "11998765432",
+      emailVerifiedAt: dateOffset(-90),
+      phoneVerifiedAt: null,
       passwordHash: rafaelPasswordHash,
       createdAt: dateOffset(-90),
       updatedAt: dateOffset(-2),
@@ -217,6 +223,9 @@ function createSeededStore() {
       id: otherBorrowerUserId,
       name: "Marina Costa",
       email: "marina@notha.com.br",
+      phone: null,
+      emailVerifiedAt: dateOffset(-60),
+      phoneVerifiedAt: null,
       passwordHash: rafaelPasswordHash,
       createdAt: dateOffset(-60),
       updatedAt: dateOffset(-1),
@@ -225,6 +234,9 @@ function createSeededStore() {
       id: otherInvestorUserId,
       name: "Lucas Mendes",
       email: "lucas@notha.com.br",
+      phone: null,
+      emailVerifiedAt: dateOffset(-60),
+      phoneVerifiedAt: null,
       passwordHash: rafaelPasswordHash,
       createdAt: dateOffset(-60),
       updatedAt: dateOffset(-1),

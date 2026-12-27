@@ -5,12 +5,20 @@ const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS "users" (
   "id" text PRIMARY KEY NOT NULL,
   "name" text NOT NULL,
-  "email" text NOT NULL,
+  "email" text,
+  "phone" text,
+  "email_verified_at" timestamp,
+  "phone_verified_at" timestamp,
   "password_hash" text NOT NULL,
   "created_at" timestamp DEFAULT now() NOT NULL,
   "updated_at" timestamp DEFAULT now() NOT NULL,
   CONSTRAINT "users_email_unique" UNIQUE("email")
 );
+ALTER TABLE "users" ALTER COLUMN "email" DROP NOT NULL;
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "phone" text;
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "email_verified_at" timestamp;
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "phone_verified_at" timestamp;
+CREATE UNIQUE INDEX IF NOT EXISTS "users_phone_unique_idx" ON "users" ("phone") WHERE "phone" IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS "revoked_tokens" (
   "jti" text PRIMARY KEY NOT NULL,

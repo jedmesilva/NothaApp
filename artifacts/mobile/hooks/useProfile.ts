@@ -1,7 +1,14 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/apiClient';
 
-export type ProfileUser = { id: string; name: string; email: string };
+export type ProfileUser = {
+  id: string;
+  name: string;
+  email: string | null;
+  phone?: string | null;
+  emailVerified?: boolean;
+  phoneVerified?: boolean;
+};
 
 export type UserProfileFields = {
   cpf?: string | null;
@@ -21,7 +28,7 @@ export type ProfileData = {
   profile: UserProfileFields | null;
 };
 
-export type UpdateProfileInput = { name?: string } & UserProfileFields;
+export type UpdateProfileInput = { name?: string; email?: string } & UserProfileFields;
 
 export function useProfile() {
   return useQuery({

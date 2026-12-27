@@ -11,13 +11,23 @@ import { API_BASE, TOKEN_KEY, apiFetch } from '../lib/apiClient';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export type AuthUser = { id: string; name: string; email: string };
+export type AuthUser = {
+  id: string;
+  name: string;
+  email: string | null;
+  phone?: string | null;
+  emailVerified?: boolean;
+  phoneVerified?: boolean;
+};
 
 type AuthContextValue = {
   user: AuthUser | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
+  loginWithPhone: (phone: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
+  registerWithPhone: (name: string, phone: string, password: string) => Promise<void>;
+  refreshUser: () => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -59,6 +69,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     })();
   }, []);
 
+  const refreshUser = useCallback(async () => {
+    try {
+      const me = await apiFetch<AuthUser>('/api/auth/me');
+      setUser(me);
+    } catch {
+      // ignora erro transitório ao atualizar dados do usuário
+    }
+  }, []);
+
   const login = useCallback(async (email: string, password: string) => {
     const { user, token } = await apiFetch<{ user: AuthUser; token: string }>(
       '/api/auth/login',
@@ -68,10 +87,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(user);
   }, []);
 
+  const loginWithPhone = useCallback(async (phone: string, password: string) => {
+    const { user, token } = await apiFetch<{ user: AuthUser; token: string }>(
+      '/api/auth/login',
+      { method: 'POST', body: JSON.stringify({ phone, password }) },
+    );
+    await AsyncStorage.setItem(TOKEN_KEY, token);
+    setUser(user);
+  }, []);
+
   const register = useCallback(async (name: string, email: string, password: string) => {
     const { user, token } = await apiFetch<{ user: AuthUser; token: string }>(
       '/api/auth/register',
       { method: 'POST', body: JSON.stringify({ name, email, password }) },
+    );
+    await AsyncStorage.setItem(TOKEN_KEY, token);
+    setUser(user);
+  }, []);
+
+  const registerWithPhone = useCallback(async (name: string, phone: string, password: string) => {
+    const { user, token } = await apiFetch<{ user: AuthUser; token: string }>(
+      '/api/auth/register',
+      { method: 'POST', body: JSON.stringify({ name, phone, password }) },
     );
     await AsyncStorage.setItem(TOKEN_KEY, token);
     setUser(user);
@@ -89,7 +126,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        loginWithPhone,
+        register,
+        registerWithPhone,
+        refreshUser,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

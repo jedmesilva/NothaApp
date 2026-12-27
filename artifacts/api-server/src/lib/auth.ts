@@ -9,7 +9,8 @@ const TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 export type JwtPayload = {
   jti: string;
   userId: string;
-  email: string;
+  email: string | null;
+  phone?: string | null;
 };
 
 export function signToken(payload: Omit<JwtPayload, "jti">): string {

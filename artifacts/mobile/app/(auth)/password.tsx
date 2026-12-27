@@ -13,9 +13,10 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Eye, EyeOff, Lock, Mail } from 'lucide-react-native';
+import { Eye, EyeOff, Lock, Mail, Phone } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthDraft } from '@/contexts/AuthDraftContext';
+import { formatPhoneBR, normalizePhoneBR } from '@/lib/phone';
 import { AlertBanner, BackButton, ScalePressable } from '@/components/ds';
 import { fonts, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -24,13 +25,14 @@ export default function PasswordScreen() {
   const { colors: C, isDark } = useTheme();
   const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
-  const { login } = useAuth();
-  const { email, password, setEmail, setPassword, resetDraft } = useAuthDraft();
+  const { login, loginWithPhone } = useAuth();
+  const { email, phone, password, authMethod, setEmail, setPassword, resetDraft } = useAuthDraft();
 
   const emailRef = useRef<TextInput>(null);
   const passwordRef = useRef<TextInput>(null);
 
-  const [hasInitialEmail] = useState(() => email.trim().length > 0);
+  const isPhoneFlow = authMethod === 'phone' && normalizePhoneBR(phone).length >= 10;
+  const [hasInitialEmail] = useState(() => !isPhoneFlow && email.trim().length > 0);
   const [emailFocused, setEmailFocused] = useState(false);
   const [passFocused, setPassFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -39,17 +41,40 @@ export default function PasswordScreen() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (hasInitialEmail) {
+      if (isPhoneFlow || hasInitialEmail) {
         passwordRef.current?.focus();
       } else {
         emailRef.current?.focus();
       }
     }, 260);
     return () => clearTimeout(timer);
-  }, [hasInitialEmail]);
+  }, [hasInitialEmail, isPhoneFlow]);
 
   const handleLogin = async () => {
     if (loading) return;
+
+    if (isPhoneFlow) {
+      const digits = normalizePhoneBR(phone);
+      if (!password) {
+        setError('Digite sua senha para entrar.');
+        passwordRef.current?.focus();
+        return;
+      }
+
+      Keyboard.dismiss();
+      setError('');
+      setLoading(true);
+      try {
+        await loginWithPhone(digits, password);
+        resetDraft();
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : 'Não foi possível entrar. Verifique seus dados.';
+        setError(msg);
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
 
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail) {
@@ -83,13 +108,14 @@ export default function PasswordScreen() {
   return (
     <KeyboardAvoidingView
       style={s.kav}
-      behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <ScrollView
         style={s.screen}
         contentContainerStyle={[s.content, { paddingTop: topPad, paddingBottom: botPad }]}
         keyboardShouldPersistTaps="handled"
+        removeClippedSubviews={false}
         showsVerticalScrollIndicator={false}
       >
         <View style={s.col}>
@@ -102,7 +128,20 @@ export default function PasswordScreen() {
             Acesse sua conta com seus dados cadastrados.
           </Text>
 
-          {hasInitialEmail ? (
+          {isPhoneFlow ? (
+            <ScalePressable
+              style={s.emailChip}
+              onPress={() => router.back()}
+              accessibilityRole="button"
+              accessibilityLabel="Trocar telefone"
+            >
+              <Phone size={18} color={C.ink} strokeWidth={2} />
+              <Text style={s.emailChipText} numberOfLines={1}>
+                {formatPhoneBR(phone)}
+              </Text>
+              <Text style={s.changeText}>Trocar</Text>
+            </ScalePressable>
+          ) : hasInitialEmail ? (
             <ScalePressable
               style={s.emailChip}
               onPress={() => router.back()}
@@ -214,7 +253,11 @@ export default function PasswordScreen() {
                 emailRef.current?.blur();
                 passwordRef.current?.blur();
                 Keyboard.dismiss();
-                router.push('/(auth)/forgot-password' as any);
+                router.push(
+                  (isPhoneFlow
+                    ? '/(auth)/forgot-password?channel=phone'
+                    : '/(auth)/forgot-password') as any,
+                );
               }}
               disabled={loading}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}

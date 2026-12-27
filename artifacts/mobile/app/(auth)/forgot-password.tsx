@@ -12,11 +12,12 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { CheckCircle2, KeyRound, Mail, Phone } from 'lucide-react-native';
 import { useAuthDraft } from '@/contexts/AuthDraftContext';
 import { apiFetch } from '@/lib/apiClient';
+import { formatPhoneBR, isValidPhoneBR } from '@/lib/phone';
 import { AlertBanner, BackButton, ScalePressable } from '@/components/ds';
 import { fonts, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -24,31 +25,25 @@ import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 type Channel = 'email' | 'phone';
 type Step = 'request' | 'email_sent' | 'verify_code';
 
-function formatPhoneBR(raw: string): string {
-  const digits = raw.replace(/\D/g, '').slice(0, 11);
-  if (digits.length === 0) return '';
-  if (digits.length <= 2) return `(${digits}`;
-  if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-  if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
-  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
-}
-
 const RESEND_COOLDOWN_SEC = 60;
 
 export default function ForgotPasswordScreen() {
   const { colors: C, isDark } = useTheme();
   const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
-  const { email: draftEmail, setEmail: setDraftEmail } = useAuthDraft();
+  const params = useLocalSearchParams<{ channel?: string }>();
+  const { email: draftEmail, phone: draftPhone, setEmail: setDraftEmail } = useAuthDraft();
 
   const emailRef = useRef<TextInput>(null);
   const phoneRef = useRef<TextInput>(null);
   const codeRef = useRef<TextInput>(null);
 
-  const [channel, setChannel] = useState<Channel>('email');
+  const [channel, setChannel] = useState<Channel>(() =>
+    params.channel === 'phone' ? 'phone' : 'email',
+  );
   const [step, setStep] = useState<Step>('request');
   const [email, setEmail] = useState(() => draftEmail.trim().toLowerCase());
-  const [phone, setPhone] = useState('');
+  const [phone, setPhone] = useState(() => formatPhoneBR(draftPhone));
   const [code, setCode] = useState('');
   const [focused, setFocused] = useState<'email' | 'phone' | 'code' | null>(null);
   const [loading, setLoading] = useState(false);
@@ -90,7 +85,7 @@ export default function ForgotPasswordScreen() {
         return;
       }
       setDraftEmail(trimmedEmail);
-    } else if (phoneDigits.length < 10 || phoneDigits.length > 11) {
+    } else if (!isValidPhoneBR(phoneDigits)) {
       setError('Digite um telefone válido com DDD.');
       phoneRef.current?.focus();
       return;

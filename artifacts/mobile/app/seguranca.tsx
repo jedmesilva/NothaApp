@@ -24,21 +24,33 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
 import { apiFetch } from '@/lib/apiClient';
+import { formatPhoneBR, isValidPhoneBR, normalizePhoneBR } from '@/lib/phone';
 
 export default function SegurancaScreen() {
   const insets = useSafeAreaInsets();
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const { showToast } = useToast();
   const { data: profileData } = useProfile();
   const updateProfile = useUpdateProfile();
 
-  const currentPhone = profileData?.profile?.phone?.trim() || '';
-  const currentEmail = profileData?.user.email ?? user?.email ?? '—';
+  const currentPhone =
+    profileData?.user.phone?.trim() ||
+    profileData?.profile?.phone?.trim() ||
+    user?.phone?.trim() ||
+    '';
+  const currentEmail = profileData?.user.email ?? user?.email ?? '';
+  const emailVerified = Boolean(profileData?.user.emailVerified ?? user?.emailVerified);
+  const phoneVerified = Boolean(profileData?.user.phoneVerified ?? user?.phoneVerified);
 
   // Modal Telefone
   const [phoneModalOpen, setPhoneModalOpen] = useState(false);
   const [phoneDraft, setPhoneDraft] = useState('');
   const [phoneError, setPhoneError] = useState('');
+
+  // Modal E-mail
+  const [emailModalOpen, setEmailModalOpen] = useState(false);
+  const [emailDraft, setEmailDraft] = useState('');
+  const [emailError, setEmailError] = useState('');
 
   // Modal Alterar Senha
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
@@ -52,27 +64,64 @@ export default function SegurancaScreen() {
   const confirmPassRef = useRef<TextInput>(null);
 
   const openPhoneModal = () => {
-    setPhoneDraft(currentPhone);
+    setPhoneDraft(currentPhone ? formatPhoneBR(currentPhone) : '');
     setPhoneError('');
     setPhoneModalOpen(true);
   };
 
   const handleSavePhone = async () => {
     if (updateProfile.isPending) return;
-    const trimmed = phoneDraft.trim();
-    const digits = trimmed.replace(/\D/g, '');
-    if (trimmed && digits.length < 10) {
-      setPhoneError('Informe um telefone válido com DDD.');
+    const digits = normalizePhoneBR(phoneDraft);
+    if (!digits && !currentEmail) {
+      setPhoneError('Adicione um e-mail antes de remover seu telefone.');
+      return;
+    }
+    if (digits && !isValidPhoneBR(digits)) {
+      setPhoneError('Informe um telefone brasileiro válido com DDD.');
       return;
     }
     Keyboard.dismiss();
     setPhoneError('');
     try {
-      await updateProfile.mutateAsync({ phone: trimmed || undefined });
+      await updateProfile.mutateAsync({ phone: digits ? formatPhoneBR(digits) : null });
+      await refreshUser();
       setPhoneModalOpen(false);
-      showToast({ title: 'Telefone atualizado', duration: 3000 });
+      showToast({
+        title: digits ? 'Telefone atualizado' : 'Telefone removido',
+        subtitle: digits ? 'A verificação por SMS estará disponível em breve.' : undefined,
+        duration: 3000,
+      });
     } catch (e: any) {
       setPhoneError(e?.message ?? 'Erro ao salvar telefone.');
+    }
+  };
+
+  const openEmailModal = () => {
+    setEmailDraft(currentEmail);
+    setEmailError('');
+    setEmailModalOpen(true);
+  };
+
+  const handleSaveEmail = async () => {
+    if (updateProfile.isPending) return;
+    const trimmed = emailDraft.trim().toLowerCase();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setEmailError('Informe um e-mail válido.');
+      return;
+    }
+    Keyboard.dismiss();
+    setEmailError('');
+    try {
+      await updateProfile.mutateAsync({ email: trimmed });
+      await refreshUser();
+      setEmailModalOpen(false);
+      showToast({
+        title: 'E-mail atualizado',
+        subtitle: 'A verificação de e-mail estará disponível em breve.',
+        duration: 3000,
+      });
+    } catch (e: any) {
+      setEmailError(e?.message ?? 'Erro ao salvar e-mail.');
     }
   };
 
@@ -123,17 +172,20 @@ export default function SegurancaScreen() {
     {
       id: 'telefone',
       label: 'Telefone',
-      subtitle: currentPhone || 'Não informado',
+      subtitle: currentPhone ? formatPhoneBR(currentPhone) : 'Não informado',
       icon: 'phone',
+      value: currentPhone ? (phoneVerified ? 'Verificado' : 'Não verificado') : undefined,
+      valueTone: currentPhone ? (phoneVerified ? 'success' : 'warning') : 'default',
       onPress: openPhoneModal,
     },
     {
       id: 'email',
       label: 'E-mail',
-      subtitle: currentEmail,
+      subtitle: currentEmail || 'Não informado',
       icon: 'mail',
-      value: 'Principal',
-      showChevron: false,
+      value: currentEmail ? (emailVerified ? 'Verificado' : 'Não verificado') : 'Adicionar',
+      valueTone: currentEmail ? (emailVerified ? 'success' : 'warning') : 'default',
+      onPress: openEmailModal,
     },
     {
       id: 'senha',
@@ -187,15 +239,19 @@ export default function SegurancaScreen() {
       <ModalSheet visible={phoneModalOpen} onClose={() => setPhoneModalOpen(false)}>
         <SectionTitle style={s.sheetTitle}>Telefone</SectionTitle>
         <BodyText style={s.sheetDesc}>
-          Use um número com DDD para contato e recuperação de acesso.
+          Use um número com DDD para entrar na conta e recuperar seu acesso.
+          {currentPhone && !phoneVerified
+            ? ' A confirmação por SMS estará disponível em breve.'
+            : ''}
         </BodyText>
 
         <TextField
           label="Número com DDD"
           placeholder="(11) 99999-0000"
           value={phoneDraft}
-          onChangeText={setPhoneDraft}
+          onChangeText={(t) => setPhoneDraft(formatPhoneBR(t))}
           keyboardType="phone-pad"
+          maxLength={15}
           clearable
           returnKeyType="done"
           onSubmitEditing={handleSavePhone}
@@ -208,6 +264,41 @@ export default function SegurancaScreen() {
         <DarkButton
           label="Salvar telefone"
           onPress={handleSavePhone}
+          loading={updateProfile.isPending}
+          style={s.sheetBtn}
+        />
+      </ModalSheet>
+
+      {/* Sheet: E-mail */}
+      <ModalSheet visible={emailModalOpen} onClose={() => setEmailModalOpen(false)}>
+        <SectionTitle style={s.sheetTitle}>E-mail</SectionTitle>
+        <BodyText style={s.sheetDesc}>
+          Adicione ou atualize seu e-mail para acesso e recuperação de senha.
+          {currentEmail && !emailVerified
+            ? ' A confirmação por e-mail estará disponível em breve.'
+            : ''}
+        </BodyText>
+
+        <TextField
+          label="Endereço de e-mail"
+          placeholder="seu@email.com"
+          value={emailDraft}
+          onChangeText={setEmailDraft}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          clearable
+          returnKeyType="done"
+          onSubmitEditing={handleSaveEmail}
+        />
+
+        {emailError ? (
+          <AlertBanner variant="error" message={emailError} style={s.sheetError} />
+        ) : null}
+
+        <DarkButton
+          label="Salvar e-mail"
+          onPress={handleSaveEmail}
           loading={updateProfile.isPending}
           style={s.sheetBtn}
         />

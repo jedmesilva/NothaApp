@@ -103,7 +103,7 @@ export default function EditarDadosPessoaisScreen() {
               <InlineField
                 label="E-mail"
                 value={email}
-                placeholder="seu@email.com"
+                placeholder="Não informado"
                 readOnly
                 containerStyle={s.rowBorder}
               />

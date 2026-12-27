@@ -36,7 +36,13 @@ export default function PerfilScreen() {
   const { earned, upcoming, earnedCount, totalCount } = useUserBadges();
 
   const displayName = profileData?.user.name ?? user?.name ?? '—';
-  const displayEmail = profileData?.user.email ?? user?.email ?? '—';
+  const displayEmail =
+    profileData?.user.email ??
+    user?.email ??
+    profileData?.user.phone ??
+    profileData?.profile?.phone ??
+    user?.phone ??
+    '—';
   const initials = getInitials(displayName);
 
   return (

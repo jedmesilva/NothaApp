@@ -13,9 +13,10 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react-native';
+import { Eye, EyeOff, Lock, Mail, Phone, User } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthDraft } from '@/contexts/AuthDraftContext';
+import { formatPhoneBR, isValidPhoneBR, normalizePhoneBR } from '@/lib/phone';
 import { AlertBanner, BackButton, ScalePressable } from '@/components/ds';
 import { fonts, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -24,14 +25,16 @@ export default function RegisterScreen() {
   const { colors: C, isDark } = useTheme();
   const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
-  const { register } = useAuth();
-  const { name, email, password, setName, setEmail, setPassword, resetDraft } = useAuthDraft();
+  const { register, registerWithPhone } = useAuth();
+  const { name, email, phone, password, authMethod, setName, setEmail, setPassword, resetDraft } =
+    useAuthDraft();
 
   const nameRef = useRef<TextInput>(null);
   const emailRef = useRef<TextInput>(null);
   const passwordRef = useRef<TextInput>(null);
 
-  const [hasInitialEmail] = useState(() => email.trim().length > 0);
+  const isPhoneFlow = authMethod === 'phone' && isValidPhoneBR(phone);
+  const [hasInitialEmail] = useState(() => !isPhoneFlow && email.trim().length > 0);
   const [focusedField, setFocusedField] = useState<'name' | 'email' | 'password' | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -49,6 +52,33 @@ export default function RegisterScreen() {
 
     const cleanName = name.trim();
     const cleanEmail = email.trim().toLowerCase();
+    const phoneDigits = normalizePhoneBR(phone);
+
+    if (isPhoneFlow) {
+      if (!cleanName || !password) {
+        setError('Preencha todos os campos para criar sua conta.');
+        return;
+      }
+      if (password.length < 8) {
+        setError('A senha deve ter ao menos 8 caracteres.');
+        passwordRef.current?.focus();
+        return;
+      }
+
+      Keyboard.dismiss();
+      setError('');
+      setLoading(true);
+      try {
+        await registerWithPhone(cleanName, phoneDigits, password);
+        resetDraft();
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : 'Erro ao criar conta. Tente novamente.';
+        setError(msg);
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
 
     if (!cleanName || !cleanEmail || !password) {
       setError('Preencha todos os campos para criar sua conta.');
@@ -80,7 +110,7 @@ export default function RegisterScreen() {
   };
 
   const handleSwitchToLogin = () => {
-    if (email.trim()) {
+    if (isPhoneFlow || email.trim()) {
       router.replace('/(auth)/password');
     } else {
       router.replace('/(auth)/login');
@@ -93,13 +123,14 @@ export default function RegisterScreen() {
   return (
     <KeyboardAvoidingView
       style={s.kav}
-      behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <ScrollView
         style={s.screen}
         contentContainerStyle={[s.content, { paddingTop: topPad, paddingBottom: botPad }]}
         keyboardShouldPersistTaps="handled"
+        removeClippedSubviews={false}
         showsVerticalScrollIndicator={false}
       >
         <View style={s.col}>
@@ -109,10 +140,25 @@ export default function RegisterScreen() {
 
           <Text style={s.title}>Crie sua conta</Text>
           <Text style={s.subtitle}>
-            Preencha seus dados para começar na Notha.
+            {isPhoneFlow
+              ? 'Preencha seus dados para começar. Você poderá confirmar seu número e adicionar um e-mail depois.'
+              : 'Preencha seus dados para começar na Notha.'}
           </Text>
 
-          {hasInitialEmail ? (
+          {isPhoneFlow ? (
+            <ScalePressable
+              style={s.emailChip}
+              onPress={() => router.back()}
+              accessibilityRole="button"
+              accessibilityLabel="Trocar telefone"
+            >
+              <Phone size={18} color={C.ink} strokeWidth={2} />
+              <Text style={s.emailChipText} numberOfLines={1}>
+                {formatPhoneBR(phone)}
+              </Text>
+              <Text style={s.changeText}>Trocar</Text>
+            </ScalePressable>
+          ) : hasInitialEmail ? (
             <ScalePressable
               style={s.emailChip}
               onPress={() => router.back()}
@@ -154,7 +200,7 @@ export default function RegisterScreen() {
                 onFocus={() => setFocusedField('name')}
                 onBlur={() => setFocusedField(null)}
                 onSubmitEditing={() => {
-                  if (hasInitialEmail) {
+                  if (isPhoneFlow || hasInitialEmail) {
                     passwordRef.current?.focus();
                   } else {
                     emailRef.current?.focus();
@@ -171,7 +217,7 @@ export default function RegisterScreen() {
             </View>
           </View>
 
-          {!hasInitialEmail ? (
+          {!isPhoneFlow && !hasInitialEmail ? (
             <View style={s.fieldBlock}>
               <Text style={s.label}>E-mail</Text>
               <View

@@ -17,9 +17,11 @@ import { createNotification } from "../lib/notifications.js";
 import { memoryStore } from "../lib/memory-store.js";
 import {
   buildPasswordResetLinks,
+  formatPhoneBR,
   generateResetToken,
   generateSmsOtpCode,
   hashSecret,
+  isValidPhoneBR,
   normalizePhoneBR,
   safeEqualHash,
   sendPasswordResetEmail,
@@ -31,27 +33,67 @@ const router = Router();
 
 const SALT_ROUNDS = 10;
 
-const registerSchema = z.object({
-  name: z.string().trim().min(2, "Nome deve ter ao menos 2 caracteres"),
-  email: z
-    .string()
-    .trim()
-    .email("E-mail inválido")
-    .transform((v) => v.toLowerCase()),
-  password: z.string().min(8, "Senha deve ter ao menos 8 caracteres"),
-});
+function serializeAuthUser(u: {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  emailVerifiedAt: Date | null;
+  phoneVerifiedAt: Date | null;
+}) {
+  return {
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    phone: u.phone ? formatPhoneBR(u.phone) : null,
+    emailVerified: Boolean(u.emailVerifiedAt),
+    phoneVerified: Boolean(u.phoneVerifiedAt),
+  };
+}
 
-const loginSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .email("E-mail inválido")
-    .transform((v) => v.toLowerCase()),
-  password: z.string().min(1, "Senha obrigatória"),
-});
+const phoneInputSchema = z
+  .string()
+  .trim()
+  .transform(normalizePhoneBR)
+  .refine(isValidPhoneBR, "Digite um telefone válido com DDD.");
+
+const registerSchema = z
+  .object({
+    name: z.string().trim().min(2, "Nome deve ter ao menos 2 caracteres"),
+    email: z
+      .string()
+      .trim()
+      .email("E-mail inválido")
+      .transform((v) => v.toLowerCase())
+      .optional(),
+    phone: phoneInputSchema.optional(),
+    password: z.string().min(8, "Senha deve ter ao menos 8 caracteres"),
+  })
+  .refine((data) => Boolean(data.email || data.phone), {
+    message: "Informe um e-mail ou telefone para criar sua conta.",
+  });
+
+const loginSchema = z
+  .object({
+    email: z
+      .string()
+      .trim()
+      .email("E-mail inválido")
+      .transform((v) => v.toLowerCase())
+      .optional(),
+    phone: phoneInputSchema.optional(),
+    password: z.string().min(1, "Senha obrigatória"),
+  })
+  .refine((data) => Boolean(data.email || data.phone), {
+    message: "Informe seu e-mail ou telefone.",
+  });
 
 const checkEmailSchema = z.object({
   email: z.string().trim().email("E-mail inválido"),
+});
+
+const checkPhoneSchema = z.object({
+  phone: phoneInputSchema,
 });
 
 // POST /api/auth/check-email
@@ -65,7 +107,7 @@ router.post("/check-email", async (req, res) => {
   const email = parsed.data.email.toLowerCase();
 
   if (!hasDatabase) {
-    const exists = memoryStore.users.some((u) => u.email.toLowerCase() === email);
+    const exists = memoryStore.users.some((u) => u.email?.toLowerCase() === email);
     res.json({ exists });
     return;
   }
@@ -79,20 +121,47 @@ router.post("/check-email", async (req, res) => {
   res.json({ exists: existing.length > 0 });
 });
 
+// POST /api/auth/check-phone
+router.post("/check-phone", async (req, res) => {
+  const parsed = checkPhoneSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Telefone inválido" });
+    return;
+  }
+
+  const ip = getClientIp(req);
+  const ipLimit = checkRateLimit(`check-phone:ip:${ip}`, 20, RATE_WINDOW_MS);
+  if (!ipLimit.allowed) {
+    res.status(429).json({ error: "Muitas tentativas. Aguarde alguns minutos." });
+    return;
+  }
+
+  const phone = parsed.data.phone;
+  const existing = await findUserByPhone(phone);
+  res.json({ exists: Boolean(existing) });
+});
+
 // POST /api/auth/register
 router.post("/register", async (req, res) => {
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: "Dados inválidos", details: parsed.error.issues });
+    res.status(400).json({
+      error: parsed.error.issues[0]?.message ?? "Dados inválidos",
+      details: parsed.error.issues,
+    });
     return;
   }
 
-  const { name, email, password } = parsed.data;
+  const { name, email = null, phone = null, password } = parsed.data;
+  const formattedPhone = phone ? formatPhoneBR(phone) : null;
 
   if (!hasDatabase) {
-    const existing = memoryStore.users.find((u) => u.email === email);
-    if (existing) {
+    if (email && memoryStore.users.some((u) => u.email?.toLowerCase() === email)) {
       res.status(409).json({ error: "E-mail já cadastrado" });
+      return;
+    }
+    if (phone && (await findUserByPhone(phone))) {
+      res.status(409).json({ error: "Telefone já cadastrado" });
       return;
     }
 
@@ -102,11 +171,22 @@ router.post("/register", async (req, res) => {
       id: crypto.randomUUID(),
       name,
       email,
+      phone,
+      emailVerifiedAt: null,
+      phoneVerifiedAt: null,
       passwordHash,
       createdAt: now,
       updatedAt: now,
     };
     memoryStore.users.push(user);
+
+    if (formattedPhone) {
+      memoryStore.userProfiles.push({
+        userId: user.id,
+        phone: formattedPhone,
+        updatedAt: now,
+      });
+    }
 
     await ensureWallet(user.id);
     memoryStore.borrowerProfiles.push({
@@ -130,28 +210,61 @@ router.post("/register", async (req, res) => {
       route: "/(tabs)",
     });
 
-    const token = signToken({ userId: user.id, email: user.email });
+    const token = signToken({ userId: user.id, email: user.email, phone: user.phone });
     setAuthCookie(res, token);
-    res.status(201).json({ user: { id: user.id, name: user.name, email: user.email }, token });
+    res.status(201).json({ user: serializeAuthUser(user), token });
     return;
   }
 
-  const existing = await db
-    .select({ id: usersTable.id })
-    .from(usersTable)
-    .where(eq(usersTable.email, email))
-    .limit(1);
+  if (email) {
+    const existingEmail = await db
+      .select({ id: usersTable.id })
+      .from(usersTable)
+      .where(eq(usersTable.email, email))
+      .limit(1);
+    if (existingEmail.length > 0) {
+      res.status(409).json({ error: "E-mail já cadastrado" });
+      return;
+    }
+  }
 
-  if (existing.length > 0) {
-    res.status(409).json({ error: "E-mail já cadastrado" });
-    return;
+  if (phone) {
+    const existingPhone = await findUserByPhone(phone);
+    if (existingPhone) {
+      res.status(409).json({ error: "Telefone já cadastrado" });
+      return;
+    }
   }
 
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
   const [user] = await db
     .insert(usersTable)
-    .values({ name, email, passwordHash })
-    .returning({ id: usersTable.id, name: usersTable.name, email: usersTable.email });
+    .values({
+      name,
+      email,
+      phone,
+      emailVerifiedAt: null,
+      phoneVerifiedAt: null,
+      passwordHash,
+    })
+    .returning({
+      id: usersTable.id,
+      name: usersTable.name,
+      email: usersTable.email,
+      phone: usersTable.phone,
+      emailVerifiedAt: usersTable.emailVerifiedAt,
+      phoneVerifiedAt: usersTable.phoneVerifiedAt,
+    });
+
+  if (formattedPhone) {
+    await db
+      .insert(userProfilesTable)
+      .values({ userId: user.id, phone: formattedPhone, updatedAt: new Date() })
+      .onConflictDoUpdate({
+        target: userProfilesTable.userId,
+        set: { phone: formattedPhone, updatedAt: new Date() },
+      });
+  }
 
   await ensureWallet(user.id);
   await createNotification({
@@ -162,50 +275,73 @@ router.post("/register", async (req, res) => {
     route: "/(tabs)",
   });
 
-  const token = signToken({ userId: user.id, email: user.email });
+  const token = signToken({ userId: user.id, email: user.email, phone: user.phone });
   setAuthCookie(res, token);
 
-  res.status(201).json({ user: { id: user.id, name: user.name, email: user.email }, token });
+  res.status(201).json({ user: serializeAuthUser(user), token });
 });
 
 // POST /api/auth/login
 router.post("/login", async (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: "Dados inválidos" });
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Dados inválidos" });
     return;
   }
 
-  const { email, password } = parsed.data;
+  const { email, phone, password } = parsed.data;
+  const wrongMsg = email ? "E-mail ou senha incorretos" : "Telefone ou senha incorretos";
 
   if (!hasDatabase) {
-    const user = memoryStore.users.find((u) => u.email === email);
+    let user = email
+      ? memoryStore.users.find((u) => u.email?.toLowerCase() === email)
+      : undefined;
+
+    if (!user && phone) {
+      const match = await findUserByPhone(phone);
+      if (match) {
+        user = memoryStore.users.find((u) => u.id === match.id);
+      }
+    }
+
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-      res.status(401).json({ error: "E-mail ou senha incorretos" });
+      res.status(401).json({ error: wrongMsg });
       return;
     }
 
-    const token = signToken({ userId: user.id, email: user.email });
+    const token = signToken({ userId: user.id, email: user.email, phone: user.phone });
     setAuthCookie(res, token);
-    res.json({ user: { id: user.id, name: user.name, email: user.email }, token });
+    res.json({ user: serializeAuthUser(user), token });
     return;
   }
 
-  const [user] = await db
-    .select()
-    .from(usersTable)
-    .where(eq(usersTable.email, email))
-    .limit(1);
+  let user: typeof usersTable.$inferSelect | undefined;
+  if (email) {
+    [user] = await db
+      .select()
+      .from(usersTable)
+      .where(eq(usersTable.email, email))
+      .limit(1);
+  } else if (phone) {
+    const match = await findUserByPhone(phone);
+    if (match) {
+      [user] = await db
+        .select()
+        .from(usersTable)
+        .where(eq(usersTable.id, match.id))
+        .limit(1);
+    }
+  }
 
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-    res.status(401).json({ error: "E-mail ou senha incorretos" });
+    res.status(401).json({ error: wrongMsg });
     return;
   }
 
-  const token = signToken({ userId: user.id, email: user.email });
+  const token = signToken({ userId: user.id, email: user.email, phone: user.phone });
   setAuthCookie(res, token);
 
-  res.json({ user: { id: user.id, name: user.name, email: user.email }, token });
+  res.json({ user: serializeAuthUser(user), token });
 });
 
 // POST /api/auth/logout
@@ -241,12 +377,19 @@ router.get("/me", requireAuth, async (req, res) => {
       res.status(404).json({ error: "Usuário não encontrado" });
       return;
     }
-    res.json({ id: user.id, name: user.name, email: user.email });
+    res.json(serializeAuthUser(user));
     return;
   }
 
   const [user] = await db
-    .select({ id: usersTable.id, name: usersTable.name, email: usersTable.email })
+    .select({
+      id: usersTable.id,
+      name: usersTable.name,
+      email: usersTable.email,
+      phone: usersTable.phone,
+      emailVerifiedAt: usersTable.emailVerifiedAt,
+      phoneVerifiedAt: usersTable.phoneVerifiedAt,
+    })
     .from(usersTable)
     .where(eq(usersTable.id, userId))
     .limit(1);
@@ -256,7 +399,7 @@ router.get("/me", requireAuth, async (req, res) => {
     return;
   }
 
-  res.json(user);
+  res.json(serializeAuthUser(user));
 });
 
 const changePasswordSchema = z.object({
@@ -380,9 +523,11 @@ const resetPasswordSchema = z.object({
   newPassword: z.string().min(8, "A nova senha deve ter ao menos 8 caracteres."),
 });
 
-async function findUserByEmail(email: string): Promise<{ id: string; name: string; email: string } | null> {
+async function findUserByEmail(
+  email: string,
+): Promise<{ id: string; name: string; email: string | null } | null> {
   if (!hasDatabase) {
-    const u = memoryStore.users.find((x) => x.email.toLowerCase() === email);
+    const u = memoryStore.users.find((x) => x.email?.toLowerCase() === email);
     return u ? { id: u.id, name: u.name, email: u.email } : null;
   }
   const [u] = await db
@@ -393,8 +538,15 @@ async function findUserByEmail(email: string): Promise<{ id: string; name: strin
   return u ?? null;
 }
 
-async function findUserByPhone(normalizedPhone: string): Promise<{ id: string; name: string; email: string } | null> {
+async function findUserByPhone(
+  normalizedPhone: string,
+): Promise<{ id: string; name: string; email: string | null } | null> {
   if (!hasDatabase) {
+    const direct = memoryStore.users.find(
+      (u) => u.phone && normalizePhoneBR(u.phone) === normalizedPhone,
+    );
+    if (direct) return { id: direct.id, name: direct.name, email: direct.email };
+
     const profile = memoryStore.userProfiles.find(
       (p) => p.phone && normalizePhoneBR(p.phone) === normalizedPhone,
     );
@@ -402,6 +554,13 @@ async function findUserByPhone(normalizedPhone: string): Promise<{ id: string; n
     const u = memoryStore.users.find((x) => x.id === profile.userId);
     return u ? { id: u.id, name: u.name, email: u.email } : null;
   }
+
+  const [direct] = await db
+    .select({ id: usersTable.id, name: usersTable.name, email: usersTable.email })
+    .from(usersTable)
+    .where(eq(usersTable.phone, normalizedPhone))
+    .limit(1);
+  if (direct) return direct;
 
   const rows = await db
     .select({
@@ -518,7 +677,7 @@ router.post("/forgot-password", async (req, res) => {
 
   if (parsed.data.channel === "email") {
     const user = await findUserByEmail(parsed.data.email);
-    if (user) {
+    if (user && user.email) {
       await invalidateOpenTokens(user.id, "email");
       const rawToken = generateResetToken();
       await createResetRecord({
