@@ -211,6 +211,8 @@ export default function PasswordScreen() {
           <View style={s.forgotRow}>
             <ScalePressable
               onPress={() => {
+                emailRef.current?.blur();
+                passwordRef.current?.blur();
                 Keyboard.dismiss();
                 router.push('/(auth)/forgot-password' as any);
               }}

@@ -4,6 +4,7 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -161,13 +162,14 @@ export default function ForgotPasswordScreen() {
   return (
     <KeyboardAvoidingView
       style={s.kav}
-      behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <ScrollView
         style={s.screen}
         contentContainerStyle={[s.content, { paddingTop: topPad, paddingBottom: botPad }]}
         keyboardShouldPersistTaps="handled"
+        removeClippedSubviews={false}
         showsVerticalScrollIndicator={false}
       >
         <View style={s.col}>
@@ -297,20 +299,26 @@ export default function ForgotPasswordScreen() {
 
               {error ? <AlertBanner variant="error" message={error} style={s.errorBanner} /> : null}
 
-              <ScalePressable
-                style={[s.submitBtn, loading && s.submitBtnDisabled]}
-                onPress={() => requestReset(channel)}
-                disabled={loading}
-                accessibilityRole="button"
-              >
-                {loading ? (
-                  <ActivityIndicator size="small" color={C.ctaText} />
-                ) : (
-                  <Text style={s.submitBtnText}>
-                    {channel === 'email' ? 'Enviar link por e-mail' : 'Enviar código por SMS'}
-                  </Text>
-                )}
-              </ScalePressable>
+              <View collapsable={false} style={s.submitWrap}>
+                <Pressable
+                  style={({ pressed }) => [
+                    s.submitBtn,
+                    pressed && !loading && s.btnPressed,
+                    loading && s.submitBtnDisabled,
+                  ]}
+                  onPress={() => requestReset(channel)}
+                  disabled={loading}
+                  accessibilityRole="button"
+                >
+                  {loading ? (
+                    <ActivityIndicator size="small" color={C.ctaText} />
+                  ) : (
+                    <Text style={s.submitBtnText}>
+                      {channel === 'email' ? 'Enviar link por e-mail' : 'Enviar código por SMS'}
+                    </Text>
+                  )}
+                </Pressable>
+              </View>
             </>
           )}
 
@@ -322,30 +330,37 @@ export default function ForgotPasswordScreen() {
               <Text style={s.title}>Confira seu e-mail</Text>
               <Text style={s.subtitle}>
                 Se <Text style={s.strong}>{trimmedEmail}</Text> estiver cadastrado, enviamos um link
-                de redefinição válido por 30 minutos. Ao tocar no link, você poderá criar a nova
-                senha direto no app ou no navegador.
+                de redefinição válido por 30 minutos.
               </Text>
 
               {error ? <AlertBanner variant="error" message={error} style={s.errorBanner} /> : null}
 
-              <ScalePressable
-                style={s.submitBtn}
-                onPress={() => router.replace('/(auth)/password')}
-                accessibilityRole="button"
-              >
-                <Text style={s.submitBtnText}>Voltar para o login</Text>
-              </ScalePressable>
+              <View collapsable={false} style={s.submitWrap}>
+                <Pressable
+                  style={({ pressed }) => [s.submitBtn, pressed && s.btnPressed]}
+                  onPress={() => router.replace('/(auth)/password')}
+                  accessibilityRole="button"
+                >
+                  <Text style={s.submitBtnText}>Voltar para o login</Text>
+                </Pressable>
+              </View>
 
-              <ScalePressable
-                style={[s.secondaryBtn, (cooldown > 0 || loading) && s.submitBtnDisabled]}
-                onPress={() => requestReset('email')}
-                disabled={cooldown > 0 || loading}
-                accessibilityRole="button"
-              >
-                <Text style={s.secondaryBtnText}>
-                  {cooldown > 0 ? `Reenviar link em ${cooldown}s` : 'Reenviar link'}
-                </Text>
-              </ScalePressable>
+              <View collapsable={false} style={s.secondaryWrap}>
+                <Pressable
+                  style={({ pressed }) => [
+                    s.secondaryBtn,
+                    pressed && cooldown === 0 && !loading && s.btnPressed,
+                    (cooldown > 0 || loading) && s.submitBtnDisabled,
+                  ]}
+                  onPress={() => requestReset('email')}
+                  disabled={cooldown > 0 || loading}
+                  accessibilityRole="button"
+                >
+                  <Text style={s.secondaryBtnText}>
+                    {cooldown > 0 ? `Reenviar link em ${cooldown}s` : 'Reenviar link'}
+                  </Text>
+                </Pressable>
+              </View>
             </>
           )}
 
@@ -395,29 +410,41 @@ export default function ForgotPasswordScreen() {
 
               {error ? <AlertBanner variant="error" message={error} style={s.errorBanner} /> : null}
 
-              <ScalePressable
-                style={[s.submitBtn, loading && s.submitBtnDisabled]}
-                onPress={handleVerifyCode}
-                disabled={loading}
-                accessibilityRole="button"
-              >
-                {loading ? (
-                  <ActivityIndicator size="small" color={C.ctaText} />
-                ) : (
-                  <Text style={s.submitBtnText}>Verificar código</Text>
-                )}
-              </ScalePressable>
+              <View collapsable={false} style={s.submitWrap}>
+                <Pressable
+                  style={({ pressed }) => [
+                    s.submitBtn,
+                    pressed && !loading && s.btnPressed,
+                    loading && s.submitBtnDisabled,
+                  ]}
+                  onPress={handleVerifyCode}
+                  disabled={loading}
+                  accessibilityRole="button"
+                >
+                  {loading ? (
+                    <ActivityIndicator size="small" color={C.ctaText} />
+                  ) : (
+                    <Text style={s.submitBtnText}>Verificar código</Text>
+                  )}
+                </Pressable>
+              </View>
 
-              <ScalePressable
-                style={[s.secondaryBtn, (cooldown > 0 || loading) && s.submitBtnDisabled]}
-                onPress={() => requestReset('phone')}
-                disabled={cooldown > 0 || loading}
-                accessibilityRole="button"
-              >
-                <Text style={s.secondaryBtnText}>
-                  {cooldown > 0 ? `Reenviar código em ${cooldown}s` : 'Reenviar código'}
-                </Text>
-              </ScalePressable>
+              <View collapsable={false} style={s.secondaryWrap}>
+                <Pressable
+                  style={({ pressed }) => [
+                    s.secondaryBtn,
+                    pressed && cooldown === 0 && !loading && s.btnPressed,
+                    (cooldown > 0 || loading) && s.submitBtnDisabled,
+                  ]}
+                  onPress={() => requestReset('phone')}
+                  disabled={cooldown > 0 || loading}
+                  accessibilityRole="button"
+                >
+                  <Text style={s.secondaryBtnText}>
+                    {cooldown > 0 ? `Reenviar código em ${cooldown}s` : 'Reenviar código'}
+                  </Text>
+                </Pressable>
+              </View>
             </>
           )}
         </View>
@@ -463,7 +490,7 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
   segment: {
     marginTop: 24,
     padding: 4,
-    borderRadius: 999,
+    borderRadius: 27,
     borderWidth: 1,
     borderColor: C.line,
     backgroundColor: C.card,
@@ -473,7 +500,7 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
   segmentBtn: {
     flex: 1,
     height: 44,
-    borderRadius: 999,
+    borderRadius: 22,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -516,7 +543,7 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     paddingHorizontal: 20,
     borderWidth: 1,
     borderColor: C.line,
-    borderRadius: 999,
+    borderRadius: 30,
     backgroundColor: C.inputBg,
   },
   inputPillFocused: { borderColor: C.focus },
@@ -547,14 +574,17 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     letterSpacing: 6,
   },
   errorBanner: { marginTop: 18 },
-  submitBtn: {
+  submitWrap: {
     marginTop: 26,
+  },
+  submitBtn: {
     height: 60,
-    borderRadius: 999,
+    borderRadius: 30,
     backgroundColor: C.ctaBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  btnPressed: { opacity: 0.86 },
   submitBtnDisabled: { opacity: 0.62 },
   submitBtnText: {
     fontFamily: fonts.semibold,
@@ -562,10 +592,12 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     color: C.ctaText,
     includeFontPadding: false,
   },
-  secondaryBtn: {
+  secondaryWrap: {
     marginTop: 12,
+  },
+  secondaryBtn: {
     height: 54,
-    borderRadius: 999,
+    borderRadius: 27,
     borderWidth: 1,
     borderColor: C.line,
     backgroundColor: C.card,

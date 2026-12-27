@@ -5,6 +5,7 @@ import {
   KeyboardAvoidingView,
   Linking,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -123,13 +124,14 @@ export default function ResetPasswordScreen() {
   return (
     <KeyboardAvoidingView
       style={s.kav}
-      behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <ScrollView
         style={s.screen}
         contentContainerStyle={[s.content, { paddingTop: topPad, paddingBottom: botPad }]}
         keyboardShouldPersistTaps="handled"
+        removeClippedSubviews={false}
         showsVerticalScrollIndicator={false}
       >
         <View style={s.col}>
@@ -274,18 +276,24 @@ export default function ResetPasswordScreen() {
 
               {error ? <AlertBanner variant="error" message={error} style={s.errorBanner} /> : null}
 
-              <ScalePressable
-                style={[s.submitBtn, submitting && s.submitBtnDisabled]}
-                onPress={handleSubmit}
-                disabled={submitting}
-                accessibilityRole="button"
-              >
-                {submitting ? (
-                  <ActivityIndicator size="small" color={C.ctaText} />
-                ) : (
-                  <Text style={s.submitBtnText}>Salvar nova senha</Text>
-                )}
-              </ScalePressable>
+              <View collapsable={false} style={s.submitWrap}>
+                <Pressable
+                  style={({ pressed }) => [
+                    s.submitBtn,
+                    pressed && !submitting && s.btnPressed,
+                    submitting && s.submitBtnDisabled,
+                  ]}
+                  onPress={handleSubmit}
+                  disabled={submitting}
+                  accessibilityRole="button"
+                >
+                  {submitting ? (
+                    <ActivityIndicator size="small" color={C.ctaText} />
+                  ) : (
+                    <Text style={s.submitBtnText}>Salvar nova senha</Text>
+                  )}
+                </Pressable>
+              </View>
             </>
           )}
 
@@ -298,13 +306,15 @@ export default function ResetPasswordScreen() {
               <Text style={s.subtitle}>
                 Sua nova senha foi salva com segurança. Agora você já pode acessar sua conta.
               </Text>
-              <ScalePressable
-                style={s.submitBtn}
-                onPress={() => router.replace((user ? '/(tabs)' : '/(auth)/login') as any)}
-                accessibilityRole="button"
-              >
-                <Text style={s.submitBtnText}>{user ? 'Ir para o início' : 'Ir para o login'}</Text>
-              </ScalePressable>
+              <View collapsable={false} style={s.submitWrap}>
+                <Pressable
+                  style={({ pressed }) => [s.submitBtn, pressed && s.btnPressed]}
+                  onPress={() => router.replace((user ? '/(tabs)' : '/(auth)/login') as any)}
+                  accessibilityRole="button"
+                >
+                  <Text style={s.submitBtnText}>{user ? 'Ir para o início' : 'Ir para o login'}</Text>
+                </Pressable>
+              </View>
             </>
           )}
 
@@ -327,13 +337,15 @@ export default function ResetPasswordScreen() {
                     ? 'Este link já foi usado para alterar a senha. Se precisar trocar novamente, solicite outro.'
                     : 'Não conseguimos validar este link de recuperação. Solicite um novo envio.'}
               </Text>
-              <ScalePressable
-                style={s.submitBtn}
-                onPress={() => router.replace((user ? '/seguranca' : '/(auth)/forgot-password') as any)}
-                accessibilityRole="button"
-              >
-                <Text style={s.submitBtnText}>{user ? 'Ir para segurança' : 'Solicitar novo link'}</Text>
-              </ScalePressable>
+              <View collapsable={false} style={s.submitWrap}>
+                <Pressable
+                  style={({ pressed }) => [s.submitBtn, pressed && s.btnPressed]}
+                  onPress={() => router.replace((user ? '/seguranca' : '/(auth)/forgot-password') as any)}
+                  accessibilityRole="button"
+                >
+                  <Text style={s.submitBtnText}>{user ? 'Ir para segurança' : 'Solicitar novo link'}</Text>
+                </Pressable>
+              </View>
             </>
           )}
         </View>
@@ -374,7 +386,7 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
   appBanner: {
     marginTop: 20,
     height: 52,
-    borderRadius: 999,
+    borderRadius: 26,
     borderWidth: 1,
     borderColor: C.line,
     backgroundColor: C.card,
@@ -413,7 +425,7 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     paddingHorizontal: 20,
     borderWidth: 1,
     borderColor: C.line,
-    borderRadius: 999,
+    borderRadius: 30,
     backgroundColor: C.inputBg,
   },
   inputPillFocused: { borderColor: C.focus },
@@ -446,14 +458,17 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     marginRight: -10,
   },
   errorBanner: { marginTop: 18 },
-  submitBtn: {
+  submitWrap: {
     marginTop: 26,
+  },
+  submitBtn: {
     height: 60,
-    borderRadius: 999,
+    borderRadius: 30,
     backgroundColor: C.ctaBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  btnPressed: { opacity: 0.86 },
   submitBtnDisabled: { opacity: 0.72 },
   submitBtnText: {
     fontFamily: fonts.semibold,
