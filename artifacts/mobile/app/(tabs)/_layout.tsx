@@ -54,6 +54,8 @@ export default function TabLayout() {
     scrollProgress,
     isGestureLocked,
     commitArea,
+    setCreditoTab,
+    openEmprestimos,
     setInvestirTab,
     registerScrollTo,
     registerOpenPanel,
@@ -265,15 +267,29 @@ export default function TabLayout() {
     }
   }, []);
 
-  const handleNavigateFromNotifications = useCallback((targetArea: Area, tab?: InvestirTab) => {
-    if (tab) {
+  const handleNavigateFromNotifications = useCallback((
+    targetArea: Area,
+    tab?: 'inicio' | 'emprestimos' | 'saldo' | InvestirTab,
+    filter?: string,
+  ) => {
+    if (targetArea === 'credito') {
+      if (tab === 'emprestimos') {
+        openEmprestimos(filter);
+        setHasVisitedEmprestimos(true);
+      } else if (tab === 'saldo') {
+        setCreditoTab('saldo');
+        setHasVisitedSaldo(true);
+      } else if (tab === 'inicio') {
+        setCreditoTab('inicio');
+      }
+    } else if (tab === 'carteira' || tab === 'ativos' || tab === 'ofertas') {
       setInvestirTab(tab);
       if (tab === 'ativos') setHasVisitedAtivos(true);
       if (tab === 'ofertas') setHasVisitedOfertas(true);
     }
     goToArea(targetArea, false);
     animateNotifTo(0);
-  }, [setInvestirTab, goToArea, animateNotifTo]);
+  }, [openEmprestimos, setCreditoTab, setInvestirTab, goToArea, animateNotifTo]);
 
   // ── Gesto horizontal unificado (100% Reanimated): Crédito <-> Investimento + bordas Menu/Notificações ──
   const pagerGesture = useMemo(

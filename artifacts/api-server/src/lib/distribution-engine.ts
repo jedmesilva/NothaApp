@@ -62,7 +62,7 @@ export async function runDistribution(loanId: string): Promise<DistributionResul
           kind: "emprestimo",
           title: "Empréstimo em captação",
           description: `Seu pedido ${loan.contractId} de R$ ${formatCentsBRL(loan.amountCents)} foi aprovado e entrou em captação.`,
-          route: "/emprestimos",
+          route: `/emprestimo-detalhe?id=${loan.id}`,
         });
       }
     }
@@ -123,7 +123,7 @@ export async function runDistribution(loanId: string): Promise<DistributionResul
           kind: "oferta",
           title: "Nova oferta de investimento",
           description: `Oferta de até R$ ${formatCentsBRL(offer.maxAmountCents)} no contrato ${loan.contractId} a ${(offer.ratePct / 100).toFixed(2).replace(".", ",")}%.`,
-          route: "/(tabs)/ofertas",
+          route: `/oferta-detalhe?id=${offer.id}`,
         });
       }
       sseManager.emit(offer.investorId, "offer_created", {
@@ -193,7 +193,7 @@ export async function runDistribution(loanId: string): Promise<DistributionResul
         kind: "emprestimo",
         title: "Empréstimo em captação",
         description: `Seu pedido ${loan.contractId} de R$ ${formatCentsBRL(loan.amountCents)} foi aprovado e entrou em captação.`,
-        route: "/emprestimos",
+        route: `/emprestimo-detalhe?id=${loan.id}`,
       });
     }
   }
@@ -284,7 +284,7 @@ export async function runDistribution(loanId: string): Promise<DistributionResul
         kind: "oferta",
         title: "Nova oferta de investimento",
         description: `Oferta de até R$ ${formatCentsBRL(offer.maxAmountCents)} no contrato ${loan.contractId} a ${(offer.ratePct / 100).toFixed(2).replace(".", ",")}%.`,
-        route: "/(tabs)/ofertas",
+        route: `/oferta-detalhe?id=${offer.id}`,
       });
     }
     const delivered = sseManager.emit(offer.investorId, "offer_created", {
@@ -314,7 +314,7 @@ export async function runDistribution(loanId: string): Promise<DistributionResul
             to: token,
             title: "Nova oferta de investimento 💰",
             body: `R$ ${valorR} a ${taxaPct}% ao mês — toque para ver`,
-            data: { type: "offer", offerId: o.id },
+            data: { type: "offer", offerId: o.id, route: `/oferta-detalhe?id=${o.id}` },
             sound: "default" as const,
             channelId: "offers",
           };

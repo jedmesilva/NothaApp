@@ -2,7 +2,6 @@ import React from 'react';
 import {
   View,
   Text,
-  ActivityIndicator,
   StyleSheet,
   Platform,
 } from 'react-native';
@@ -11,7 +10,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { CICLO_META, addDays } from '@/data/loans';
 import { fonts, fontSize, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { ScreenTopBar, FadeScrollView, Timeline } from '@/components/ds';
+import { ScreenTopBar, FadeScrollView, Timeline, TimelineSkeleton } from '@/components/ds';
 import type { TimelineEvent, TimelineSubEvent } from '@/components/ds';
 import { useInvestorPositions, getPosStatus } from '@/hooks/useInvestorPositions';
 
@@ -26,8 +25,11 @@ export default function AtivoAtividadesScreen() {
 
   if (isLoading) {
     return (
-      <View style={[s.screen, { alignItems: 'center', justifyContent: 'center' }]}>
-        <ActivityIndicator color={C.ink} />
+      <View style={[s.screen, { paddingTop: topPad }]}>
+        <ScreenTopBar title="Atividades" onBack={() => router.back()} />
+        <FadeScrollView contentContainerStyle={{ paddingHorizontal: spacing[4], paddingBottom: 48 }}>
+          <TimelineSkeleton rows={5} />
+        </FadeScrollView>
       </View>
     );
   }

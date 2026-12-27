@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  ActivityIndicator,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -37,6 +36,7 @@ import {
   InfoRows,
   GhostButton,
   ScalePressable,
+  DetailScreenSkeleton,
 } from '@/components/ds';
 import { useLoan, mapLoan } from '@/hooks/useLoans';
 
@@ -195,8 +195,11 @@ export default function EmprestimoDetalheScreen() {
 
   if (isLoading || !data) {
     return (
-      <ScreenContainer style={s.loadingWrap}>
-        <ActivityIndicator color={C.ink} />
+      <ScreenContainer>
+        <ScreenTopBar title="Detalhes do empréstimo" onBack={() => router.back()} />
+        <FadeScrollView contentContainerStyle={s.scrollContent}>
+          <DetailScreenSkeleton />
+        </FadeScrollView>
       </ScreenContainer>
     );
   }
@@ -641,10 +644,6 @@ export default function EmprestimoDetalheScreen() {
 }
 
 const makeStyles = (C: AppPalette) => StyleSheet.create({
-  loadingWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   scrollContent: {
     paddingTop: spacing[3],
   },

@@ -4,7 +4,6 @@ import {
   StyleSheet,
   Platform,
   KeyboardAvoidingView,
-  ActivityIndicator,
   TextInput,
   Keyboard,
 } from 'react-native';
@@ -12,12 +11,12 @@ import { router } from 'expo-router';
 import { spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
-  ScreenContainer,
   CollapsingScreen,
   LightCard,
   InlineField,
   AlertBanner,
   DarkButton,
+  FormSkeleton,
 } from '@/components/ds';
 import { useToast } from '@/contexts/ToastContext';
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
@@ -68,9 +67,14 @@ export default function EditarDadosPessoaisScreen() {
 
   if (isLoading) {
     return (
-      <ScreenContainer style={s.centered}>
-        <ActivityIndicator size="large" color={C.ink} />
-      </ScreenContainer>
+      <CollapsingScreen
+        title="Dados pessoais"
+        subtitle="Mantenha suas informações cadastrais atualizadas"
+        onBack={() => router.back()}
+        scrollContentStyle={s.scrollContent}
+      >
+        <FormSkeleton rows={4} />
+      </CollapsingScreen>
     );
   }
 

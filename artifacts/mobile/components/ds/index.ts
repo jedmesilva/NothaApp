@@ -47,3 +47,16 @@ export { MenuGroupCard } from './MenuList';
 export type { MenuListItem } from './MenuList';
 export { ScalePressable } from './ScalePressable';
 export type { ScalePressableProps } from './ScalePressable';
+export {
+  Skeleton,
+  HeroLimitSkeleton,
+  LoanCardSkeleton,
+  PositionCardSkeleton,
+  ExtratoSkeleton,
+  NotificationListSkeleton,
+  DetailScreenSkeleton,
+  CarteiraSkeleton,
+  TimelineSkeleton,
+  FormSkeleton,
+} from './Skeleton';
+export type { SkeletonProps } from './Skeleton';

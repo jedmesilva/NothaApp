@@ -9,6 +9,7 @@ import {
   loansTable,
   loanInstallmentsTable,
   fundingOrderOffersTable,
+  positionsTable,
   walletsTable,
   walletTransactionsTable,
   type NotificationKind,
@@ -117,7 +118,7 @@ export async function seedNotificationsFromExistingDb(): Promise<boolean> {
         kind: "emprestimo",
         title: "Solicitação em análise",
         description: `Seu pedido ${loan.contractId} de R$ ${formatCentsBRL(loan.amountCents)} está em análise.`,
-        route: "/emprestimos",
+        route: `/emprestimo-detalhe?id=${loan.id}`,
         readAt: null,
         createdAt: loan.createdAt,
       });
@@ -127,7 +128,7 @@ export async function seedNotificationsFromExistingDb(): Promise<boolean> {
         kind: "emprestimo",
         title: "Empréstimo em captação",
         description: `Seu pedido ${loan.contractId} de R$ ${formatCentsBRL(loan.amountCents)} está captando recursos.`,
-        route: "/emprestimos",
+        route: `/emprestimo-detalhe?id=${loan.id}`,
         readAt: null,
         createdAt: loan.updatedAt ?? loan.createdAt,
       });
@@ -137,7 +138,7 @@ export async function seedNotificationsFromExistingDb(): Promise<boolean> {
         kind: "emprestimo",
         title: "Empréstimo concedido",
         description: `Seu contrato ${loan.contractId} de R$ ${formatCentsBRL(loan.amountCents)} está ativo.`,
-        route: "/emprestimos",
+        route: `/emprestimo-detalhe?id=${loan.id}`,
         readAt: loan.grantedAt ?? loan.updatedAt,
         createdAt: loan.grantedAt ?? loan.createdAt,
       });
@@ -162,7 +163,7 @@ export async function seedNotificationsFromExistingDb(): Promise<boolean> {
             kind: "vencimento",
             title: "Parcela em atraso",
             description: `A parcela nº ${inst.installmentNumber} de R$ ${formatCentsBRL(inst.amountCents)} (${loan.contractId}) precisa de atenção.`,
-            route: "/emprestimos",
+            route: `/emprestimo-detalhe?id=${loan.id}`,
             readAt: null,
             createdAt: inst.createdAt,
           });
@@ -184,7 +185,7 @@ export async function seedNotificationsFromExistingDb(): Promise<boolean> {
           kind: "vencimento",
           title: "Próxima parcela em aberto",
           description: `Parcela nº ${inst.installmentNumber} de R$ ${formatCentsBRL(inst.amountCents)} (${loan.contractId}) prevista para ${inst.dueDate.split("-").reverse().join("/")}.`,
-          route: "/emprestimos",
+          route: `/emprestimo-detalhe?id=${loan.id}`,
           readAt: null,
           createdAt: new Date(),
         });
@@ -207,7 +208,7 @@ export async function seedNotificationsFromExistingDb(): Promise<boolean> {
       kind: "oferta",
       title: "Nova oferta de investimento",
       description: `Oferta de até R$ ${formatCentsBRL(offer.maxAmountCents)} no contrato ${loan.contractId} a ${(offer.ratePct / 100).toFixed(2).replace(".", ",")}%.`,
-      route: "/(tabs)/ofertas",
+      route: `/oferta-detalhe?id=${offer.id}`,
       readAt: null,
       createdAt: offer.sentAt,
     });
@@ -263,3 +264,74 @@ export async function seedNotificationsFromExistingDb(): Promise<boolean> {
 
   return rows.length > 0;
 }
+
+/**
+ * Atualiza notificações antigas já persistidas no banco que ainda usam rotas
+ * estáticas ("/emprestimos", "/(tabs)/ofertas", "/(tabs)/carteira") para rotas
+ * dinâmicas exatas sempre que o contrato (`EMP-...`) aparecer na descrição.
+ */
+export async function migrateLegacyNotificationRoutes(): Promise<number> {
+  if (!hasDatabase) return 0;
+
+  const legacyRows = await db
+    .select()
+    .from(notificationsTable)
+    .where(inArray(notificationsTable.route, ["/emprestimos", "/(tabs)/ofertas", "/(tabs)/carteira"]));
+
+  if (legacyRows.length === 0) return 0;
+
+  const [loans, offers, positions, investors] = await Promise.all([
+    db.select({ id: loansTable.id, contractId: loansTable.contractId }).from(loansTable),
+    db
+      .select({
+        id: fundingOrderOffersTable.id,
+        loanId: fundingOrderOffersTable.loanId,
+        investorId: fundingOrderOffersTable.investorId,
+      })
+      .from(fundingOrderOffersTable),
+    db
+      .select({
+        id: positionsTable.id,
+        loanId: positionsTable.loanId,
+        investorId: positionsTable.investorId,
+      })
+      .from(positionsTable),
+    db.select({ id: investorProfilesTable.id, userId: investorProfilesTable.userId }).from(investorProfilesTable),
+  ]);
+
+  const loanIdByContract = new Map(loans.map((l) => [l.contractId, l.id]));
+  const investorIdByUser = new Map(investors.map((inv) => [inv.userId, inv.id]));
+  const offerByKey = new Map(offers.map((o) => [`${o.investorId}:${o.loanId}`, o.id]));
+  const posByKey = new Map(positions.map((p) => [`${p.investorId}:${p.loanId}`, p.id]));
+
+  let updatedCount = 0;
+
+  for (const row of legacyRows) {
+    const match = row.description.match(/EMP-\d{4}-\d+/);
+    const loanId = match ? loanIdByContract.get(match[0]) : undefined;
+    let nextRoute: string | null = null;
+
+    if (row.route === "/emprestimos") {
+      if (loanId) nextRoute = `/emprestimo-detalhe?id=${loanId}`;
+    } else if (row.route === "/(tabs)/ofertas" && loanId) {
+      const investorId = investorIdByUser.get(row.userId);
+      const offerId = investorId ? offerByKey.get(`${investorId}:${loanId}`) : undefined;
+      if (offerId) nextRoute = `/oferta-detalhe?id=${offerId}`;
+    } else if (row.route === "/(tabs)/carteira" && loanId) {
+      const investorId = investorIdByUser.get(row.userId);
+      const posId = investorId ? posByKey.get(`${investorId}:${loanId}`) : undefined;
+      if (posId) nextRoute = `/ativo-detalhe?id=${posId}`;
+    }
+
+    if (nextRoute && nextRoute !== row.route) {
+      await db
+        .update(notificationsTable)
+        .set({ route: nextRoute })
+        .where(eq(notificationsTable.id, row.id));
+      updatedCount += 1;
+    }
+  }
+
+  return updatedCount;
+}
+

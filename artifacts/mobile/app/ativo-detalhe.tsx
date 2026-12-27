@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  ActivityIndicator,
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,7 +17,7 @@ import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
   BackButton, FadeScrollView, StatusBadge, PoolBar, PoolLegend, DetailGrid,
   InstallmentBadge, AlertBanner, GhostButton,
-  Eyebrow, DetailLabel, ScreenTitle, SectionTitle, ScalePressable,
+  Eyebrow, DetailLabel, ScreenTitle, SectionTitle, ScalePressable, DetailScreenSkeleton,
 } from '@/components/ds';
 import { PaymentProgress } from '@/components/PaymentProgress';
 import { OfferPaymentHint } from '@/components/OfferPaymentHint';
@@ -115,8 +114,14 @@ export default function AtivoDetalheScreen() {
   // ── Loading ───────────────────────────────────────────────────────────────
   if (isLoading) {
     return (
-      <View style={[s.screen, { alignItems: 'center', justifyContent: 'center' }]}>
-        <ActivityIndicator color={C.ink} />
+      <View style={[s.screen, { paddingTop: topPad }]}>
+        <View style={s.header}>
+          <BackButton onPress={() => router.back()} />
+          <ScreenTitle>Detalhes do ativo</ScreenTitle>
+        </View>
+        <FadeScrollView contentContainerStyle={{ paddingHorizontal: spacing[4], paddingBottom: 48 }}>
+          <DetailScreenSkeleton />
+        </FadeScrollView>
       </View>
     );
   }

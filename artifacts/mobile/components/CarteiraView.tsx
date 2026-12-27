@@ -15,7 +15,7 @@ import Svg, { Path, Circle, Defs, LinearGradient as SvgLinearGradient, Stop } fr
 import { formatBRL } from '@/data/loans';
 import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { DarkCard, LightCard, ThinBar, Chip, SectionTitle, Eyebrow, BigValue, ScalePressable } from '@/components/ds';
+import { DarkCard, LightCard, ThinBar, Chip, SectionTitle, Eyebrow, BigValue, ScalePressable, CarteiraSkeleton, Skeleton } from '@/components/ds';
 import { useAuth } from '@/contexts/AuthContext';
 import { useArea, useTabContentInsets } from '@/contexts/AreaContext';
 import { useInvestorPositions } from '@/hooks/useInvestorPositions';
@@ -212,8 +212,19 @@ export default function CarteiraView() {
 
   if (profileLoading) {
     return (
-      <View style={g.center}>
-        <ActivityIndicator size="large" color={C.ink} />
+      <View style={s.screen}>
+        <ScrollView
+          style={s.scroll}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[
+            s.scrollContent,
+            { paddingTop: contentTopInset, paddingBottom: contentBottomInset },
+          ]}
+        >
+          <View style={s.innerContainer}>
+            <CarteiraSkeleton />
+          </View>
+        </ScrollView>
       </View>
     );
   }
@@ -349,7 +360,13 @@ export default function CarteiraView() {
               )}
 
               {cashflowLoading ? (
-                <ActivityIndicator size="small" color={C.ink} style={{ paddingVertical: 32 }} />
+                <View style={{ paddingTop: 4, gap: 12 }}>
+                  <View style={{ gap: 6 }}>
+                    <Skeleton width="42%" height={28} radius={radii.sm} />
+                    <Skeleton width="62%" height={14} radius={radii.full} />
+                  </View>
+                  <Skeleton width="100%" height={140} radius={radii.md} />
+                </View>
               ) : xirrRate !== null || valores.length > 0 ? (
                 <>
                   <View style={{ marginBottom: 16 }}>

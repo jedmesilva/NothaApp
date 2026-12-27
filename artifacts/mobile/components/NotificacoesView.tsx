@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
-  ActivityIndicator,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,8 +23,14 @@ import {
   CollapsingScreen,
   Chip,
   ScalePressable,
+  NotificationListSkeleton,
 } from '@/components/ds';
 import { useToast } from '@/contexts/ToastContext';
+import { useOptionalArea } from '@/contexts/AreaContext';
+import {
+  navigateFromNotificationRoute,
+  type NotificationTab,
+} from '@/lib/notificationRoute';
 import {
   useNotifications,
   useMarkNotificationRead,
@@ -173,7 +178,7 @@ function NotifItem({
 
 export interface NotificacoesViewProps {
   onBack?: () => void;
-  onNavigateTab?: (area: 'credito' | 'investir', tab?: 'carteira' | 'ofertas') => void;
+  onNavigateTab?: (area: 'credito' | 'investir', tab?: NotificationTab, filter?: string) => void;
 }
 
 export default function NotificacoesView({ onBack, onNavigateTab }: NotificacoesViewProps) {
@@ -181,6 +186,7 @@ export default function NotificacoesView({ onBack, onNavigateTab }: Notificacoes
   const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const { showToast } = useToast();
+  const areaCtx = useOptionalArea();
 
   const { data, isLoading, isError, refetch } = useNotifications();
   const markRead = useMarkNotificationRead();
@@ -219,22 +225,10 @@ export default function NotificacoesView({ onBack, onNavigateTab }: Notificacoes
     if (!item.lida) {
       markRead.mutate(item.id);
     }
-    if (!item.rota) return;
-    if (onNavigateTab) {
-      if (item.rota === '/(tabs)') {
-        onNavigateTab('credito');
-        return;
-      }
-      if (item.rota === '/(tabs)/ofertas') {
-        onNavigateTab('investir', 'ofertas');
-        return;
-      }
-      if (item.rota === '/(tabs)/carteira') {
-        onNavigateTab('investir', 'carteira');
-        return;
-      }
-    }
-    router.push(item.rota as any);
+    navigateFromNotificationRoute(item.rota, {
+      onNavigateTab,
+      fallbackArea: areaCtx,
+    });
   };
 
   return (
@@ -277,9 +271,7 @@ export default function NotificacoesView({ onBack, onNavigateTab }: Notificacoes
         </View>
 
         {isLoading ? (
-          <View style={s.empty}>
-            <ActivityIndicator color={C.ink} />
-          </View>
+          <NotificationListSkeleton rows={5} />
         ) : isError ? (
           <View style={s.empty}>
             <View style={s.emptyIcon}>

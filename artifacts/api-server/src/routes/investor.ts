@@ -449,8 +449,9 @@ router.post("/offers/:id/respond", requireAuth, async (req, res) => {
     offer.acceptedAmountCents = action === "accepted" ? acceptedAmountCents : null;
 
     if (action === "accepted") {
+      const positionId = crypto.randomUUID();
       memoryStore.positions.push({
-        id: crypto.randomUUID(),
+        id: positionId,
         fundingOrderOfferId: offer.id,
         parentPositionId: null,
         loanId: offer.loanId,
@@ -470,7 +471,7 @@ router.post("/offers/:id/respond", requireAuth, async (req, res) => {
         kind: "oferta",
         title: "Investimento reservado",
         description: `Sua participação de R$ ${formatCentsBRL(acceptedAmountCents)}${loan ? ` em ${loan.contractId}` : ""} foi confirmada.`,
-        route: "/(tabs)/carteira",
+        route: `/ativo-detalhe?id=${positionId}`,
       });
     }
 
@@ -524,16 +525,19 @@ router.post("/offers/:id/respond", requireAuth, async (req, res) => {
   // Múltiplas posições por (investorId, loanId) são esperadas e corretas —
   // sem upsert, sem consolidação.
   if (action === "accepted") {
-    await db.insert(positionsTable).values({
-      fundingOrderOfferId:    offer.id,
-      loanId:                 offer.loanId,
-      investorId:             offer.investorId,
-      principalBalanceCents:  acceptedAmountCents,
-      originalPrincipalCents: acceptedAmountCents,
-      totalReturnedCents:     0,
-      ratePct:                offer.ratePct,
-      status:                 "reserved",
-    });
+    const [createdPosition] = await db
+      .insert(positionsTable)
+      .values({
+        fundingOrderOfferId:    offer.id,
+        loanId:                 offer.loanId,
+        investorId:             offer.investorId,
+        principalBalanceCents:  acceptedAmountCents,
+        originalPrincipalCents: acceptedAmountCents,
+        totalReturnedCents:     0,
+        ratePct:                offer.ratePct,
+        status:                 "reserved",
+      })
+      .returning({ id: positionsTable.id });
 
     const [loan] = await db
       .select({ contractId: loansTable.contractId })
@@ -546,7 +550,7 @@ router.post("/offers/:id/respond", requireAuth, async (req, res) => {
       kind: "oferta",
       title: "Investimento reservado",
       description: `Sua participação de R$ ${formatCentsBRL(acceptedAmountCents)}${loan ? ` em ${loan.contractId}` : ""} foi confirmada.`,
-      route: "/(tabs)/carteira",
+      route: `/ativo-detalhe?id=${createdPosition.id}`,
     });
   }
 

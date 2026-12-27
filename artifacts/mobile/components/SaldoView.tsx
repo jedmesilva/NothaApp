@@ -4,13 +4,12 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  ActivityIndicator,
 } from 'react-native';
 import { ArrowDown, ArrowUp, Plus } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { ActionRow, SectionTitle, Eyebrow } from '@/components/ds';
+import { ActionRow, SectionTitle, Eyebrow, Skeleton, ExtratoSkeleton } from '@/components/ds';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useWallet, TRANSACTION_LABELS, type WalletTransaction } from '@/hooks/useWallet';
 import { useTabContentInsets } from '@/contexts/AreaContext';
@@ -52,7 +51,7 @@ export default function SaldoView() {
         <View style={s.heroCard}>
           <Eyebrow context="dark">Disponível</Eyebrow>
           {isLoading ? (
-            <ActivityIndicator color="#fff" style={{ marginVertical: 12 }} />
+            <Skeleton tone="dark" width="58%" height={42} radius={radii.sm} style={{ marginVertical: 4 }} />
           ) : (
             <Text style={s.bigValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
               R$ {formatBRL(balanceCents)}
@@ -68,9 +67,7 @@ export default function SaldoView() {
         <View style={s.extratoCard}>
           <SectionTitle style={{ marginBottom: spacing[4] }}>Extrato</SectionTitle>
 
-          {isLoading && (
-            <ActivityIndicator color={C.inkFaint} style={{ paddingVertical: 24 }} />
-          )}
+          {isLoading && <ExtratoSkeleton rows={4} />}
 
           {isError && (
             <Text style={s.emptyText}>Não foi possível carregar o extrato.</Text>

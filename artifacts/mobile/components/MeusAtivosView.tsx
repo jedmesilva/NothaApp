@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  ActivityIndicator,
   StyleSheet,
 } from 'react-native';
 import { router } from 'expo-router';
@@ -22,6 +21,7 @@ import {
   DetailLabel,
   ScreenTitle,
   ScalePressable,
+  PositionCardSkeleton,
   type LoanStatus,
 } from '@/components/ds';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -133,7 +133,10 @@ export default function MeusAtivosView() {
 
           <View style={s.cardsList}>
             {isLoading && (
-              <ActivityIndicator color={C.ink} style={{ paddingVertical: 60 }} />
+              <>
+                <PositionCardSkeleton />
+                <PositionCardSkeleton />
+              </>
             )}
 
             {!isLoading && filtered.length === 0 && (

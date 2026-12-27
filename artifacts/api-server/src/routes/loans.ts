@@ -102,7 +102,7 @@ router.post("/", requireAuth, async (req, res) => {
       kind: "emprestimo",
       title: "Solicitação enviada",
       description: `Seu pedido ${loan.contractId} de R$ ${formatCentsBRL(amountCents)} foi recebido e está em análise.`,
-      route: "/emprestimos",
+      route: `/emprestimo-detalhe?id=${loan.id}`,
       createdAt: now,
     });
 
@@ -177,7 +177,7 @@ router.post("/", requireAuth, async (req, res) => {
           kind: "emprestimo",
           title: "Solicitação enviada",
           description: `Seu pedido ${loan.contractId} de R$ ${formatCentsBRL(amountCents)} foi recebido e está em análise.`,
-          route: "/emprestimos",
+          route: `/emprestimo-detalhe?id=${loan.id}`,
         },
         tx,
       );

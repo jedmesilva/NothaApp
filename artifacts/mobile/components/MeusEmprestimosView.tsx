@@ -3,13 +3,12 @@ import {
   View,
   Text,
   ScrollView,
-  ActivityIndicator,
   StyleSheet,
 } from 'react-native';
 import { SlidersHorizontal, X } from 'lucide-react-native';
 import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { Chip, ModalSheet, ScalePressable } from '@/components/ds';
+import { Chip, ModalSheet, ScalePressable, LoanCardSkeleton } from '@/components/ds';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { LoanCard } from '@/components/LoanCard';
 import { SearchBar } from '@/components/SearchBar';
@@ -128,7 +127,10 @@ export default function MeusEmprestimosView() {
 
           <View style={st.cardsList}>
             {isLoading && (
-              <ActivityIndicator color={C.ink} style={{ paddingVertical: 60 }} />
+              <View style={st.groupCards}>
+                <LoanCardSkeleton />
+                <LoanCardSkeleton />
+              </View>
             )}
 
             {!isLoading && filtered.length === 0 && (

@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  ActivityIndicator,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,6 +24,7 @@ import {
   BigValue,
   SectionTitle,
   ContaCard,
+  HeroLimitSkeleton,
 } from '@/components/ds';
 import { ResumoEmprestimos } from '@/components/ResumoEmprestimos';
 import { LoanCard } from '@/components/LoanCard';
@@ -118,7 +118,7 @@ export default function CreditoHome() {
         {/* Limite disponível */}
         <DarkCard>
           {borrowerLoading ? (
-            <ActivityIndicator color="#fff" style={{ marginVertical: 32 }} />
+            <HeroLimitSkeleton />
           ) : limiteTotal <= 0 ? (
             <>
               <Eyebrow context="dark">Limite</Eyebrow>

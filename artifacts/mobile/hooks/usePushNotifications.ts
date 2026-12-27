@@ -13,8 +13,27 @@ import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
 import { Platform } from 'react-native';
 import { apiFetch } from '@/lib/apiClient';
+import { useOptionalArea } from '@/contexts/AreaContext';
+import { navigateFromNotificationRoute } from '@/lib/notificationRoute';
+
+function extractPushRoute(data: Record<string, unknown> | undefined): string | null {
+  if (!data) return null;
+  if (typeof data.route === 'string' && data.route.length > 0) return data.route;
+  if (data.type === 'offer' && typeof data.offerId === 'string') {
+    return `/oferta-detalhe?id=${data.offerId}`;
+  }
+  if (typeof data.loanId === 'string') {
+    return `/emprestimo-detalhe?id=${data.loanId}`;
+  }
+  if (typeof data.positionId === 'string') {
+    return `/ativo-detalhe?id=${data.positionId}`;
+  }
+  return null;
+}
 
 export function usePushNotifications(isAuthenticated: boolean) {
+  const areaCtx = useOptionalArea();
+
   useEffect(() => {
     if (!isAuthenticated) return;
     // Push Notifications só funcionam em dispositivos físicos
@@ -36,6 +55,23 @@ export function usePushNotifications(isAuthenticated: boolean) {
       // Ambiente sem suporte a push — não faz nada
       return;
     }
+
+    const handleResponse = (response: Notifications.NotificationResponse | null) => {
+      if (!response) return;
+      const data = response.notification.request.content.data as Record<string, unknown> | undefined;
+      const route = extractPushRoute(data);
+      if (route) {
+        navigateFromNotificationRoute(route, { fallbackArea: areaCtx });
+      }
+    };
+
+    const sub = Notifications.addNotificationResponseReceivedListener(handleResponse);
+
+    Notifications.getLastNotificationResponseAsync()
+      .then((last) => {
+        if (last) handleResponse(last);
+      })
+      .catch(() => {});
 
     (async () => {
       // Canal Android (obrigatório para Android 8+)
@@ -84,5 +120,9 @@ export function usePushNotifications(isAuthenticated: boolean) {
         console.warn('[push] Falha ao registrar token:', err);
       }
     })();
-  }, [isAuthenticated]);
+
+    return () => {
+      sub.remove();
+    };
+  }, [isAuthenticated, areaCtx]);
 }
