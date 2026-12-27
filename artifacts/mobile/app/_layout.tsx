@@ -195,8 +195,6 @@ function RootLayoutNav({ fontsReady }: { fontsReady: boolean }) {
                     ...fromRightOptions,
                   }}
                 >
-                  <Stack.Screen name="reset-password" options={{ headerShown: false, ...fromRightOptions }} />
-
                   <Stack.Protected guard={!user}>
                     <Stack.Screen name="(auth)" options={{ headerShown: false, ...fadeOptions }} />
                   </Stack.Protected>
@@ -236,6 +234,9 @@ function RootLayoutNav({ fontsReady }: { fontsReady: boolean }) {
                     {/* Comprovante final: transição suave */}
                     <Stack.Screen name="saque-comprovante"     options={{ headerShown: false, ...fadeOptions }} />
                   </Stack.Protected>
+
+                  {/* Redefinição de senha acessível via link/SMS estando logado ou não */}
+                  <Stack.Screen name="reset-password"        options={{ headerShown: false, ...fromRightOptions }} />
                 </Stack>
               </ThemeProvider>
 
