@@ -131,8 +131,6 @@ export function LoanCard({ loan }: Props) {
   const cicloDias = CICLO_DIAS[loan.ciclo] ?? 30;
   const totalAPagar = Math.round(loan.valor * (1 + loan.taxaJurosTotal / 100) * 100) / 100;
   const valorParcela = loan.parcelasTotal > 0 ? totalAPagar / loan.parcelasTotal : 0;
-  const taxaPct = loan.valor > 0 ? ((totalAPagar - loan.valor) / loan.valor) * 100 : loan.taxaJurosTotal;
-  const taxaStr = taxaPct.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 
   const jaConcedido =
     loan.status !== 'analise' && loan.status !== 'captacao' && loan.status !== 'cancelado';
@@ -312,11 +310,6 @@ export function LoanCard({ loan }: Props) {
         <Text style={st.installmentValue}>{brl(valorParcela)}</Text>
       </Text>
 
-      {/* Total e taxa no período */}
-      <Text style={st.totalLine}>
-        Total {brl(totalAPagar)} ({taxaStr}% no período)
-      </Text>
-
       {/* Barra de progresso */}
       {showProgress && (
         <>
@@ -452,14 +445,6 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     fontFamily: fonts.bold,
     color: C.ink,
     fontVariant: ['tabular-nums'],
-  },
-  totalLine: {
-    fontFamily: fonts.regular,
-    fontSize: fontSize.base,
-    lineHeight: 21,
-    color: C.inkSoft,
-    marginTop: 2,
-    includeFontPadding: false,
   },
   track: {
     flexDirection: 'row',
