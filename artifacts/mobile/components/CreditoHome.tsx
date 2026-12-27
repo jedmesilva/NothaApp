@@ -48,7 +48,7 @@ export default function CreditoHome() {
   const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
-  const { setCreditoTab } = useArea();
+  const { setCreditoTab, openEmprestimos } = useArea();
   const { contentTopInset, contentBottomInset } = useTabContentInsets();
   const { data: walletData, isLoading: walletLoading } = useWallet();
   const { data: borrowerData, isLoading: borrowerLoading } = useBorrowerProfile();
@@ -89,11 +89,11 @@ export default function CreditoHome() {
 
   const handleVerAnalise = () => {
     if (pendingLoans.length > 0 && reviewLoans.length === pendingLoans.length) {
-      router.push({ pathname: '/emprestimos', params: { filter: 'analise' } });
+      openEmprestimos('analise');
     } else if (pendingLoans.length > 0 && fundingLoans.length === pendingLoans.length) {
-      router.push({ pathname: '/emprestimos', params: { filter: 'captacao' } });
+      openEmprestimos('captacao');
     } else {
-      router.push('/emprestimos' as any);
+      openEmprestimos('todos');
     }
   };
 

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -14,7 +14,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { LoanCard } from '@/components/LoanCard';
 import { SearchBar } from '@/components/SearchBar';
 import { useLoans } from '@/hooks/useLoans';
-import { useTabContentInsets } from '@/contexts/AreaContext';
+import { useArea, useTabContentInsets } from '@/contexts/AreaContext';
 import type { Emprestimo } from '@/data/loans';
 
 const FILTERS = [
@@ -63,10 +63,19 @@ export default function MeusEmprestimosView() {
   const { colors: C } = useTheme();
   const st = useThemedStyles(makeStyles);
   const { contentTopInset, contentBottomInset } = useTabContentInsets();
+  const { emprestimosFilter, setEmprestimosFilter } = useArea();
   const [busca, setBusca]               = useState('');
   const [activeFilter, setActiveFilter] = useState('todos');
   const [draftFilter, setDraftFilter]   = useState('todos');
   const [modalOpen, setModalOpen]       = useState(false);
+
+  useEffect(() => {
+    if (!emprestimosFilter) return;
+    const valid = FILTERS.some((f) => f.key === emprestimosFilter) ? emprestimosFilter : 'todos';
+    setActiveFilter(valid);
+    setDraftFilter(valid);
+    setEmprestimosFilter(null);
+  }, [emprestimosFilter, setEmprestimosFilter]);
 
   const { data: rawLoans, isLoading } = useLoans();
   const total = rawLoans?.length ?? 0;

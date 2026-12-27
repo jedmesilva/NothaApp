@@ -37,6 +37,7 @@ interface AreaContextValue {
   area: Area;
   creditoTab: CreditoTab;
   investirTab: InvestirTab;
+  emprestimosFilter: string | null;
   /** Progresso contínuo do pager horizontal: 0 = Crédito, 1 = Investir */
   scrollProgress: SharedValue<number>;
   /** Bloqueia gestos horizontais do pager enquanto um slider interno está sendo arrastado */
@@ -47,6 +48,10 @@ interface AreaContextValue {
   commitArea: (area: Area) => void;
   /** Alterna a aba ativa dentro da área Crédito (Início, Meus empréstimos ou Saldo) */
   setCreditoTab: (tab: CreditoTab) => void;
+  /** Define/limpa um filtro pendente para a aba Meus empréstimos */
+  setEmprestimosFilter: (filter: string | null) => void;
+  /** Abre a aba oficial Meus empréstimos já com filtro opcional aplicado */
+  openEmprestimos: (filter?: string) => void;
   /** Alterna a aba ativa dentro da área Investir (Dashboard, Meus ativos ou Ofertas) */
   setInvestirTab: (tab: InvestirTab) => void;
   /** Registrado pelo (tabs)/_layout.tsx para animar o scroll ao trocar de área pelo toggle */
@@ -65,6 +70,7 @@ export function AreaProvider({ children }: { children: React.ReactNode }) {
   const [area, setAreaState] = useState<Area>('credito');
   const [creditoTab, setCreditoTab] = useState<CreditoTab>('inicio');
   const [investirTab, setInvestirTab] = useState<InvestirTab>('carteira');
+  const [emprestimosFilter, setEmprestimosFilter] = useState<string | null>(null);
   const scrollProgress = useSharedValue(0);
   const isGestureLocked = useSharedValue(false);
   const scrollFnRef = useRef<((a: Area) => void) | null>(null);
@@ -102,17 +108,25 @@ export function AreaProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const openEmprestimos = useCallback((filter?: string) => {
+    setEmprestimosFilter(filter ?? 'todos');
+    setCreditoTab('emprestimos');
+  }, []);
+
   return (
     <AreaContext.Provider
       value={{
         area,
         creditoTab,
         investirTab,
+        emprestimosFilter,
         scrollProgress,
         isGestureLocked,
         setArea,
         commitArea,
         setCreditoTab,
+        setEmprestimosFilter,
+        openEmprestimos,
         setInvestirTab,
         registerScrollTo,
         scrollToArea,

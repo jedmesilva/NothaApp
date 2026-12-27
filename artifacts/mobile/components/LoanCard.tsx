@@ -274,7 +274,7 @@ export function LoanCard({ loan }: Props) {
 
   return (
     <ScalePressable
-      style={st.card}
+      style={[st.card, visualStatus === 'captacao' && st.cardCaptacao]}
       onPress={openDetail}
       accessibilityRole="button"
       accessibilityLabel={`${statusLabel}, ${brl(loan.valor)}`}
@@ -387,6 +387,11 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     paddingHorizontal: 24,
     paddingTop: 24,
     paddingBottom: 22,
+  },
+  cardCaptacao: {
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: C.dashedMuted,
   },
   headerRow: {
     flexDirection: 'row',
