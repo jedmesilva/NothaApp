@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useMemo, useEffect } from 'react';
-import { Platform, useColorScheme } from 'react-native';
+import React, { createContext, useContext, useMemo, useEffect, useState } from 'react';
+import { Appearance, Platform, useColorScheme } from 'react-native';
 import * as SystemUI from 'expo-system-ui';
 import { lightPalette, darkPalette, type AppPalette } from '@/constants/theme';
 import { useSettings, type ThemePreference } from '@/contexts/SettingsContext';
@@ -22,7 +22,20 @@ const ThemeContext = createContext<ThemeContextValue>({
 
 export function ThemeModeProvider({ children }: { children: React.ReactNode }) {
   const { settings, setThemePreference } = useSettings();
-  const systemScheme = useColorScheme();
+  const hookScheme = useColorScheme();
+  const [listenerScheme, setListenerScheme] = useState<'light' | 'dark' | null | undefined>(() =>
+    Platform.OS === 'web' ? undefined : Appearance.getColorScheme(),
+  );
+
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const sub = Appearance.addChangeListener(({ colorScheme }) => {
+      setListenerScheme(colorScheme);
+    });
+    return () => sub.remove();
+  }, []);
+
+  const systemScheme = Platform.OS === 'web' ? hookScheme : (listenerScheme ?? hookScheme);
 
   const resolvedScheme: 'light' | 'dark' =
     settings.themePreference === 'system'

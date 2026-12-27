@@ -164,13 +164,6 @@ export function ModalSheet({
             translateY.value = withSpring(0, SPRING);
             backdropOpacity.value = withTiming(1, { duration: OPEN_BACKDROP_MS, easing: EASE_OUT });
           }
-        })
-        .onFinalize(() => {
-          'worklet';
-          if (!isClosingSV.value) {
-            translateY.value = withSpring(0, SPRING);
-            backdropOpacity.value = withTiming(1, { duration: OPEN_BACKDROP_MS, easing: EASE_OUT });
-          }
         }),
     [backdropOpacity, dismiss, isClosingSV, sheetHSV, translateY],
   );
@@ -198,29 +191,29 @@ export function ModalSheet({
           <Pressable style={StyleSheet.absoluteFillObject} onPress={dismiss} />
         </Animated.View>
 
-        <GestureDetector gesture={pan}>
-          <Animated.View
-            style={[
-              s.sheet,
-              { backgroundColor: bgColor ?? C.cardElevated, paddingBottom: botPad },
-              style,
-              sheetAnimStyle,
-            ]}
-            onLayout={(e) => {
-              const h = e.nativeEvent.layout.height;
-              if (h > 0) {
-                sheetHSV.value = h;
-              }
-            }}
-          >
-            {grabber && (
+        <Animated.View
+          style={[
+            s.sheet,
+            { backgroundColor: bgColor ?? C.cardElevated, paddingBottom: botPad },
+            style,
+            sheetAnimStyle,
+          ]}
+          onLayout={(e) => {
+            const h = e.nativeEvent.layout.height;
+            if (h > 0) {
+              sheetHSV.value = h;
+            }
+          }}
+        >
+          {grabber && (
+            <GestureDetector gesture={pan}>
               <View style={s.grabberArea}>
                 <View style={s.grabber} />
               </View>
-            )}
-            {children}
-          </Animated.View>
-        </GestureDetector>
+            </GestureDetector>
+          )}
+          {children}
+        </Animated.View>
       </GestureHandlerRootView>
     </Modal>
   );
@@ -255,7 +248,9 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
   },
   grabberArea: {
     alignItems: 'center',
-    paddingTop: 2,
+    justifyContent: 'center',
+    minHeight: 32,
+    paddingTop: 4,
     paddingBottom: 16,
     ...(Platform.OS === 'web'
       ? ({ cursor: 'grab' } as unknown as ViewStyle)

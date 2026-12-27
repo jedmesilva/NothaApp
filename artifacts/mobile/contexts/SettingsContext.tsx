@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export type ThemePreference = 'light' | 'system' | 'dark';
@@ -77,6 +77,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [lastArea, setLastArea] = useState<'credito' | 'investir'>('credito');
   const [hydrated, setHydrated] = useState(false);
+  const settingsRef = useRef<AppSettings>(DEFAULT_SETTINGS);
+  const userUpdatedRef = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -87,8 +89,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
           AsyncStorage.getItem(LAST_AREA_KEY),
         ]);
         if (!active) return;
-        if (rawSettings) {
-          setSettings(mergeSettings(JSON.parse(rawSettings)));
+        if (rawSettings && !userUpdatedRef.current) {
+          const merged = mergeSettings(JSON.parse(rawSettings));
+          settingsRef.current = merged;
+          setSettings(merged);
         }
         if (rawLastArea === 'credito' || rawLastArea === 'investir') {
           setLastArea(rawLastArea);
@@ -109,11 +113,11 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const update = useCallback((updater: (prev: AppSettings) => AppSettings) => {
-    setSettings((prev) => {
-      const next = updater(prev);
-      persist(next);
-      return next;
-    });
+    userUpdatedRef.current = true;
+    const next = updater(settingsRef.current);
+    settingsRef.current = next;
+    setSettings(next);
+    persist(next);
   }, [persist]);
 
   const setThemePreference = useCallback((pref: ThemePreference) => {
