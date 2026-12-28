@@ -9,10 +9,13 @@ import { LinearGradient } from 'expo-linear-gradient';
 import {
   Home,
   HandCoins,
-  TrendingUp,
   Briefcase,
 } from 'lucide-react-native';
-import { TransacoesIcon, OfertasInvestimentoIcon } from '@/components/icons/NothaIcons';
+import {
+  TransacoesIcon,
+  InvestimentoIcon,
+  OfertasInvestimentoIcon,
+} from '@/components/icons/NothaIcons';
 import {
   TAB_CHROME_FADE,
   useArea,
@@ -90,10 +93,11 @@ const INVESTIR_TABS: TabDef<InvestirTab>[] = [
     id: 'carteira',
     label: 'Dashboard',
     renderIcon: (active, activeColor, inactiveColor) => (
-      <TrendingUp
+      <InvestimentoIcon
         size={ICON_SIZE}
         color={active ? activeColor : inactiveColor}
-        strokeWidth={active ? 2.25 : 1.8}
+        filled={active}
+        strokeWidth={2}
       />
     ),
   },
