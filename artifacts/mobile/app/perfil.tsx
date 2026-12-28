@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Pencil } from 'lucide-react-native';
 import { router } from 'expo-router';
+import { EditarIcon } from '@/components/icons/NothaIcons';
 import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
@@ -57,7 +57,7 @@ export default function PerfilScreen() {
           accessibilityRole="button"
           accessibilityLabel="Editar dados"
         >
-          <Pencil size={19} color={C.ink} strokeWidth={2} />
+          <EditarIcon size={20} color={C.ink} strokeWidth={2} />
         </ScalePressable>
       }
       scrollContentStyle={{ paddingBottom: Math.max(insets.bottom, 20) + spacing[6] }}

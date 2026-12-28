@@ -7,12 +7,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
-  HandCoins,
   Briefcase,
 } from 'lucide-react-native';
 import {
   SaldoIcon,
   EmprestimoP2PIcon,
+  MeusEmprestimosIcon,
   TransacoesIcon,
   InvestimentoIcon,
   OfertasInvestimentoIcon,
@@ -82,10 +82,11 @@ const CREDITO_TABS: TabDef<CreditoTab>[] = [
     id: 'emprestimos',
     label: 'Meus empréstimos',
     renderIcon: (active, activeColor, inactiveColor) => (
-      <HandCoins
+      <MeusEmprestimosIcon
         size={ICON_SIZE}
         color={active ? activeColor : inactiveColor}
-        strokeWidth={active ? 2.25 : 1.8}
+        filled={active}
+        strokeWidth={2}
       />
     ),
   },
