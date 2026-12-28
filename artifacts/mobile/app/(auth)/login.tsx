@@ -65,6 +65,7 @@ export default function LoginScreen() {
   const [legalDoc, setLegalDoc] = useState<'termos' | 'privacidade' | null>(null);
 
   const trimmedEmail = email.trim().toLowerCase();
+  const hasEmail = trimmedEmail.length > 0;
   const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
 
   const handleGoogle = () => {
@@ -214,16 +215,21 @@ export default function LoginScreen() {
             />
             <ScalePressable
               variant="small"
-              style={s.sendBtn}
+              style={[s.sendBtn, !hasEmail && !checking && s.sendBtnDisabled]}
               onPress={handleEmailContinue}
-              disabled={checking}
+              disabled={checking || !hasEmail}
               accessibilityRole="button"
+              accessibilityState={{ disabled: checking || !hasEmail }}
               accessibilityLabel="Continuar com e-mail"
             >
               {checking ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <SetaDireitaIcon size={21} color="#FFFFFF" strokeWidth={2} />
+                <SetaDireitaIcon
+                  size={21}
+                  color={hasEmail ? '#FFFFFF' : C.inkFaint}
+                  strokeWidth={2}
+                />
               )}
             </ScalePressable>
           </View>
@@ -411,6 +417,9 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
+  },
+  sendBtnDisabled: {
+    backgroundColor: C.isDark ? C.line : C.chipMuted,
   },
   errorText: {
     marginTop: 6,
