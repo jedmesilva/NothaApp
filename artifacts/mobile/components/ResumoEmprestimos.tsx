@@ -10,7 +10,8 @@
  */
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { Landmark, ChevronRight, Clock } from 'lucide-react-native';
+import { ChevronRight, Clock } from 'lucide-react-native';
+import { BancoIcon } from '@/components/icons/NothaIcons';
 import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { StatusBadge, ScalePressable } from '@/components/ds';
@@ -49,7 +50,7 @@ export function ResumoEmprestimos({
       <ScalePressable style={s.card} onPress={onAbrir} accessibilityRole="button">
         <View style={s.dadoRow}>
           <View style={[s.iconCircle, { width: 46, height: 46, borderRadius: 23 }]}>
-            <Landmark size={22} color={C.ink} strokeWidth={2} />
+            <BancoIcon size={22} color={C.ink} strokeWidth={2} />
           </View>
           <View style={s.dadoTextWrap}>
             <Text style={s.dadoValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
@@ -71,7 +72,7 @@ export function ResumoEmprestimos({
           <View style={s.entre}>
             <View style={s.leftHeader}>
               <View style={s.iconCircle}>
-                <Landmark size={20} color={C.ink} strokeWidth={2} />
+                <BancoIcon size={20} color={C.ink} strokeWidth={2} />
               </View>
               <Text style={s.apoio}>Falta pagar</Text>
             </View>
@@ -136,7 +137,7 @@ export function ResumoEmprestimos({
         <View style={s.entre}>
           <View style={s.leftHeader}>
             <View style={s.iconCircle}>
-              <Landmark size={20} color={C.ink} strokeWidth={2} />
+              <BancoIcon size={20} color={C.ink} strokeWidth={2} />
             </View>
             <Text style={s.apoio}>Falta pagar</Text>
           </View>

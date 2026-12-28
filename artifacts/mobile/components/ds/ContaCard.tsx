@@ -3,7 +3,8 @@
  */
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
-import { ChevronRight, Wallet } from 'lucide-react-native';
+import { ChevronRight } from 'lucide-react-native';
+import { SaldoIcon } from '@/components/icons/NothaIcons';
 import { fontSize, fonts, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { LightCard } from './Card';
@@ -38,7 +39,7 @@ export function ContaCard({ variant, valor, onPress, style }: ContaCardProps) {
       <LightCard style={s.card}>
         <View style={s.row}>
           <View style={s.iconCircle}>
-            <Wallet size={22} color={C.ink} strokeWidth={2} />
+            <SaldoIcon size={22} color={C.ink} strokeWidth={2} />
           </View>
           <View style={s.left}>
             <Text style={s.value} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
