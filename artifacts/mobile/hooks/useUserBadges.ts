@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useLoans } from '@/hooks/useLoans';
 import { useInvestorPositions } from '@/hooks/useInvestorPositions';
+import { useIsInvestorActive } from '@/hooks/useInvestorProfile';
 import type { SeloIconName } from '@/components/ds/SeloBadge';
 
 export type UserBadge = {
@@ -15,13 +16,16 @@ export type UserBadge = {
 
 export function useUserBadges() {
   const { data: loans } = useLoans();
-  const { data: positionsData } = useInvestorPositions();
+  const { isInvestorActive } = useIsInvestorActive();
+  const { data: positionsData } = useInvestorPositions(isInvestorActive);
 
   return useMemo(() => {
     const validLoans = (loans ?? []).filter((l) => l.status !== 'cancelado');
     const hasPaidInstallment = validLoans.some((l) => l.parcelasPagas > 0);
     const hasOverdueLoan = validLoans.some((l) => l.status === 'atrasado');
-    const validPositions = (positionsData?.positions ?? []).filter((p) => p.status !== 'cancelled');
+    const validPositions = isInvestorActive
+      ? (positionsData?.positions ?? []).filter((p) => p.status !== 'cancelled')
+      : [];
 
     const all: UserBadge[] = [
       {
@@ -51,15 +55,19 @@ export function useUserBadges() {
         icon: 'layers-outline',
         earned: validLoans.length >= 5,
       },
-      {
-        id: 'primeiro-investimento',
-        nome: 'Primeiro investimento',
-        regra: 'Invista pela primeira vez',
-        atual: Math.min(validPositions.length, 1),
-        meta: 1,
-        icon: 'trending-up',
-        earned: validPositions.length >= 1,
-      },
+      ...(isInvestorActive
+        ? [
+            {
+              id: 'primeiro-investimento',
+              nome: 'Primeiro investimento',
+              regra: 'Invista pela primeira vez',
+              atual: Math.min(validPositions.length, 1),
+              meta: 1,
+              icon: 'trending-up' as SeloIconName,
+              earned: validPositions.length >= 1,
+            },
+          ]
+        : []),
       {
         id: 'trouxe-amigos',
         nome: 'Trouxe amigos',
@@ -81,5 +89,5 @@ export function useUserBadges() {
       earnedCount: earned.length,
       totalCount: all.length,
     };
-  }, [loans, positionsData]);
+  }, [loans, isInvestorActive, positionsData]);
 }

@@ -22,6 +22,7 @@ import React, {
 } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useInvestorOffers } from '@/hooks/useInvestorOffers';
+import { useIsInvestorActive } from '@/hooks/useInvestorProfile';
 import { useSSEOffers } from '@/lib/useSSEOffers';
 import type { InvestorOffer } from '@/hooks/useInvestorOffers';
 
@@ -40,26 +41,32 @@ export function useOfertaOverlay() {
 }
 
 export function OfertaOverlayProvider({ children }: { children: React.ReactNode }) {
-  const seenIds   = useRef<Set<string>>(new Set());
+  const seenIds = useRef<Set<string>>(new Set());
   const queryClient = useQueryClient();
   const [activeOffer, setActiveOffer] = useState<InvestorOffer | null>(null);
+  const { isInvestorActive } = useIsInvestorActive();
 
-  // ── Fallback poll (60 s) ────────────────────────────────────────────────────
-  // Cobre o gap de reconexão SSE e eventos ocasionalmente perdidos.
-  const { data } = useInvestorOffers(60_000);
+  // ── Fallback poll (60 s) somente para modo investimento ativo ───────────────
+  const { data } = useInvestorOffers(60_000, isInvestorActive);
 
-  // ── SSE primária ─────────────────────────────────────────────────────────────
-  // Ao receber "offer_created", invalida a query para refetch imediato.
+  // ── SSE primária somente para modo investimento ativo ───────────────────────
   useSSEOffers(
     useCallback(() => {
       queryClient.invalidateQueries({ queryKey: ['investor-offers'] });
     }, [queryClient]),
-    true, // sempre ativa enquanto o app estiver aberto
+    isInvestorActive,
   );
+
+  // Limpa qualquer oferta em tela caso o modo investimento não esteja ativo
+  useEffect(() => {
+    if (!isInvestorActive && activeOffer) {
+      setActiveOffer(null);
+    }
+  }, [isInvestorActive, activeOffer]);
 
   // ── Processa as ofertas chegadas (SSE → refetch → useEffect) ─────────────────
   useEffect(() => {
-    if (!data?.offers) return;
+    if (!isInvestorActive || !data?.offers) return;
     if (activeOffer) return; // já mostrando uma — não empilha
 
     const newOffer = data.offers.find(
@@ -72,7 +79,7 @@ export function OfertaOverlayProvider({ children }: { children: React.ReactNode 
       seenIds.current.add(newOffer.id);
       setActiveOffer(newOffer);
     }
-  }, [data, activeOffer]);
+  }, [isInvestorActive, data, activeOffer]);
 
   const dismiss = useCallback(() => setActiveOffer(null), []);
 

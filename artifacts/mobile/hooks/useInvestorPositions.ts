@@ -70,10 +70,11 @@ export type InvestorPositionsData = {
   positions: InvestorPosition[];
 };
 
-export function useInvestorPositions() {
+export function useInvestorPositions(enabled = true) {
   return useQuery({
     queryKey: ['investor-positions'],
     queryFn: () => apiFetch<InvestorPositionsData>('/api/investor/positions'),
+    enabled,
   });
 }
 

@@ -37,9 +37,10 @@ function getInitials(name: string): string {
 
 export interface MenuViewProps {
   onBack?: () => void;
+  onNavigateSaldo?: () => void;
 }
 
-export default function MenuView({ onBack }: MenuViewProps) {
+export default function MenuView({ onBack, onNavigateSaldo }: MenuViewProps) {
   const { colors: C } = useTheme();
   const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
@@ -77,7 +78,18 @@ export default function MenuView({ onBack }: MenuViewProps) {
   };
 
   const contaItems: MenuListItem[] = [
-    { id: 'saldo', label: 'Saldo e extrato', icon: DollarSign, onPress: () => router.push('/conta' as any) },
+    {
+      id: 'saldo',
+      label: 'Saldo e extrato',
+      icon: DollarSign,
+      onPress: () => {
+        if (onNavigateSaldo) {
+          onNavigateSaldo();
+        } else {
+          router.push('/conta' as any);
+        }
+      },
+    },
     { id: 'seguranca', label: 'Segurança', icon: Shield, onPress: () => router.push('/seguranca' as any) },
   ];
 

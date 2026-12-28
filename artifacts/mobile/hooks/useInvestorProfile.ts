@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/apiClient';
+import { useAuth } from '@/contexts/AuthContext';
 
 export type InvestorProfile = {
   id: string;
@@ -12,10 +13,22 @@ export type InvestorProfile = {
 };
 
 export function useInvestorProfile() {
+  const { user } = useAuth();
   return useQuery({
     queryKey: ['investor-profile'],
     queryFn: () => apiFetch<{ profile: InvestorProfile | null }>('/api/investor-profile'),
+    enabled: Boolean(user),
   });
+}
+
+export function useIsInvestorActive() {
+  const { data, isLoading } = useInvestorProfile();
+  const profile = data?.profile ?? null;
+  return {
+    profile,
+    isInvestorActive: profile?.status === 'active',
+    isLoading,
+  };
 }
 
 export function useActivateInvestorProfile() {
@@ -25,6 +38,9 @@ export function useActivateInvestorProfile() {
       apiFetch<{ profile: InvestorProfile }>('/api/investor-profile', { method: 'POST' }),
     onSuccess: (data) => {
       queryClient.setQueryData(['investor-profile'], data);
+      queryClient.invalidateQueries({ queryKey: ['investor-positions'] });
+      queryClient.invalidateQueries({ queryKey: ['investor-offers'] });
+      queryClient.invalidateQueries({ queryKey: ['investor-cashflows'] });
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
     },
   });

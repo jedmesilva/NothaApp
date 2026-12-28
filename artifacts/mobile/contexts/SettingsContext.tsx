@@ -2,7 +2,8 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export type ThemePreference = 'light' | 'system' | 'dark';
-export type DefaultStartArea = 'credito' | 'investir' | 'ultima';
+export type LastVisitedArea = 'saldo' | 'credito' | 'investir';
+export type DefaultStartArea = LastVisitedArea | 'ultima';
 
 export interface NotificationSettings {
   vencimentos: boolean;
@@ -35,13 +36,13 @@ export const DEFAULT_SETTINGS: AppSettings = {
 
 interface SettingsContextValue {
   settings: AppSettings;
-  lastArea: 'credito' | 'investir';
+  lastArea: LastVisitedArea;
   hydrated: boolean;
   setThemePreference: (pref: ThemePreference) => void;
   setDefaultStartArea: (area: DefaultStartArea) => void;
   setHideValuesOnLaunch: (hide: boolean) => void;
   setNotificationSetting: (key: keyof NotificationSettings, value: boolean) => void;
-  saveLastArea: (area: 'credito' | 'investir') => void;
+  saveLastArea: (area: LastVisitedArea) => void;
 }
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
@@ -53,7 +54,10 @@ function mergeSettings(raw: Partial<AppSettings> | null): AppSettings {
       ? raw.themePreference
       : DEFAULT_SETTINGS.themePreference;
   const defaultStartArea: DefaultStartArea =
-    raw.defaultStartArea === 'investir' || raw.defaultStartArea === 'ultima' || raw.defaultStartArea === 'credito'
+    raw.defaultStartArea === 'saldo' ||
+    raw.defaultStartArea === 'investir' ||
+    raw.defaultStartArea === 'ultima' ||
+    raw.defaultStartArea === 'credito'
       ? raw.defaultStartArea
       : DEFAULT_SETTINGS.defaultStartArea;
   const hideValuesOnLaunch = typeof raw.hideValuesOnLaunch === 'boolean'
@@ -75,7 +79,7 @@ function mergeSettings(raw: Partial<AppSettings> | null): AppSettings {
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
-  const [lastArea, setLastArea] = useState<'credito' | 'investir'>('credito');
+  const [lastArea, setLastArea] = useState<LastVisitedArea>('credito');
   const [hydrated, setHydrated] = useState(false);
   const settingsRef = useRef<AppSettings>(DEFAULT_SETTINGS);
   const userUpdatedRef = useRef(false);
@@ -94,7 +98,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
           settingsRef.current = merged;
           setSettings(merged);
         }
-        if (rawLastArea === 'credito' || rawLastArea === 'investir') {
+        if (rawLastArea === 'saldo' || rawLastArea === 'credito' || rawLastArea === 'investir') {
           setLastArea(rawLastArea);
         }
       } catch {
@@ -142,7 +146,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     [update],
   );
 
-  const saveLastArea = useCallback((area: 'credito' | 'investir') => {
+  const saveLastArea = useCallback((area: LastVisitedArea) => {
     setLastArea(area);
     AsyncStorage.setItem(LAST_AREA_KEY, area).catch(() => {});
   }, []);

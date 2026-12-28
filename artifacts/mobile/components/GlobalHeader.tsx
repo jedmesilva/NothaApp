@@ -1,23 +1,25 @@
 import React, { useCallback } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
-  Platform,
   LayoutChangeEvent,
   useWindowDimensions,
 } from 'react-native';
 import Animated, {
+  Extrapolation,
+  interpolate,
   interpolateColor,
   useAnimatedStyle,
   useSharedValue,
+  type SharedValue,
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Bell } from 'lucide-react-native';
+import { Menu, Bell, Wallet, CreditCard, TrendingUp, type LucideIcon } from 'lucide-react-native';
 import {
   TAB_CHROME_FADE,
   useArea,
   useTabContentInsets,
+  type Area,
 } from '@/contexts/AreaContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNotifications } from '@/hooks/useNotifications';
@@ -26,7 +28,144 @@ import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { ScalePressable } from '@/components/ds';
 
 const TOGGLE_PADDING = 3;
-const TOGGLE_MAX_W = 264;
+const TOGGLE_MAX_W = 268;
+const INACTIVE_MIN_W = 38;
+const INACTIVE_MAX_W = 46;
+const ICON_SIZE = 17;
+
+interface NavSegmentDef {
+  id: Area;
+  index: 0 | 1 | 2;
+  label: string;
+  Icon: LucideIcon;
+}
+
+const SEGMENTS: NavSegmentDef[] = [
+  { id: 'saldo', index: 0, label: 'Saldo', Icon: Wallet },
+  { id: 'credito', index: 1, label: 'Crédito', Icon: CreditCard },
+  { id: 'investir', index: 2, label: 'Investimento', Icon: TrendingUp },
+];
+
+function computeSegmentGeometry(innerW: number, progress: number) {
+  'worklet';
+  const clamped = progress < 0 ? 0 : progress > 2 ? 2 : progress;
+  const baseW = Math.max(INACTIVE_MIN_W, Math.min(INACTIVE_MAX_W, innerW * 0.19));
+  const extraTotal = Math.max(0, innerW - baseW * 3);
+  const w0 = Math.max(0, 1 - Math.abs(clamped - 0));
+  const w1 = Math.max(0, 1 - Math.abs(clamped - 1));
+  const w2 = Math.max(0, 1 - Math.abs(clamped - 2));
+  const width0 = baseW + w0 * extraTotal;
+  const width1 = baseW + w1 * extraTotal;
+  const width2 = baseW + w2 * extraTotal;
+  return {
+    clamped,
+    baseW,
+    extraTotal,
+    weights: [w0, w1, w2] as const,
+    widths: [width0, width1, width2] as const,
+    lefts: [0, width0, width0 + width1] as const,
+  };
+}
+
+interface ToggleSegmentProps {
+  def: NavSegmentDef;
+  selected: boolean;
+  scrollProgress: SharedValue<number>;
+  innerWSV: SharedValue<number>;
+  activeColor: string;
+  inactiveColor: string;
+  onPress: (area: Area) => void;
+}
+
+function ToggleSegment({
+  def,
+  selected,
+  scrollProgress,
+  innerWSV,
+  activeColor,
+  inactiveColor,
+  onPress,
+}: ToggleSegmentProps) {
+  const s = useThemedStyles(makeStyles);
+
+  const slotStyle = useAnimatedStyle(() => {
+    const geom = computeSegmentGeometry(innerWSV.value, scrollProgress.value);
+    return {
+      left: TOGGLE_PADDING + geom.lefts[def.index],
+      width: geom.widths[def.index],
+    };
+  }, [def.index]);
+
+  const activeIconStyle = useAnimatedStyle(() => {
+    const geom = computeSegmentGeometry(innerWSV.value, scrollProgress.value);
+    const w = geom.weights[def.index];
+    return {
+      opacity: interpolate(w, [0.15, 0.7], [0, 1], Extrapolation.CLAMP),
+    };
+  }, [def.index]);
+
+  const inactiveIconStyle = useAnimatedStyle(() => {
+    const geom = computeSegmentGeometry(innerWSV.value, scrollProgress.value);
+    const w = geom.weights[def.index];
+    return {
+      opacity: interpolate(w, [0.15, 0.7], [1, 0], Extrapolation.CLAMP),
+    };
+  }, [def.index]);
+
+  const labelWrapStyle = useAnimatedStyle(() => {
+    const geom = computeSegmentGeometry(innerWSV.value, scrollProgress.value);
+    const w = geom.weights[def.index];
+    const maxLabel = Math.max(0, geom.extraTotal + geom.baseW - ICON_SIZE - 18);
+    return {
+      maxWidth: w * maxLabel,
+      marginLeft: w * 6,
+      opacity: interpolate(w, [0.28, 0.82], [0, 1], Extrapolation.CLAMP),
+      transform: [{ translateX: interpolate(w, [0, 1], [-4, 0], Extrapolation.CLAMP) }],
+    };
+  }, [def.index]);
+
+  const labelColorStyle = useAnimatedStyle(() => {
+    const geom = computeSegmentGeometry(innerWSV.value, scrollProgress.value);
+    const w = geom.weights[def.index];
+    return {
+      color: interpolateColor(w, [0.2, 0.8], [inactiveColor, activeColor]),
+    };
+  }, [def.index, activeColor, inactiveColor]);
+
+  const { Icon } = def;
+
+  return (
+    <Animated.View style={[s.tabSlotItem, slotStyle]}>
+      <ScalePressable
+        style={s.tabBtn}
+        onPress={() => onPress(def.id)}
+        accessibilityRole="tab"
+        accessibilityLabel={def.label}
+        accessibilityState={{ selected }}
+      >
+        <View style={s.iconBox}>
+          <Animated.View style={[s.iconLayer, inactiveIconStyle]}>
+            <Icon size={ICON_SIZE} color={inactiveColor} strokeWidth={2} />
+          </Animated.View>
+          <Animated.View style={[s.iconLayer, activeIconStyle]}>
+            <Icon size={ICON_SIZE} color={activeColor} strokeWidth={2.2} />
+          </Animated.View>
+        </View>
+
+        <Animated.View style={[s.labelClip, labelWrapStyle]}>
+          <Animated.Text
+            style={[s.tabLabel, labelColorStyle]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.85}
+          >
+            {def.label}
+          </Animated.Text>
+        </Animated.View>
+      </ScalePressable>
+    </Animated.View>
+  );
+}
 
 export default function GlobalHeader() {
   const { colors: C } = useTheme();
@@ -38,97 +177,74 @@ export default function GlobalHeader() {
   const { data: notifData } = useNotifications(Boolean(user));
   const hasUnreadNotifs = (notifData?.unreadCount ?? 0) > 0;
 
-  // Estimativa inicial imediata para o pill aparecer já no primeiro frame
-  const initialTabW = Math.max(60, (Math.min(TOGGLE_MAX_W, Math.max(140, windowWidth - 136)) - TOGGLE_PADDING * 2) / 2);
-  const pillWidthSV = useSharedValue(initialTabW);
+  const estimatedOuterW = Math.min(
+    TOGGLE_MAX_W,
+    Math.max(180, windowWidth - spacing[4] * 2 - spacing[3] * 2 - layout.headerButtonSize * 2),
+  );
+  const innerWSV = useSharedValue(Math.max(140, estimatedOuterW - TOGGLE_PADDING * 2));
 
   const handleToggleLayout = useCallback((e: LayoutChangeEvent) => {
     const innerW = Math.max(0, e.nativeEvent.layout.width - TOGGLE_PADDING * 2);
     if (innerW > 0) {
-      pillWidthSV.value = innerW / 2;
+      innerWSV.value = innerW;
     }
-  }, [pillWidthSV]);
+  }, [innerWSV]);
 
-  const userInitial = (user?.name?.trim()?.[0] ?? '?').toUpperCase();
-
-  const switchArea = (tab: 'credito' | 'investir') => {
-    scrollToArea(tab);
-  };
-
-  const pillStyle = useAnimatedStyle(() => ({
-    width: pillWidthSV.value,
-    transform: [{ translateX: scrollProgress.value * pillWidthSV.value }],
-  }));
-
-  const creditoLabelStyle = useAnimatedStyle(() => ({
-    color: interpolateColor(scrollProgress.value, [0, 1], [C.ctaText, C.inkSoft]),
-  }), [C.ctaText, C.inkSoft]);
-
-  const investirLabelStyle = useAnimatedStyle(() => ({
-    color: interpolateColor(scrollProgress.value, [0, 1], [C.inkSoft, C.ctaText]),
-  }), [C.ctaText, C.inkSoft]);
+  const pillStyle = useAnimatedStyle(() => {
+    const geom = computeSegmentGeometry(innerWSV.value, scrollProgress.value);
+    return {
+      width: geom.baseW + geom.extraTotal,
+      transform: [{ translateX: geom.clamped * geom.baseW }],
+    };
+  });
 
   return (
     <View style={s.wrapper} pointerEvents="box-none">
       <View style={[s.outer, { paddingTop: topPad }]} pointerEvents="box-none">
         <View style={s.header} pointerEvents="box-none">
-        {/* Avatar */}
-        <ScalePressable
-          variant="small"
-          style={s.avatar}
-          onPress={() => openPanel('menu')}
-          accessibilityRole="button"
-          accessibilityLabel="Abrir menu"
-        >
-          <Text style={s.avatarText}>{userInitial}</Text>
-        </ScalePressable>
+          {/* Menu */}
+          <ScalePressable
+            variant="small"
+            style={s.iconBtn}
+            onPress={() => openPanel('menu')}
+            accessibilityRole="button"
+            accessibilityLabel="Abrir menu"
+          >
+            <Menu size={21} color={C.ink} strokeWidth={2} />
+          </ScalePressable>
 
-        {/* Centered Crédito / Investir toggle with live scroll-linked pill */}
-        <View style={s.tabSlot} pointerEvents="box-none">
-          <View style={s.tabWrap} onLayout={handleToggleLayout}>
-            <Animated.View style={[s.activePill, pillStyle]} pointerEvents="none" />
+          {/* Centered Saldo / Crédito / Investimento expanding toggle */}
+          <View style={s.tabSlot} pointerEvents="box-none">
+            <View style={s.tabWrap} onLayout={handleToggleLayout}>
+              <Animated.View style={[s.activePill, pillStyle]} pointerEvents="none" />
 
-            <ScalePressable
-              style={s.tabBtn}
-              onPress={() => switchArea('credito')}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: area === 'credito' }}
-            >
-              <Animated.Text style={[s.tabLabel, creditoLabelStyle]} numberOfLines={1}>
-                Crédito
-              </Animated.Text>
-            </ScalePressable>
-
-            <ScalePressable
-              style={s.tabBtn}
-              onPress={() => switchArea('investir')}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: area === 'investir' }}
-            >
-              <Animated.Text
-                style={[s.tabLabel, investirLabelStyle]}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.85}
-              >
-                Investimento
-              </Animated.Text>
-            </ScalePressable>
+              {SEGMENTS.map((def) => (
+                <ToggleSegment
+                  key={def.id}
+                  def={def}
+                  selected={area === def.id}
+                  scrollProgress={scrollProgress}
+                  innerWSV={innerWSV}
+                  activeColor={C.ctaText}
+                  inactiveColor={C.inkSoft}
+                  onPress={scrollToArea}
+                />
+              ))}
+            </View>
           </View>
-        </View>
 
-        {/* Bell */}
-        <ScalePressable
-          variant="small"
-          style={s.bellWrap}
-          onPress={() => openPanel('notificacoes')}
-          accessibilityRole="button"
-          accessibilityLabel="Notificações"
-        >
-          <Bell size={21} color={C.ink} strokeWidth={2} />
-          {hasUnreadNotifs && <View style={s.bellDot} />}
-        </ScalePressable>
-      </View>
+          {/* Bell */}
+          <ScalePressable
+            variant="small"
+            style={s.iconBtn}
+            onPress={() => openPanel('notificacoes')}
+            accessibilityRole="button"
+            accessibilityLabel="Notificações"
+          >
+            <Bell size={21} color={C.ink} strokeWidth={2} />
+            {hasUnreadNotifs && <View style={s.bellDot} />}
+          </ScalePressable>
+        </View>
       </View>
 
       <View style={s.fadeWrap} pointerEvents="none">
@@ -169,20 +285,16 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     paddingHorizontal: spacing[4],
     gap: spacing[3],
   },
-  avatar: {
+  iconBtn: {
     width: layout.headerButtonSize,
     height: layout.headerButtonSize,
     borderRadius: layout.headerButtonSize / 2,
-    backgroundColor: C.ctaBg,
+    backgroundColor: C.card,
+    borderWidth: 1,
+    borderColor: C.line,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
-  },
-  avatarText: {
-    color: C.ctaText,
-    fontFamily: fonts.display,
-    fontSize: fontSize.lg,
-    includeFontPadding: false,
   },
   tabSlot: {
     flex: 1,
@@ -195,7 +307,6 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     width: '100%',
     maxWidth: TOGGLE_MAX_W,
     height: layout.headerButtonSize,
-    flexDirection: 'row',
     backgroundColor: C.card,
     borderWidth: 1,
     borderColor: C.line,
@@ -211,29 +322,41 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     borderRadius: radii.full,
     backgroundColor: C.ctaBg,
   },
-  tabBtn: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-    borderRadius: radii.full,
+  tabSlotItem: {
+    position: 'absolute',
+    top: TOGGLE_PADDING,
+    bottom: TOGGLE_PADDING,
     zIndex: 1,
   },
-  tabLabel: {
-    fontSize: fontSize.base,
-    fontFamily: fonts.semibold,
-    includeFontPadding: false,
-  },
-  bellWrap: {
-    width: layout.headerButtonSize,
-    height: layout.headerButtonSize,
-    borderRadius: layout.headerButtonSize / 2,
-    backgroundColor: C.card,
-    borderWidth: 1,
-    borderColor: C.line,
+  tabBtn: {
+    flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: radii.full,
+    paddingHorizontal: 6,
+    overflow: 'hidden',
+  },
+  iconBox: {
+    width: ICON_SIZE,
+    height: ICON_SIZE,
+    position: 'relative',
     flexShrink: 0,
+  },
+  iconLayer: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  labelClip: {
+    overflow: 'hidden',
+    flexShrink: 1,
+    justifyContent: 'center',
+  },
+  tabLabel: {
+    fontSize: fontSize['sm+'],
+    fontFamily: fonts.semibold,
+    includeFontPadding: false,
   },
   bellDot: {
     position: 'absolute',

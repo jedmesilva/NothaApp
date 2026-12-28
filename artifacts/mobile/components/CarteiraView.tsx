@@ -77,12 +77,13 @@ export default function CarteiraView() {
 
   const { data: profileData, isLoading: profileLoading } = useInvestorProfile();
   const activateMutation = useActivateInvestorProfile();
+  const isInvestorActive = profileData?.profile?.status === 'active';
 
   const hoje = useMemo(() => new Date(), []);
   const hour = hoje.getHours();
   const saudacao = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
 
-  const { data: posData } = useInvestorPositions();
+  const { data: posData } = useInvestorPositions(isInvestorActive);
   const summary   = posData?.summary;
   const positions = posData?.positions ?? [];
 
@@ -113,6 +114,7 @@ export default function CarteiraView() {
   const { data: cashflowData, isLoading: cashflowLoading } = useInvestorCashflows(
     periodDates?.start ?? null,
     periodDates?.end ?? null,
+    isInvestorActive,
   );
 
   const investido       = (summary?.principalBalanceCents  ?? 0) / 100;
@@ -233,14 +235,19 @@ export default function CarteiraView() {
 
   if (!investorProfile) {
     return (
-      <View style={g.wrap}>
+      <View
+        style={[
+          g.wrap,
+          { paddingTop: contentTopInset, paddingBottom: Math.max(insets.bottom, 24) },
+        ]}
+      >
         <View style={g.iconWrap}>
           <TrendingUp size={28} color={C.ink} strokeWidth={2} />
         </View>
-        <Text style={g.title}>Seja um credor</Text>
+        <Text style={g.title}>Ative o modo investimento</Text>
         <Text style={g.body}>
-          Ative seu perfil de credor para receber ofertas de empréstimo e
-          investir no retorno de outros usuários da plataforma.
+          Quando ativado, você libera o painel de investimentos, recebe ofertas
+          de empréstimo e acompanha seus retornos por aqui.
         </Text>
         <ScalePressable
           style={[g.btn, activateMutation.isPending && g.btnDisabled]}
@@ -248,8 +255,8 @@ export default function CarteiraView() {
           disabled={activateMutation.isPending}
         >
           {activateMutation.isPending
-            ? <ActivityIndicator size="small" color="#fff" />
-            : <Text style={g.btnText}>Ativar perfil de credor</Text>
+            ? <ActivityIndicator size="small" color={C.ctaText} />
+            : <Text style={g.btnText}>Ativar modo investimento</Text>
           }
         </ScalePressable>
         {activateMutation.isError && (
@@ -261,14 +268,19 @@ export default function CarteiraView() {
 
   if (investorProfile.status === 'pending_review') {
     return (
-      <View style={g.wrap}>
+      <View
+        style={[
+          g.wrap,
+          { paddingTop: contentTopInset, paddingBottom: Math.max(insets.bottom, 24) },
+        ]}
+      >
         <View style={[g.iconWrap, { backgroundColor: C.chipMuted }]}>
           <Clock size={28} color={C.inkSoft} strokeWidth={2} />
         </View>
         <Text style={g.title}>Perfil em análise</Text>
         <Text style={g.body}>
-          Seu perfil de credor está sendo analisado. Em breve você receberá
-          ofertas de investimento disponíveis na plataforma.
+          Seu modo investimento está sendo analisado. Assim que for aprovado,
+          as abas e ofertas serão liberadas aqui.
         </Text>
       </View>
     );

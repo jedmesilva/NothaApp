@@ -26,7 +26,7 @@ import {
   NotificationListSkeleton,
 } from '@/components/ds';
 import { useToast } from '@/contexts/ToastContext';
-import { useOptionalArea } from '@/contexts/AreaContext';
+import { useOptionalArea, type Area } from '@/contexts/AreaContext';
 import {
   navigateFromNotificationRoute,
   type NotificationTab,
@@ -178,7 +178,7 @@ function NotifItem({
 
 export interface NotificacoesViewProps {
   onBack?: () => void;
-  onNavigateTab?: (area: 'credito' | 'investir', tab?: NotificationTab, filter?: string) => void;
+  onNavigateTab?: (area: Area, tab?: NotificationTab, filter?: string) => void;
 }
 
 export default function NotificacoesView({ onBack, onNavigateTab }: NotificacoesViewProps) {

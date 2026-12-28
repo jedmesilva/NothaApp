@@ -48,7 +48,7 @@ export default function CreditoHome() {
   const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
-  const { setCreditoTab, openEmprestimos } = useArea();
+  const { setCreditoTab, openEmprestimos, scrollToArea } = useArea();
   const { contentTopInset, contentBottomInset } = useTabContentInsets();
   const { data: walletData, isLoading: walletLoading } = useWallet();
   const { data: borrowerData, isLoading: borrowerLoading } = useBorrowerProfile();
@@ -168,7 +168,7 @@ export default function CreditoHome() {
 
         {/* Saldo / depósito em conta */}
         {!walletLoading && walletData && (
-          <ContaCard variant="saldo" valor={saldoConta} onPress={() => setCreditoTab('saldo')} />
+          <ContaCard variant="saldo" valor={saldoConta} onPress={() => scrollToArea('saldo')} />
         )}
 
         {/* Meus Empréstimos (Resumo + Grupos por status conforme DS v2.4) */}

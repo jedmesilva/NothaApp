@@ -27,8 +27,17 @@ import MeusAtivosView from '@/components/MeusAtivosView';
 import OfertasView from '@/components/OfertasView';
 import MenuView from '@/components/MenuView';
 import NotificacoesView from '@/components/NotificacoesView';
-import { useArea, type Area, type InvestirTab, type SidePanel } from '@/contexts/AreaContext';
+import {
+  useArea,
+  AREA_INDEX,
+  areaToIndex,
+  indexToArea,
+  type Area,
+  type InvestirTab,
+  type SidePanel,
+} from '@/contexts/AreaContext';
 import { useSettings } from '@/contexts/SettingsContext';
+import { useIsInvestorActive } from '@/hooks/useInvestorProfile';
 import { type AppPalette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 
@@ -36,6 +45,7 @@ const PARALLAX_FACTOR = 0.3;
 const MAX_OVERLAY_OPACITY = 0.16;
 const SNAP_RATIO = 0.25;
 const VELOCITY_THRESHOLD = 450;
+const EDGE_SWIPE_WIDTH = 40;
 const OPEN_DURATION = 260;
 const CLOSE_DURATION = 230;
 const SWITCH_DURATION = 260;
@@ -61,6 +71,7 @@ export default function TabLayout() {
     registerOpenPanel,
   } = useArea();
   const { settings, lastArea, hydrated: settingsHydrated, saveLastArea } = useSettings();
+  const { isInvestorActive, isLoading: investorLoading } = useIsInvestorActive();
 
   const [measuredWidth, setMeasuredWidth] = useState(0);
   const [openPanelState, setOpenPanelState] = useState<ActivePanel>('none');
@@ -80,9 +91,10 @@ export default function TabLayout() {
   // Progresso real dos painéis sobrepostos (0 = fechado, 1 = aberto)
   const menuProgress = useSharedValue(0);
   const notifProgress = useSharedValue(0);
-  // 0 = não decidido, 1 = abrindo menu, -1 = abrindo notificações, 2 = trocando Crédito<->Investimento, -2 = bloqueado
+  // 0 = não decidido, 1 = abrindo menu, -1 = abrindo notificações, 2 = trocando Saldo<->Crédito<->Investimento, -2 = bloqueado
   const panMode = useSharedValue<0 | 1 | -1 | 2 | -2>(0);
-  const dragStartProgress = useSharedValue<number>(area === 'investir' ? 1 : 0);
+  const dragStartProgress = useSharedValue<number>(areaToIndex(area));
+  const touchStartX = useSharedValue<number>(-1);
   const activePanelSV = useSharedValue<number>(0); // 0 = none, 1 = menu, -1 = notificacoes
 
   areaRef.current = area;
@@ -93,22 +105,28 @@ export default function TabLayout() {
   }, [pageWidth, pageWidthSV]);
 
   useEffect(() => {
+    if (area === 'saldo' && !hasVisitedSaldo) {
+      setHasVisitedSaldo(true);
+    }
     if (creditoTab === 'emprestimos' && !hasVisitedEmprestimos) {
       setHasVisitedEmprestimos(true);
     }
-    if (creditoTab === 'saldo' && !hasVisitedSaldo) {
-      setHasVisitedSaldo(true);
-    }
-  }, [creditoTab, hasVisitedEmprestimos, hasVisitedSaldo]);
+  }, [area, creditoTab, hasVisitedEmprestimos, hasVisitedSaldo]);
 
   useEffect(() => {
+    if (!isInvestorActive) {
+      if (investirTab !== 'carteira') {
+        setInvestirTab('carteira');
+      }
+      return;
+    }
     if (investirTab === 'ativos' && !hasVisitedAtivos) {
       setHasVisitedAtivos(true);
     }
     if (investirTab === 'ofertas' && !hasVisitedOfertas) {
       setHasVisitedOfertas(true);
     }
-  }, [investirTab, hasVisitedAtivos, hasVisitedOfertas]);
+  }, [isInvestorActive, investirTab, setInvestirTab, hasVisitedAtivos, hasVisitedOfertas]);
 
   const clearCloseSafetyTimer = useCallback(() => {
     if (closeSafetyTimerRef.current) {
@@ -118,7 +136,10 @@ export default function TabLayout() {
   }, []);
 
   const goToArea = useCallback((target: Area, animated: boolean) => {
-    const dest = target === 'investir' ? 1 : 0;
+    const dest = AREA_INDEX[target];
+    if (target === 'saldo') {
+      setHasVisitedSaldo(true);
+    }
     if (target !== areaRef.current) {
       commitArea(target);
     }
@@ -133,8 +154,7 @@ export default function TabLayout() {
       activePanelSV.value = 0;
       menuProgress.value = 0;
       notifProgress.value = 0;
-      const dest = areaRef.current === 'investir' ? 1 : 0;
-      scrollProgress.value = dest;
+      scrollProgress.value = AREA_INDEX[areaRef.current];
     }
     setOpenPanelState(panel);
   }, [clearCloseSafetyTimer, activePanelSV, menuProgress, notifProgress, scrollProgress]);
@@ -151,7 +171,7 @@ export default function TabLayout() {
     if (target === 1) {
       notifProgress.value = 0;
       activePanelSV.value = 1;
-      scrollProgress.value = areaRef.current === 'investir' ? 1 : 0;
+      scrollProgress.value = AREA_INDEX[areaRef.current];
       setOpenPanelState('menu');
     } else {
       scheduleCloseSafety();
@@ -172,7 +192,7 @@ export default function TabLayout() {
     if (target === 1) {
       menuProgress.value = 0;
       activePanelSV.value = -1;
-      scrollProgress.value = areaRef.current === 'investir' ? 1 : 0;
+      scrollProgress.value = AREA_INDEX[areaRef.current];
       setOpenPanelState('notificacoes');
     } else {
       scheduleCloseSafety();
@@ -220,19 +240,21 @@ export default function TabLayout() {
     return () => sub.remove();
   }, [openPanelState, animateMenuTo, animateNotifTo]);
 
-  // Aplica a preferência de tela inicial uma única vez após carregar configurações do aparelho
+  // Aplica a preferência de tela inicial uma única vez após carregar configurações e status de investidor
   useEffect(() => {
-    if (!settingsHydrated || appliedInitialAreaRef.current) return;
+    if (!settingsHydrated || investorLoading || appliedInitialAreaRef.current) return;
     appliedInitialAreaRef.current = true;
     if (pathname.endsWith('/ofertas') || pathname.endsWith('/carteira')) return;
-    const desired: Area =
+    const rawDesired: Area =
       settings.defaultStartArea === 'ultima'
         ? lastArea
         : settings.defaultStartArea;
+    const desired: Area =
+      rawDesired === 'investir' && !isInvestorActive ? 'credito' : rawDesired;
     if (desired !== areaRef.current) {
       goToArea(desired, false);
     }
-  }, [settingsHydrated, pathname, settings.defaultStartArea, lastArea, goToArea]);
+  }, [settingsHydrated, investorLoading, isInvestorActive, pathname, settings.defaultStartArea, lastArea, goToArea]);
 
   // Persiste última área visitada para suportar "Última acessada"
   useEffect(() => {
@@ -243,20 +265,23 @@ export default function TabLayout() {
   // Suporta deep links / notificações que navegam para /(tabs)/ofertas ou /(tabs)/carteira
   useEffect(() => {
     if (pathname.endsWith('/ofertas')) {
-      setInvestirTab('ofertas');
-      setHasVisitedOfertas(true);
+      if (isInvestorActive) {
+        setInvestirTab('ofertas');
+        setHasVisitedOfertas(true);
+      } else {
+        setInvestirTab('carteira');
+      }
       goToArea('investir', false);
     } else if (pathname.endsWith('/carteira')) {
       setInvestirTab('carteira');
       goToArea('investir', false);
     }
-  }, [pathname, setInvestirTab, goToArea]);
+  }, [pathname, isInvestorActive, setInvestirTab, goToArea]);
 
   // Ao voltar de telas internas (Perfil, Conta, detalhes), garante alinhamento exato da área ativa
   useFocusEffect(
     useCallback(() => {
-      const dest = areaRef.current === 'investir' ? 1 : 0;
-      scrollProgress.value = dest;
+      scrollProgress.value = AREA_INDEX[areaRef.current];
     }, [scrollProgress]),
   );
 
@@ -269,35 +294,46 @@ export default function TabLayout() {
 
   const handleNavigateFromNotifications = useCallback((
     targetArea: Area,
-    tab?: 'inicio' | 'emprestimos' | 'saldo' | InvestirTab,
+    tab?: 'inicio' | 'emprestimos' | InvestirTab,
     filter?: string,
   ) => {
-    if (targetArea === 'credito') {
+    if (targetArea === 'saldo') {
+      setHasVisitedSaldo(true);
+    } else if (targetArea === 'credito') {
       if (tab === 'emprestimos') {
         openEmprestimos(filter);
         setHasVisitedEmprestimos(true);
-      } else if (tab === 'saldo') {
-        setCreditoTab('saldo');
-        setHasVisitedSaldo(true);
       } else if (tab === 'inicio') {
         setCreditoTab('inicio');
       }
-    } else if (tab === 'carteira' || tab === 'ativos' || tab === 'ofertas') {
+    } else if (isInvestorActive && (tab === 'carteira' || tab === 'ativos' || tab === 'ofertas')) {
       setInvestirTab(tab);
       if (tab === 'ativos') setHasVisitedAtivos(true);
       if (tab === 'ofertas') setHasVisitedOfertas(true);
+    } else {
+      setInvestirTab('carteira');
     }
     goToArea(targetArea, false);
     animateNotifTo(0);
-  }, [openEmprestimos, setCreditoTab, setInvestirTab, goToArea, animateNotifTo]);
+  }, [isInvestorActive, openEmprestimos, setCreditoTab, setInvestirTab, goToArea, animateNotifTo]);
 
-  // ── Gesto horizontal unificado (100% Reanimated): Crédito <-> Investimento + bordas Menu/Notificações ──
+  const handleNavigateSaldoFromMenu = useCallback(() => {
+    setHasVisitedSaldo(true);
+    goToArea('saldo', false);
+    animateMenuTo(0);
+  }, [goToArea, animateMenuTo]);
+
+  // ── Gesto horizontal unificado (100% Reanimated): Saldo <-> Crédito <-> Investimento + bordas Menu/Notificações em qualquer tela ──
   const pagerGesture = useMemo(
     () =>
       Gesture.Pan()
         .enabled(openPanelState === 'none')
         .activeOffsetX([-12, 12])
         .failOffsetY([-10, 10])
+        .onBegin((e) => {
+          'worklet';
+          touchStartX.value = e.x;
+        })
         .onStart(() => {
           'worklet';
           if (isGestureLocked.value || activePanelSV.value !== 0) {
@@ -305,7 +341,8 @@ export default function TabLayout() {
             return;
           }
           panMode.value = 0;
-          dragStartProgress.value = scrollProgress.value >= 0.5 ? 1 : 0;
+          const rounded = Math.round(scrollProgress.value);
+          dragStartProgress.value = rounded < 0 ? 0 : rounded > 2 ? 2 : rounded;
         })
         .onUpdate((e) => {
           'worklet';
@@ -318,14 +355,23 @@ export default function TabLayout() {
 
           if (panMode.value === 0) {
             if (Math.abs(e.translationX) < 4) return;
-            if (dragStartProgress.value === 0 && e.translationX > 0) {
-              // Em Crédito arrastando para a direita -> abre Menu
+            const startedLeftEdge = touchStartX.value >= 0 && touchStartX.value <= EDGE_SWIPE_WIDTH;
+            const startedRightEdge = touchStartX.value >= w - EDGE_SWIPE_WIDTH;
+
+            if (startedLeftEdge && e.translationX > 0) {
+              // Extremidade esquerda em qualquer tela -> abre Menu
               panMode.value = 1;
-            } else if (dragStartProgress.value === 1 && e.translationX < 0) {
+            } else if (startedRightEdge && e.translationX < 0) {
+              // Extremidade direita em qualquer tela -> abre Notificações
+              panMode.value = -1;
+            } else if (dragStartProgress.value === 0 && e.translationX > 0) {
+              // Em Saldo arrastando para a direita -> abre Menu
+              panMode.value = 1;
+            } else if (dragStartProgress.value === 2 && e.translationX < 0) {
               // Em Investimento arrastando para a esquerda -> abre Notificações
               panMode.value = -1;
             } else {
-              // Troca entre Crédito e Investimento
+              // Miolo da tela: troca entre Saldo, Crédito e Investimento
               panMode.value = 2;
             }
           }
@@ -337,8 +383,11 @@ export default function TabLayout() {
             const next = -e.translationX / w;
             notifProgress.value = next < 0 ? 0 : next > 1 ? 1 : next;
           } else if (panMode.value === 2) {
-            const next = dragStartProgress.value - e.translationX / w;
-            scrollProgress.value = next < 0 ? 0 : next > 1 ? 1 : next;
+            const start = dragStartProgress.value;
+            const minP = Math.max(0, start - 1);
+            const maxP = Math.min(2, start + 1);
+            const next = start - e.translationX / w;
+            scrollProgress.value = next < minP ? minP : next > maxP ? maxP : next;
           }
         })
         .onEnd((e) => {
@@ -367,24 +416,22 @@ export default function TabLayout() {
             }
           } else if (panMode.value === 2) {
             const start = dragStartProgress.value;
-            let goInvestir: boolean;
-            if (start === 0) {
-              goInvestir =
-                scrollProgress.value >= SNAP_RATIO ||
-                (e.velocityX < -VELOCITY_THRESHOLD && scrollProgress.value > 0.03);
-            } else {
-              goInvestir =
-                scrollProgress.value > 1 - SNAP_RATIO &&
-                !(e.velocityX > VELOCITY_THRESHOLD && scrollProgress.value < 0.97);
+            const delta = scrollProgress.value - start;
+            let targetIndex = start;
+            if (delta >= SNAP_RATIO || (e.velocityX < -VELOCITY_THRESHOLD && delta > 0.03)) {
+              targetIndex = Math.min(2, start + 1);
+            } else if (delta <= -SNAP_RATIO || (e.velocityX > VELOCITY_THRESHOLD && delta < -0.03)) {
+              targetIndex = Math.max(0, start - 1);
             }
-            const targetArea: Area = goInvestir ? 'investir' : 'credito';
+            const targetArea = indexToArea(targetIndex);
             runOnJS(commitArea)(targetArea);
-            scrollProgress.value = withTiming(goInvestir ? 1 : 0, {
+            scrollProgress.value = withTiming(targetIndex, {
               duration: SWITCH_DURATION,
               easing: EASE_OUT_CUBIC,
             });
           }
           panMode.value = 0;
+          touchStartX.value = -1;
         })
         .onFinalize((_e, success) => {
           'worklet';
@@ -394,8 +441,9 @@ export default function TabLayout() {
             } else if (panMode.value === -1 && activePanelSV.value !== -1) {
               notifProgress.value = withTiming(0, { duration: CLOSE_DURATION, easing: EASE_OUT_CUBIC });
             } else if (panMode.value === 2) {
-              const fallbackDest = scrollProgress.value >= 0.5 ? 1 : 0;
-              runOnJS(commitArea)(fallbackDest === 1 ? 'investir' : 'credito');
+              const rounded = Math.round(scrollProgress.value);
+              const fallbackDest = rounded < 0 ? 0 : rounded > 2 ? 2 : rounded;
+              runOnJS(commitArea)(indexToArea(fallbackDest));
               scrollProgress.value = withTiming(fallbackDest, {
                 duration: SWITCH_DURATION,
                 easing: EASE_OUT_CUBIC,
@@ -403,6 +451,7 @@ export default function TabLayout() {
             }
           }
           panMode.value = 0;
+          touchStartX.value = -1;
         }),
     [
       openPanelState,
@@ -410,6 +459,7 @@ export default function TabLayout() {
       activePanelSV,
       panMode,
       dragStartProgress,
+      touchStartX,
       scrollProgress,
       pageWidthSV,
       menuProgress,
@@ -534,15 +584,24 @@ export default function TabLayout() {
 
   return (
     <View style={s.root} onLayout={handleContainerLayout}>
-      {/* Camada principal (Pager Crédito/Investimento + Header/Footer com gradiente) com paralax */}
+      {/* Camada principal (Pager Saldo/Crédito/Investimento + Header/Footer com gradiente) com paralax */}
       <Animated.View
         style={[s.mainLayer, mainParallaxStyle]}
         pointerEvents={openPanelState === 'none' ? 'auto' : 'none'}
       >
         <GestureDetector gesture={pagerGesture}>
           <View style={s.pagerWrap}>
-            <Animated.View style={[s.pagerTrack, { width: pageWidth * 2 }, pagerTrackStyle]}>
-              {/* Página 1: Crédito (Início + Meus empréstimos + Saldo) */}
+            <Animated.View style={[s.pagerTrack, { width: pageWidth * 3 }, pagerTrackStyle]}>
+              {/* Página 0: Saldo global (sem footer) */}
+              <View style={[s.page, { width: pageWidth }]}>
+                {(hasVisitedSaldo || area === 'saldo') && (
+                  <View style={s.tabPane}>
+                    <SaldoView />
+                  </View>
+                )}
+              </View>
+
+              {/* Página 1: Crédito (Início + Meus empréstimos) */}
               <View style={[s.page, { width: pageWidth }]}>
                 <View style={[s.tabPane, creditoTab !== 'inicio' && s.hidden]}>
                   <CreditoHome />
@@ -552,24 +611,19 @@ export default function TabLayout() {
                     <MeusEmprestimosView />
                   </View>
                 )}
-                {hasVisitedSaldo && (
-                  <View style={[s.tabPane, creditoTab !== 'saldo' && s.hidden]}>
-                    <SaldoView />
-                  </View>
-                )}
               </View>
 
-              {/* Página 2: Investimento (Dashboard + Meus ativos + Ofertas) */}
+              {/* Página 2: Investimento (ativação enquanto inativo; Dashboard + Meus ativos + Ofertas quando ativo) */}
               <View style={[s.page, { width: pageWidth }]}>
-                <View style={[s.tabPane, investirTab !== 'carteira' && s.hidden]}>
+                <View style={[s.tabPane, isInvestorActive && investirTab !== 'carteira' && s.hidden]}>
                   <CarteiraView />
                 </View>
-                {hasVisitedAtivos && (
+                {isInvestorActive && hasVisitedAtivos && (
                   <View style={[s.tabPane, investirTab !== 'ativos' && s.hidden]}>
                     <MeusAtivosView />
                   </View>
                 )}
-                {hasVisitedOfertas && (
+                {isInvestorActive && hasVisitedOfertas && (
                   <View style={[s.tabPane, investirTab !== 'ofertas' && s.hidden]}>
                     <OfertasView />
                   </View>
@@ -592,7 +646,10 @@ export default function TabLayout() {
           style={[s.panelOverlay, menuOverlayStyle]}
           pointerEvents={openPanelState === 'menu' ? 'auto' : 'none'}
         >
-          <MenuView onBack={() => animateMenuTo(0)} />
+          <MenuView
+            onBack={() => animateMenuTo(0)}
+            onNavigateSaldo={handleNavigateSaldoFromMenu}
+          />
         </Animated.View>
       </GestureDetector>
 

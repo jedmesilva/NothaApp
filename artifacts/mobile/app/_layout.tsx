@@ -24,6 +24,7 @@ import GlobalOfertaOverlay from '@/components/GlobalOfertaOverlay';
 import { OfertaOverlayProvider } from '@/contexts/OfertaOverlayContext';
 import { AdjustedAmountsProvider } from '@/contexts/AdjustedAmountsContext';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
+import { useIsInvestorActive } from '@/hooks/useInvestorProfile';
 import {
   PlusJakartaSans_400Regular,
   PlusJakartaSans_500Medium,
@@ -147,8 +148,10 @@ function RootLayoutNav({ fontsReady }: { fontsReady: boolean }) {
     [isDark, C.bg, C.ink, C.line, C.ctaBg],
   );
 
-  // Registra token de push assim que o usuário estiver autenticado
-  usePushNotifications(!!user);
+  const { isInvestorActive } = useIsInvestorActive();
+
+  // Registra token de push para ofertas somente quando o usuário estiver com o modo investimento ativo
+  usePushNotifications(!!user, isInvestorActive);
 
   // Limpa cache de dados quando usuário sai ou troca de conta
   useEffect(() => {

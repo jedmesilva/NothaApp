@@ -27,8 +27,8 @@ export function resolveNotificationRoute(rawRoute: string): NotificationRouteTar
     return { kind: 'tab', area: 'credito', tab: 'inicio' };
   }
 
-  if (path === '/(tabs)/saldo') {
-    return { kind: 'tab', area: 'credito', tab: 'saldo' };
+  if (path === '/(tabs)/saldo' || path === '/saldo') {
+    return { kind: 'tab', area: 'saldo' };
   }
 
   if (path === '/(tabs)/ofertas') {
@@ -83,20 +83,24 @@ export function navigateFromNotificationRoute(
         } else if (target.tab) {
           options.fallbackArea.setCreditoTab(target.tab as CreditoTab);
         }
-      } else if (target.tab) {
+      } else if (target.area === 'investir' && target.tab) {
         options.fallbackArea.setInvestirTab(target.tab as InvestirTab);
       }
       options.fallbackArea.scrollToArea(target.area);
     }
 
     const fallbackHref =
-      !options.fallbackArea && target.area === 'investir' && target.tab === 'ofertas'
-        ? '/(tabs)/ofertas'
-        : !options.fallbackArea && target.area === 'investir' && target.tab === 'carteira'
-          ? '/(tabs)/carteira'
-          : '/(tabs)';
+      !options.fallbackArea && target.area === 'saldo'
+        ? '/conta'
+        : !options.fallbackArea && target.area === 'investir' && target.tab === 'ofertas'
+          ? '/(tabs)/ofertas'
+          : !options.fallbackArea && target.area === 'investir' && target.tab === 'carteira'
+            ? '/(tabs)/carteira'
+            : '/(tabs)';
 
-    if (router.canDismiss()) {
+    if (fallbackHref === '/conta') {
+      router.push('/conta' as any);
+    } else if (router.canDismiss()) {
       router.dismissTo(fallbackHref as any);
     } else {
       router.replace(fallbackHref as any);

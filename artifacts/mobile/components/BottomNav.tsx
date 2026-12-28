@@ -6,7 +6,7 @@ import Animated, {
   useAnimatedStyle,
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Home, HandCoins, Wallet, TrendingUp, Briefcase, Compass } from 'lucide-react-native';
+import { Home, HandCoins, TrendingUp, Briefcase, Compass } from 'lucide-react-native';
 import {
   TAB_CHROME_FADE,
   useArea,
@@ -17,6 +17,7 @@ import {
 import { radii, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { ScalePressable } from '@/components/ds';
+import { useIsInvestorActive } from '@/hooks/useInvestorProfile';
 
 type TabDef<T extends string> = {
   id: T;
@@ -43,17 +44,6 @@ const CREDITO_TABS: TabDef<CreditoTab>[] = [
     label: 'Meus empréstimos',
     renderIcon: (active, activeColor, inactiveColor) => (
       <HandCoins
-        size={ICON_SIZE}
-        color={active ? activeColor : inactiveColor}
-        strokeWidth={active ? 2.25 : 1.8}
-      />
-    ),
-  },
-  {
-    id: 'saldo',
-    label: 'Saldo',
-    renderIcon: (active, activeColor, inactiveColor) => (
-      <Wallet
         size={ICON_SIZE}
         color={active ? activeColor : inactiveColor}
         strokeWidth={active ? 2.25 : 1.8}
@@ -110,27 +100,65 @@ export default function BottomNav() {
     setCreditoTab,
     setInvestirTab,
   } = useArea();
+  const { isInvestorActive } = useIsInvestorActive();
 
-  const creditoStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollProgress.value, [0, 0.45], [1, 0], Extrapolation.CLAMP),
-    transform: [
-      {
-        translateX: interpolate(scrollProgress.value, [0, 0.5], [0, -18], Extrapolation.CLAMP),
-      },
-    ],
-  }));
+  // scrollProgress: 0 = Saldo (sem footer), 1 = Crédito, 2 = Investimento
+  const wrapperStyle = useAnimatedStyle(() => {
+    const p = scrollProgress.value;
+    if (isInvestorActive) {
+      return {
+        opacity: interpolate(p, [0.4, 0.92], [0, 1], Extrapolation.CLAMP),
+        transform: [
+          {
+            translateY: interpolate(p, [0.35, 0.95], [28, 0], Extrapolation.CLAMP),
+          },
+        ],
+      };
+    }
+    return {
+      opacity: interpolate(p, [0.4, 0.92, 1.08, 1.5], [0, 1, 1, 0], Extrapolation.CLAMP),
+      transform: [
+        {
+          translateY: interpolate(p, [0.35, 0.95, 1.05, 1.6], [28, 0, 0, 28], Extrapolation.CLAMP),
+        },
+      ],
+    };
+  }, [isInvestorActive]);
+
+  const creditoStyle = useAnimatedStyle(() => {
+    const p = scrollProgress.value;
+    if (!isInvestorActive) {
+      return {
+        opacity: 1,
+        transform: [{ translateX: 0 }],
+      };
+    }
+    return {
+      opacity: interpolate(p, [0.4, 0.9, 1.05, 1.48], [0, 1, 1, 0], Extrapolation.CLAMP),
+      transform: [
+        {
+          translateX: interpolate(p, [0.4, 1, 1.5], [16, 0, -18], Extrapolation.CLAMP),
+        },
+      ],
+    };
+  }, [isInvestorActive]);
 
   const investirStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollProgress.value, [0.55, 1], [0, 1], Extrapolation.CLAMP),
+    opacity: interpolate(scrollProgress.value, [1.52, 1.96], [0, 1], Extrapolation.CLAMP),
     transform: [
       {
-        translateX: interpolate(scrollProgress.value, [0.5, 1], [18, 0], Extrapolation.CLAMP),
+        translateX: interpolate(scrollProgress.value, [1.5, 2], [18, 0], Extrapolation.CLAMP),
       },
     ],
   }));
 
+  const footerInteractive = area === 'credito' || (area === 'investir' && isInvestorActive);
+
   return (
-    <View style={s.wrapper} pointerEvents="box-none">
+    <Animated.View
+      style={[s.wrapper, wrapperStyle]}
+      pointerEvents={footerInteractive ? 'box-none' : 'none'}
+    >
       <View style={s.fadeWrap} pointerEvents="none">
         <LinearGradient
           colors={[C.chromeFade0, C.chromeFade1, C.chromeFade2, C.bg]}
@@ -164,31 +192,33 @@ export default function BottomNav() {
             })}
           </Animated.View>
 
-          <Animated.View
-            style={[s.cluster, investirStyle]}
-            pointerEvents={area === 'investir' ? 'auto' : 'none'}
-          >
-            {INVESTIR_TABS.map((tab) => {
-              const isActive = investirTab === tab.id;
-              return (
-                <ScalePressable
-                  key={tab.id}
-                  variant="small"
-                  style={[s.iconPill, isActive && s.iconPillActive]}
-                  onPress={() => setInvestirTab(tab.id)}
-                  accessibilityRole="tab"
-                  accessibilityLabel={tab.label}
-                  accessibilityState={{ selected: isActive }}
-                  hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                >
-                  {tab.renderIcon(isActive, C.ink, C.inkFaint)}
-                </ScalePressable>
-              );
-            })}
-          </Animated.View>
+          {isInvestorActive && (
+            <Animated.View
+              style={[s.cluster, investirStyle]}
+              pointerEvents={area === 'investir' ? 'auto' : 'none'}
+            >
+              {INVESTIR_TABS.map((tab) => {
+                const isActive = investirTab === tab.id;
+                return (
+                  <ScalePressable
+                    key={tab.id}
+                    variant="small"
+                    style={[s.iconPill, isActive && s.iconPillActive]}
+                    onPress={() => setInvestirTab(tab.id)}
+                    accessibilityRole="tab"
+                    accessibilityLabel={tab.label}
+                    accessibilityState={{ selected: isActive }}
+                    hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                  >
+                    {tab.renderIcon(isActive, C.ink, C.inkFaint)}
+                  </ScalePressable>
+                );
+              })}
+            </Animated.View>
+          )}
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 

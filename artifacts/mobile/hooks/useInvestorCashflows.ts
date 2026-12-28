@@ -18,12 +18,12 @@ export type CashflowsData = {
  * Busca os fluxos de caixa do investidor no período [start, end].
  * Ambos no formato YYYY-MM-DD.
  */
-export function useInvestorCashflows(start: string | null, end: string | null) {
+export function useInvestorCashflows(start: string | null, end: string | null, enabled = true) {
   return useQuery({
     queryKey: ['investor-cashflows', start, end],
     queryFn: () =>
       apiFetch<CashflowsData>(`/api/investor/cashflows?start=${start}&end=${end}`),
-    enabled: !!start && !!end,
+    enabled: enabled && !!start && !!end,
     staleTime: 60_000,
   });
 }

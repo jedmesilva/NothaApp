@@ -29,7 +29,7 @@ function txLabel(tx: WalletTransaction): string {
 export default function SaldoView() {
   const { colors: C } = useTheme();
   const s = useThemedStyles(makeStyles);
-  const { contentTopInset, contentBottomInset } = useTabContentInsets();
+  const { contentTopInset, bottomPad } = useTabContentInsets();
   const { data, isLoading, isError } = useWallet();
 
   const balanceCents = data?.wallet.balanceCents ?? 0;
@@ -40,7 +40,7 @@ export default function SaldoView() {
       style={s.scroll}
       contentContainerStyle={[
         s.scrollContent,
-        { paddingTop: contentTopInset, paddingBottom: contentBottomInset },
+        { paddingTop: contentTopInset, paddingBottom: bottomPad + spacing[6] },
       ]}
       showsVerticalScrollIndicator={false}
       nestedScrollEnabled

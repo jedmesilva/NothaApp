@@ -42,11 +42,12 @@ export type InvestorOffersData = {
   offers: InvestorOffer[];
 };
 
-export function useInvestorOffers(refetchInterval?: number) {
+export function useInvestorOffers(refetchInterval?: number, enabled = true) {
   return useQuery({
     queryKey: ['investor-offers'],
     queryFn: () => apiFetch<InvestorOffersData>('/api/investor/offers'),
-    refetchInterval,
+    refetchInterval: enabled ? refetchInterval : false,
+    enabled,
   });
 }
 

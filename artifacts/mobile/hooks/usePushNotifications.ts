@@ -31,7 +31,7 @@ function extractPushRoute(data: Record<string, unknown> | undefined): string | n
   return null;
 }
 
-export function usePushNotifications(isAuthenticated: boolean) {
+export function usePushNotifications(isAuthenticated: boolean, isInvestorActive = false) {
   const areaCtx = useOptionalArea();
 
   useEffect(() => {
@@ -110,6 +110,9 @@ export function usePushNotifications(isAuthenticated: boolean) {
         return;
       }
 
+      // Só registra token de ofertas se o modo investimento estiver ativo
+      if (!isInvestorActive) return;
+
       // Registra no servidor
       try {
         await apiFetch('/api/investor/push-token', {
@@ -124,5 +127,5 @@ export function usePushNotifications(isAuthenticated: boolean) {
     return () => {
       sub.remove();
     };
-  }, [isAuthenticated, areaCtx]);
+  }, [isAuthenticated, isInvestorActive, areaCtx]);
 }

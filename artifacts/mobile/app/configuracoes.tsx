@@ -29,6 +29,7 @@ import {
   Smartphone,
   CreditCard,
   History,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react-native';
 import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
@@ -46,6 +47,7 @@ import {
   type DefaultStartArea,
 } from '@/contexts/SettingsContext';
 import { useToast } from '@/contexts/ToastContext';
+import { useIsInvestorActive } from '@/hooks/useInvestorProfile';
 
 const THEME_OPTIONS: {
   key: ThemePreference;
@@ -64,6 +66,7 @@ const START_AREA_OPTIONS: {
   desc: string;
   Icon: LucideIcon;
 }[] = [
+  { key: 'saldo', label: 'Saldo', desc: 'Abre direto no saldo e extrato', Icon: Wallet },
   { key: 'credito', label: 'Crédito', desc: 'Abre direto nos seus empréstimos', Icon: CreditCard },
   { key: 'investir', label: 'Investimento', desc: 'Abre direto na sua carteira', Icon: TrendingUp },
   { key: 'ultima', label: 'Última acessada', desc: 'Volta para onde você parou', Icon: History },
@@ -76,6 +79,7 @@ const THEME_LABEL: Record<ThemePreference, string> = {
 };
 
 const START_AREA_LABEL: Record<DefaultStartArea, string> = {
+  saldo: 'Saldo',
   credito: 'Crédito',
   investir: 'Investimento',
   ultima: 'Última acessada',
@@ -169,6 +173,15 @@ export default function ConfiguracoesScreen() {
   const [themeSheetOpen, setThemeSheetOpen] = useState(false);
   const [startSheetOpen, setStartSheetOpen] = useState(false);
   const [clearingCache, setClearingCache] = useState(false);
+  const { isInvestorActive } = useIsInvestorActive();
+
+  const startAreaOptions = isInvestorActive
+    ? START_AREA_OPTIONS
+    : START_AREA_OPTIONS.filter((opt) => opt.key !== 'investir');
+  const effectiveStartArea: DefaultStartArea =
+    !isInvestorActive && settings.defaultStartArea === 'investir'
+      ? 'credito'
+      : settings.defaultStartArea;
 
   const appVersion = Constants.expoConfig?.version ?? '1.0.0';
 
@@ -249,19 +262,23 @@ export default function ConfiguracoesScreen() {
                   />
                 }
               />
-              <View style={s.divider} />
-              <SettingRow
-                Icon={TrendingUp}
-                label="Novas ofertas"
-                subtitle="Alertas de oportunidades de investimento"
-                trailing={
-                  <BrandSwitch
-                    value={settings.notifications.ofertas}
-                    onValueChange={(v) => setNotificationSetting('ofertas', v)}
-                    accessibilityLabel="Notificações de novas ofertas"
+              {isInvestorActive && (
+                <>
+                  <View style={s.divider} />
+                  <SettingRow
+                    Icon={TrendingUp}
+                    label="Novas ofertas"
+                    subtitle="Alertas de oportunidades de investimento"
+                    trailing={
+                      <BrandSwitch
+                        value={settings.notifications.ofertas}
+                        onValueChange={(v) => setNotificationSetting('ofertas', v)}
+                        accessibilityLabel="Notificações de novas ofertas"
+                      />
+                    }
                   />
-                }
-              />
+                </>
+              )}
               <View style={s.divider} />
               <SettingRow
                 Icon={ArrowLeftRight}
@@ -324,7 +341,7 @@ export default function ConfiguracoesScreen() {
                 Icon={Home}
                 label="Tela inicial"
                 subtitle="Escolha onde o app abre ao entrar"
-                value={START_AREA_LABEL[settings.defaultStartArea]}
+                value={START_AREA_LABEL[effectiveStartArea]}
                 showChevron
                 onPress={() => setStartSheetOpen(true)}
               />
@@ -397,8 +414,8 @@ export default function ConfiguracoesScreen() {
           Defina qual área deve aparecer primeiro quando você abrir o aplicativo.
         </BodyText>
         <View style={s.sheetList}>
-          {START_AREA_OPTIONS.map((opt, idx) => {
-            const selected = settings.defaultStartArea === opt.key;
+          {startAreaOptions.map((opt, idx) => {
+            const selected = effectiveStartArea === opt.key;
             return (
               <React.Fragment key={opt.key}>
                 {idx > 0 && <View style={s.divider} />}
