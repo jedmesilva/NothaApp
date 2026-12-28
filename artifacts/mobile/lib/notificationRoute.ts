@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import type { Area, CreditoTab, InvestirTab } from '@/contexts/AreaContext';
+import type { Area, SaldoTab, CreditoTab, InvestirTab } from '@/contexts/AreaContext';
 
-export type NotificationTab = CreditoTab | InvestirTab;
+export type NotificationTab = SaldoTab | CreditoTab | InvestirTab;
 
 export type NotificationRouteTarget =
   | { kind: 'tab'; area: Area; tab?: NotificationTab; filter?: string }
@@ -28,7 +28,11 @@ export function resolveNotificationRoute(rawRoute: string): NotificationRouteTar
   }
 
   if (path === '/(tabs)/saldo' || path === '/saldo') {
-    return { kind: 'tab', area: 'saldo' };
+    return { kind: 'tab', area: 'saldo', tab: 'inicio' };
+  }
+
+  if (path === '/(tabs)/extrato' || path === '/extrato') {
+    return { kind: 'tab', area: 'saldo', tab: 'extrato' };
   }
 
   if (path === '/(tabs)/ofertas') {
@@ -49,6 +53,7 @@ export function resolveNotificationRoute(rawRoute: string): NotificationRouteTar
 export interface NavigateNotificationOptions {
   onNavigateTab?: (area: Area, tab?: NotificationTab, filter?: string) => void;
   fallbackArea?: {
+    setSaldoTab: (tab: SaldoTab) => void;
     setCreditoTab: (tab: CreditoTab) => void;
     setInvestirTab: (tab: InvestirTab) => void;
     openEmprestimos: (filter?: string) => void;
@@ -77,7 +82,9 @@ export function navigateFromNotificationRoute(
     }
 
     if (options.fallbackArea) {
-      if (target.area === 'credito') {
+      if (target.area === 'saldo') {
+        options.fallbackArea.setSaldoTab((target.tab as SaldoTab) ?? 'inicio');
+      } else if (target.area === 'credito') {
         if (target.tab === 'emprestimos') {
           options.fallbackArea.openEmprestimos(target.filter);
         } else if (target.tab) {

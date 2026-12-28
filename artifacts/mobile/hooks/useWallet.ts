@@ -4,10 +4,18 @@ import { apiFetch } from '@/lib/apiClient';
 export type WalletTransaction = {
   id: string;
   walletId: string;
-  type: 'deposit' | 'withdrawal' | 'loan_disbursement' | 'loan_payment' | 'investment_out' | 'investment_return';
+  type:
+    | 'deposit'
+    | 'withdrawal'
+    | 'loan_disbursement'
+    | 'loan_payment'
+    | 'investment_out'
+    | 'investment_return'
+    | 'position_transfer_out'
+    | 'position_transfer_in';
   direction: 'credit' | 'debit';
   amountCents: number;
-  status: 'pending' | 'completed' | 'failed';
+  status: 'pending' | 'reserved' | 'completed' | 'failed';
   pixKey?: string | null;
   description?: string | null;
   referenceId?: string | null;
@@ -20,12 +28,21 @@ export type WalletData = {
 };
 
 export const TRANSACTION_LABELS: Record<WalletTransaction['type'], string> = {
-  deposit:           'Depósito',
-  withdrawal:        'Saque via Pix',
-  loan_disbursement: 'Empréstimo liberado',
-  loan_payment:      'Pagamento de parcela',
-  investment_out:    'Investimento realizado',
-  investment_return: 'Retorno de investimento',
+  deposit:               'Depósito',
+  withdrawal:            'Saque via Pix',
+  loan_disbursement:     'Empréstimo liberado',
+  loan_payment:          'Pagamento de parcela',
+  investment_out:        'Investimento realizado',
+  investment_return:     'Retorno de investimento',
+  position_transfer_out: 'Venda de posição',
+  position_transfer_in:  'Compra de posição',
+};
+
+export const TRANSACTION_STATUS_LABELS: Record<WalletTransaction['status'], string> = {
+  pending:   'Pendente',
+  reserved:  'Reservada',
+  completed: 'Concluída',
+  failed:    'Falhou',
 };
 
 export function useWallet() {

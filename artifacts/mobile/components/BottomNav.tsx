@@ -6,11 +6,19 @@ import Animated, {
   useAnimatedStyle,
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Home, HandCoins, TrendingUp, Briefcase, Compass } from 'lucide-react-native';
+import {
+  Home,
+  ReceiptText,
+  HandCoins,
+  TrendingUp,
+  Briefcase,
+  Compass,
+} from 'lucide-react-native';
 import {
   TAB_CHROME_FADE,
   useArea,
   useTabContentInsets,
+  type SaldoTab,
   type CreditoTab,
   type InvestirTab,
 } from '@/contexts/AreaContext';
@@ -26,6 +34,31 @@ type TabDef<T extends string> = {
 };
 
 const ICON_SIZE = 22;
+
+const SALDO_TABS: TabDef<SaldoTab>[] = [
+  {
+    id: 'inicio',
+    label: 'Início',
+    renderIcon: (active, activeColor, inactiveColor) => (
+      <Home
+        size={ICON_SIZE}
+        color={active ? activeColor : inactiveColor}
+        strokeWidth={active ? 2.25 : 1.8}
+      />
+    ),
+  },
+  {
+    id: 'extrato',
+    label: 'Extrato',
+    renderIcon: (active, activeColor, inactiveColor) => (
+      <ReceiptText
+        size={ICON_SIZE}
+        color={active ? activeColor : inactiveColor}
+        strokeWidth={active ? 2.25 : 1.8}
+      />
+    ),
+  },
+];
 
 const CREDITO_TABS: TabDef<CreditoTab>[] = [
   {
@@ -94,57 +127,68 @@ export default function BottomNav() {
   const { bottomPad } = useTabContentInsets();
   const {
     area,
+    saldoTab,
     creditoTab,
     investirTab,
     scrollProgress,
+    setSaldoTab,
     setCreditoTab,
     setInvestirTab,
   } = useArea();
   const { isInvestorActive } = useIsInvestorActive();
 
-  // scrollProgress: 0 = Saldo (sem footer), 1 = Crédito, 2 = Investimento
+  // scrollProgress: 0 = Saldo, 1 = Crédito, 2 = Investimento (só oculta em Investimento inativo)
   const wrapperStyle = useAnimatedStyle(() => {
-    const p = scrollProgress.value;
     if (isInvestorActive) {
       return {
-        opacity: interpolate(p, [0.4, 0.92], [0, 1], Extrapolation.CLAMP),
-        transform: [
-          {
-            translateY: interpolate(p, [0.35, 0.95], [28, 0], Extrapolation.CLAMP),
-          },
-        ],
+        opacity: 1,
+        transform: [{ translateY: 0 }],
       };
     }
+    const p = scrollProgress.value;
     return {
-      opacity: interpolate(p, [0.4, 0.92, 1.08, 1.5], [0, 1, 1, 0], Extrapolation.CLAMP),
+      opacity: interpolate(p, [1, 1.45], [1, 0], Extrapolation.CLAMP),
       transform: [
         {
-          translateY: interpolate(p, [0.35, 0.95, 1.05, 1.6], [28, 0, 0, 28], Extrapolation.CLAMP),
+          translateY: interpolate(p, [1, 1.6], [0, 28], Extrapolation.CLAMP),
         },
       ],
     };
   }, [isInvestorActive]);
 
+  const saldoStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(scrollProgress.value, [0, 0.45], [1, 0], Extrapolation.CLAMP),
+    transform: [
+      {
+        translateX: interpolate(scrollProgress.value, [0, 0.5], [0, -18], Extrapolation.CLAMP),
+      },
+    ],
+  }));
+
   const creditoStyle = useAnimatedStyle(() => {
     const p = scrollProgress.value;
     if (!isInvestorActive) {
       return {
-        opacity: 1,
-        transform: [{ translateX: 0 }],
+        opacity: interpolate(p, [0.55, 1], [0, 1], Extrapolation.CLAMP),
+        transform: [
+          {
+            translateX: interpolate(p, [0.5, 1], [18, 0], Extrapolation.CLAMP),
+          },
+        ],
       };
     }
     return {
-      opacity: interpolate(p, [0.4, 0.9, 1.05, 1.48], [0, 1, 1, 0], Extrapolation.CLAMP),
+      opacity: interpolate(p, [0.55, 0.95, 1.05, 1.45], [0, 1, 1, 0], Extrapolation.CLAMP),
       transform: [
         {
-          translateX: interpolate(p, [0.4, 1, 1.5], [16, 0, -18], Extrapolation.CLAMP),
+          translateX: interpolate(p, [0.5, 1, 1.5], [18, 0, -18], Extrapolation.CLAMP),
         },
       ],
     };
   }, [isInvestorActive]);
 
   const investirStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollProgress.value, [1.52, 1.96], [0, 1], Extrapolation.CLAMP),
+    opacity: interpolate(scrollProgress.value, [1.55, 2], [0, 1], Extrapolation.CLAMP),
     transform: [
       {
         translateX: interpolate(scrollProgress.value, [1.5, 2], [18, 0], Extrapolation.CLAMP),
@@ -152,7 +196,7 @@ export default function BottomNav() {
     ],
   }));
 
-  const footerInteractive = area === 'credito' || (area === 'investir' && isInvestorActive);
+  const footerInteractive = area === 'saldo' || area === 'credito' || (area === 'investir' && isInvestorActive);
 
   return (
     <Animated.View
@@ -169,6 +213,29 @@ export default function BottomNav() {
 
       <View style={[s.footer, { paddingBottom: bottomPad }]}>
         <View style={s.slot}>
+          <Animated.View
+            style={[s.cluster, saldoStyle]}
+            pointerEvents={area === 'saldo' ? 'auto' : 'none'}
+          >
+            {SALDO_TABS.map((tab) => {
+              const isActive = saldoTab === tab.id;
+              return (
+                <ScalePressable
+                  key={tab.id}
+                  variant="small"
+                  style={[s.iconPill, isActive && s.iconPillActive]}
+                  onPress={() => setSaldoTab(tab.id)}
+                  accessibilityRole="tab"
+                  accessibilityLabel={tab.label}
+                  accessibilityState={{ selected: isActive }}
+                  hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                >
+                  {tab.renderIcon(isActive, C.ink, C.inkFaint)}
+                </ScalePressable>
+              );
+            })}
+          </Animated.View>
+
           <Animated.View
             style={[s.cluster, creditoStyle]}
             pointerEvents={area === 'credito' ? 'auto' : 'none'}

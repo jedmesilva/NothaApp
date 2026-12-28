@@ -1,18 +1,27 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   Text,
   ScrollView,
   StyleSheet,
 } from 'react-native';
-import { ArrowDown, ArrowUp, Plus } from 'lucide-react-native';
+import { ArrowDown, ArrowUp, ChevronRight, Plus } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { ActionRow, SectionTitle, Eyebrow, Skeleton, ExtratoSkeleton } from '@/components/ds';
+import {
+  ActionRow,
+  SectionTitle,
+  Eyebrow,
+  ScalePressable,
+  Skeleton,
+  ExtratoSkeleton,
+} from '@/components/ds';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useWallet, TRANSACTION_LABELS, type WalletTransaction } from '@/hooks/useWallet';
-import { useTabContentInsets } from '@/contexts/AreaContext';
+import { useArea, useTabContentInsets } from '@/contexts/AreaContext';
+
+const PREVIEW_LIMIT = 4;
 
 function formatBRL(cents: number): string {
   return (cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -29,18 +38,34 @@ function txLabel(tx: WalletTransaction): string {
 export default function SaldoView() {
   const { colors: C } = useTheme();
   const s = useThemedStyles(makeStyles);
-  const { contentTopInset, bottomPad } = useTabContentInsets();
+  const { contentTopInset, contentBottomInset } = useTabContentInsets();
+  const { setSaldoTab } = useArea();
   const { data, isLoading, isError } = useWallet();
 
   const balanceCents = data?.wallet.balanceCents ?? 0;
-  const transactions = data?.transactions ?? [];
+  const transactions = useMemo(() => data?.transactions ?? [], [data]);
+  const previewTransactions = useMemo(
+    () => transactions.slice(0, PREVIEW_LIMIT),
+    [transactions],
+  );
+
+  const { totalInCents, totalOutCents } = useMemo(() => {
+    let incoming = 0;
+    let outgoing = 0;
+    for (const tx of transactions) {
+      if (tx.status === 'failed') continue;
+      if (tx.direction === 'credit') incoming += tx.amountCents;
+      else outgoing += tx.amountCents;
+    }
+    return { totalInCents: incoming, totalOutCents: outgoing };
+  }, [transactions]);
 
   return (
     <ScrollView
       style={s.scroll}
       contentContainerStyle={[
         s.scrollContent,
-        { paddingTop: contentTopInset, paddingBottom: bottomPad + spacing[6] },
+        { paddingTop: contentTopInset, paddingBottom: contentBottomInset },
       ]}
       showsVerticalScrollIndicator={false}
       nestedScrollEnabled
@@ -64,25 +89,74 @@ export default function SaldoView() {
           />
         </View>
 
-        <View style={s.extratoCard}>
-          <SectionTitle style={{ marginBottom: spacing[4] }}>Extrato</SectionTitle>
+        {/* Resumo de entradas e saídas */}
+        <View style={s.summaryRow}>
+          <View style={s.summaryCard}>
+            <View style={s.summaryHeader}>
+              <View style={s.summaryIcon}>
+                <ArrowDown size={14} color={C.ink} strokeWidth={2.2} />
+              </View>
+              <Text style={s.summaryLabel}>Entradas</Text>
+            </View>
+            {isLoading ? (
+              <Skeleton width="72%" height={20} radius={radii.sm} />
+            ) : (
+              <Text style={s.summaryValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                R$ {formatBRL(totalInCents)}
+              </Text>
+            )}
+          </View>
 
-          {isLoading && <ExtratoSkeleton rows={4} />}
+          <View style={s.summaryCard}>
+            <View style={s.summaryHeader}>
+              <View style={s.summaryIcon}>
+                <ArrowUp size={14} color={C.inkSoft} strokeWidth={2.2} />
+              </View>
+              <Text style={s.summaryLabel}>Saídas</Text>
+            </View>
+            {isLoading ? (
+              <Skeleton width="72%" height={20} radius={radii.sm} />
+            ) : (
+              <Text style={s.summaryValueMuted} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                R$ {formatBRL(totalOutCents)}
+              </Text>
+            )}
+          </View>
+        </View>
+
+        {/* Últimas movimentações */}
+        <View style={s.extratoCard}>
+          <View style={s.extratoHeader}>
+            <SectionTitle>Últimas movimentações</SectionTitle>
+            {transactions.length > 0 && (
+              <ScalePressable
+                style={s.seeAllBtn}
+                onPress={() => setSaldoTab('extrato')}
+                accessibilityRole="button"
+                accessibilityLabel="Ver extrato completo"
+              >
+                <Text style={s.seeAllText}>Ver tudo</Text>
+                <ChevronRight size={15} color={C.inkSoft} strokeWidth={2.2} />
+              </ScalePressable>
+            )}
+          </View>
+
+          {isLoading && <ExtratoSkeleton rows={3} />}
 
           {isError && (
-            <Text style={s.emptyText}>Não foi possível carregar o extrato.</Text>
+            <Text style={s.emptyText}>Não foi possível carregar as movimentações.</Text>
           )}
 
-          {!isLoading && !isError && transactions.length === 0 && (
+          {!isLoading && !isError && previewTransactions.length === 0 && (
             <Text style={s.emptyText}>Nenhuma movimentação ainda.</Text>
           )}
 
-          {transactions.map((tx, idx) => (
+          {previewTransactions.map((tx, idx) => (
             <View
               key={tx.id}
               style={[
                 s.extratoRow,
-                idx === transactions.length - 1 && { borderBottomWidth: 0, marginBottom: 0, paddingBottom: 0 },
+                idx === previewTransactions.length - 1 && s.extratoRowLast,
               ]}
             >
               <View style={s.extratoIcon}>
@@ -119,7 +193,7 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
   heroCard: {
     borderRadius: radii.hero,
     marginHorizontal: spacing[4],
-    marginBottom: 14,
+    marginBottom: spacing[3],
     padding: spacing[6],
     backgroundColor: C.heroBg,
     borderWidth: C.isDark ? 1 : 0,
@@ -133,13 +207,78 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     lineHeight: 48,
   },
 
+  summaryRow: {
+    flexDirection: 'row',
+    gap: spacing[3],
+    marginHorizontal: spacing[4],
+    marginBottom: spacing[3],
+  },
+  summaryCard: {
+    flex: 1,
+    minWidth: 0,
+    borderRadius: radii.card,
+    padding: spacing[4],
+    backgroundColor: C.card,
+    borderWidth: 1,
+    borderColor: C.line,
+    gap: spacing[2],
+  },
+  summaryHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  summaryIcon: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: C.chipMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  summaryLabel: {
+    fontFamily: fonts.medium,
+    fontSize: fontSize.sm,
+    color: C.inkSoft,
+  },
+  summaryValue: {
+    fontFamily: fonts.display,
+    fontSize: fontSize.lg,
+    color: C.ink,
+  },
+  summaryValueMuted: {
+    fontFamily: fonts.display,
+    fontSize: fontSize.lg,
+    color: C.inkSoft,
+  },
+
   extratoCard: {
     borderRadius: radii.card,
-    margin: spacing[4],
+    marginHorizontal: spacing[4],
+    marginBottom: spacing[4],
     padding: 22,
     backgroundColor: C.card,
     borderWidth: 1,
     borderColor: C.line,
+  },
+  extratoHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing[2],
+    marginBottom: spacing[4],
+  },
+  seeAllBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    paddingVertical: 4,
+    paddingHorizontal: 2,
+  },
+  seeAllText: {
+    fontFamily: fonts.semibold,
+    fontSize: fontSize.sm,
+    color: C.inkSoft,
   },
   extratoRow: {
     flexDirection: 'row',
@@ -149,6 +288,11 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     marginBottom: 14,
     borderBottomWidth: 1,
     borderBottomColor: C.line,
+  },
+  extratoRowLast: {
+    borderBottomWidth: 0,
+    marginBottom: 0,
+    paddingBottom: 0,
   },
   extratoIcon: {
     width: 38,

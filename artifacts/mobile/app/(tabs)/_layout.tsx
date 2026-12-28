@@ -22,6 +22,7 @@ import BottomNav from '@/components/BottomNav';
 import CreditoHome from '@/components/CreditoHome';
 import MeusEmprestimosView from '@/components/MeusEmprestimosView';
 import SaldoView from '@/components/SaldoView';
+import ExtratoView from '@/components/ExtratoView';
 import CarteiraView from '@/components/CarteiraView';
 import MeusAtivosView from '@/components/MeusAtivosView';
 import OfertasView from '@/components/OfertasView';
@@ -59,11 +60,13 @@ export default function TabLayout() {
   const pathname = usePathname();
   const {
     area,
+    saldoTab,
     creditoTab,
     investirTab,
     scrollProgress,
     isGestureLocked,
     commitArea,
+    setSaldoTab,
     setCreditoTab,
     openEmprestimos,
     setInvestirTab,
@@ -77,6 +80,7 @@ export default function TabLayout() {
   const [openPanelState, setOpenPanelState] = useState<ActivePanel>('none');
   const [hasVisitedEmprestimos, setHasVisitedEmprestimos] = useState(false);
   const [hasVisitedSaldo, setHasVisitedSaldo] = useState(false);
+  const [hasVisitedExtrato, setHasVisitedExtrato] = useState(false);
   const [hasVisitedAtivos, setHasVisitedAtivos] = useState(false);
   const [hasVisitedOfertas, setHasVisitedOfertas] = useState(false);
   const appliedInitialAreaRef = useRef(false);
@@ -108,10 +112,13 @@ export default function TabLayout() {
     if (area === 'saldo' && !hasVisitedSaldo) {
       setHasVisitedSaldo(true);
     }
+    if (saldoTab === 'extrato' && !hasVisitedExtrato) {
+      setHasVisitedExtrato(true);
+    }
     if (creditoTab === 'emprestimos' && !hasVisitedEmprestimos) {
       setHasVisitedEmprestimos(true);
     }
-  }, [area, creditoTab, hasVisitedEmprestimos, hasVisitedSaldo]);
+  }, [area, saldoTab, creditoTab, hasVisitedEmprestimos, hasVisitedSaldo, hasVisitedExtrato]);
 
   useEffect(() => {
     if (!isInvestorActive) {
@@ -294,11 +301,17 @@ export default function TabLayout() {
 
   const handleNavigateFromNotifications = useCallback((
     targetArea: Area,
-    tab?: 'inicio' | 'emprestimos' | InvestirTab,
+    tab?: 'inicio' | 'extrato' | 'emprestimos' | InvestirTab,
     filter?: string,
   ) => {
     if (targetArea === 'saldo') {
       setHasVisitedSaldo(true);
+      if (tab === 'extrato') {
+        setSaldoTab('extrato');
+        setHasVisitedExtrato(true);
+      } else {
+        setSaldoTab('inicio');
+      }
     } else if (targetArea === 'credito') {
       if (tab === 'emprestimos') {
         openEmprestimos(filter);
@@ -315,13 +328,14 @@ export default function TabLayout() {
     }
     goToArea(targetArea, false);
     animateNotifTo(0);
-  }, [isInvestorActive, openEmprestimos, setCreditoTab, setInvestirTab, goToArea, animateNotifTo]);
+  }, [isInvestorActive, openEmprestimos, setSaldoTab, setCreditoTab, setInvestirTab, goToArea, animateNotifTo]);
 
   const handleNavigateSaldoFromMenu = useCallback(() => {
     setHasVisitedSaldo(true);
+    setSaldoTab('inicio');
     goToArea('saldo', false);
     animateMenuTo(0);
-  }, [goToArea, animateMenuTo]);
+  }, [setSaldoTab, goToArea, animateMenuTo]);
 
   // ── Gesto horizontal unificado (100% Reanimated): Saldo <-> Crédito <-> Investimento + bordas Menu/Notificações em qualquer tela ──
   const pagerGesture = useMemo(
@@ -592,11 +606,16 @@ export default function TabLayout() {
         <GestureDetector gesture={pagerGesture}>
           <View style={s.pagerWrap}>
             <Animated.View style={[s.pagerTrack, { width: pageWidth * 3 }, pagerTrackStyle]}>
-              {/* Página 0: Saldo global (sem footer) */}
+              {/* Página 0: Saldo global (Início + Extrato) */}
               <View style={[s.page, { width: pageWidth }]}>
                 {(hasVisitedSaldo || area === 'saldo') && (
-                  <View style={s.tabPane}>
+                  <View style={[s.tabPane, saldoTab !== 'inicio' && s.hidden]}>
                     <SaldoView />
+                  </View>
+                )}
+                {hasVisitedExtrato && (
+                  <View style={[s.tabPane, saldoTab !== 'extrato' && s.hidden]}>
+                    <ExtratoView />
                   </View>
                 )}
               </View>

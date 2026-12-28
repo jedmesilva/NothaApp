@@ -29,6 +29,7 @@ export function useTabContentInsets() {
 }
 
 export type Area = 'saldo' | 'credito' | 'investir';
+export type SaldoTab = 'inicio' | 'extrato';
 export type CreditoTab = 'inicio' | 'emprestimos';
 export type InvestirTab = 'carteira' | 'ativos' | 'ofertas';
 export type SidePanel = 'menu' | 'notificacoes';
@@ -55,6 +56,7 @@ export function indexToArea(index: number): Area {
 
 interface AreaContextValue {
   area: Area;
+  saldoTab: SaldoTab;
   creditoTab: CreditoTab;
   investirTab: InvestirTab;
   emprestimosFilter: string | null;
@@ -66,6 +68,8 @@ interface AreaContextValue {
   setArea: (area: Area) => void;
   /** Atualiza apenas o estado React da área (uso ao finalizar drag já sincronizado pelo scroll) */
   commitArea: (area: Area) => void;
+  /** Alterna a aba ativa dentro da área Saldo (Início ou Extrato) */
+  setSaldoTab: (tab: SaldoTab) => void;
   /** Alterna a aba ativa dentro da área Crédito (Início ou Meus empréstimos) */
   setCreditoTab: (tab: CreditoTab) => void;
   /** Define/limpa um filtro pendente para a aba Meus empréstimos */
@@ -88,6 +92,7 @@ const AreaContext = createContext<AreaContextValue | null>(null);
 
 export function AreaProvider({ children }: { children: React.ReactNode }) {
   const [area, setAreaState] = useState<Area>('credito');
+  const [saldoTab, setSaldoTab] = useState<SaldoTab>('inicio');
   const [creditoTab, setCreditoTab] = useState<CreditoTab>('inicio');
   const [investirTab, setInvestirTab] = useState<InvestirTab>('carteira');
   const [emprestimosFilter, setEmprestimosFilter] = useState<string | null>(null);
@@ -137,6 +142,7 @@ export function AreaProvider({ children }: { children: React.ReactNode }) {
     <AreaContext.Provider
       value={{
         area,
+        saldoTab,
         creditoTab,
         investirTab,
         emprestimosFilter,
@@ -144,6 +150,7 @@ export function AreaProvider({ children }: { children: React.ReactNode }) {
         isGestureLocked,
         setArea,
         commitArea,
+        setSaldoTab,
         setCreditoTab,
         setEmprestimosFilter,
         openEmprestimos,
