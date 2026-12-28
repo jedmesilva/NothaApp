@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TextInput, StyleSheet, Platform, type StyleProp, type ViewStyle } from 'react-native';
-import { Search } from 'lucide-react-native';
+import { BuscarIcon } from '@/components/icons/NothaIcons';
 import { fonts, fontSize, radii, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
@@ -17,7 +17,7 @@ export function SearchBar({ value, onChangeText, placeholder = 'Buscar', style }
   return (
     <View style={[s.wrap, style]}>
       <View style={s.iconWrap}>
-        <Search size={18} color={C.inkFaint} strokeWidth={2} />
+        <BuscarIcon size={18} color={C.inkFaint} strokeWidth={2} />
       </View>
       <View style={s.inputWrap}>
         {value.length === 0 && (

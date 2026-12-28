@@ -7,14 +7,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
-  Briefcase,
-} from 'lucide-react-native';
-import {
   SaldoIcon,
   EmprestimoP2PIcon,
   MeusEmprestimosIcon,
   TransacoesIcon,
   InvestimentoIcon,
+  ListaInvestimentosIcon,
   OfertasInvestimentoIcon,
 } from '@/components/icons/NothaIcons';
 import {
@@ -109,10 +107,11 @@ const INVESTIR_TABS: TabDef<InvestirTab>[] = [
     id: 'ativos',
     label: 'Posições',
     renderIcon: (active, activeColor, inactiveColor) => (
-      <Briefcase
+      <ListaInvestimentosIcon
         size={ICON_SIZE}
         color={active ? activeColor : inactiveColor}
-        strokeWidth={active ? 2.25 : 1.8}
+        filled={active}
+        strokeWidth={2}
       />
     ),
   },
