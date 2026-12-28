@@ -8,7 +8,6 @@ import {
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TriangleAlert, CircleAlert } from 'lucide-react-native';
-import { useAuth } from '@/contexts/AuthContext';
 import { useArea, useTabContentInsets } from '@/contexts/AreaContext';
 import { useWallet } from '@/hooks/useWallet';
 import { useLoans } from '@/hooks/useLoans';
@@ -26,6 +25,7 @@ import {
   ContaCard,
   HeroLimitSkeleton,
 } from '@/components/ds';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { ResumoEmprestimos } from '@/components/ResumoEmprestimos';
 import { LoanCard } from '@/components/LoanCard';
 
@@ -47,7 +47,6 @@ export default function CreditoHome() {
   const { colors: C } = useTheme();
   const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
-  const { user } = useAuth();
   const { setCreditoTab, openEmprestimos, scrollToArea } = useArea();
   const { contentTopInset, contentBottomInset } = useTabContentInsets();
   const { data: walletData, isLoading: walletLoading } = useWallet();
@@ -97,9 +96,6 @@ export default function CreditoHome() {
     }
   };
 
-  const hour = hoje.getHours();
-  const saudacao = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
-
   return (
     <ScrollView
       style={s.pageScroll}
@@ -111,9 +107,7 @@ export default function CreditoHome() {
       nestedScrollEnabled
     >
       <View style={s.innerContainer}>
-        <Text style={s.greeting} numberOfLines={1}>
-          {saudacao}, <Text style={s.greetingName}>{user?.name ?? ''}</Text>
-        </Text>
+        <ScreenHeader title="Crédito" />
 
         {/* Limite disponível */}
         <DarkCard>
@@ -254,15 +248,6 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     maxWidth: layout.maxContentWidth,
     alignSelf: 'center',
   },
-  greeting: {
-    paddingHorizontal: spacing[5],
-    paddingTop: spacing[4],
-    paddingBottom: spacing[4],
-    fontSize: fontSize.lg,
-    color: C.inkSoft,
-    fontFamily: fonts.regular,
-  },
-  greetingName: { color: C.ink, fontFamily: fonts.bold },
   semLimiteTitle: {
     fontFamily: fonts.semibold,
     fontSize: 28,

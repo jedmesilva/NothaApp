@@ -8,12 +8,11 @@ import Animated, {
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   Home,
-  ReceiptText,
   HandCoins,
   TrendingUp,
   Briefcase,
-  Compass,
 } from 'lucide-react-native';
+import { TransacoesIcon, OfertasInvestimentoIcon } from '@/components/icons/NothaIcons';
 import {
   TAB_CHROME_FADE,
   useArea,
@@ -51,10 +50,11 @@ const SALDO_TABS: TabDef<SaldoTab>[] = [
     id: 'extrato',
     label: 'Extrato',
     renderIcon: (active, activeColor, inactiveColor) => (
-      <ReceiptText
+      <TransacoesIcon
         size={ICON_SIZE}
         color={active ? activeColor : inactiveColor}
-        strokeWidth={active ? 2.25 : 1.8}
+        filled={active}
+        strokeWidth={2}
       />
     ),
   },
@@ -112,10 +112,11 @@ const INVESTIR_TABS: TabDef<InvestirTab>[] = [
     id: 'ofertas',
     label: 'Ofertas',
     renderIcon: (active, activeColor, inactiveColor) => (
-      <Compass
+      <OfertasInvestimentoIcon
         size={ICON_SIZE}
         color={active ? activeColor : inactiveColor}
-        strokeWidth={active ? 2.25 : 1.8}
+        filled={active}
+        strokeWidth={2}
       />
     ),
   },

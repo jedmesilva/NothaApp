@@ -8,7 +8,6 @@ import {
   ChevronRight,
   CreditCard,
   Shield,
-  Bell,
   Settings,
   HelpCircle,
   FileText,
@@ -24,13 +23,16 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react-native';
+import { NotificacoesIcon } from '@/components/icons/NothaIcons';
 import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
-const MENU_ICON_FALLBACKS: Record<string, LucideIcon> = {
+type AnyMenuIcon = React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
+
+const MENU_ICON_FALLBACKS: Record<string, AnyMenuIcon> = {
   'credit-card': CreditCard,
   shield: Shield,
-  bell: Bell,
+  bell: NotificacoesIcon,
   settings: Settings,
   'help-circle': HelpCircle,
   'file-text': FileText,
@@ -52,7 +54,7 @@ export type MenuListItem = {
   subtitle?: string;
   value?: string;
   valueTone?: 'default' | 'success' | 'warning';
-  icon: LucideIcon | string;
+  icon: AnyMenuIcon | LucideIcon | string;
   showChevron?: boolean;
   onPress?: () => void;
 };

@@ -16,7 +16,7 @@ import { formatBRL } from '@/data/loans';
 import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { DarkCard, LightCard, ThinBar, Chip, SectionTitle, Eyebrow, BigValue, ScalePressable, CarteiraSkeleton, Skeleton } from '@/components/ds';
-import { useAuth } from '@/contexts/AuthContext';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { useArea, useTabContentInsets } from '@/contexts/AreaContext';
 import { useInvestorPositions } from '@/hooks/useInvestorPositions';
 import { useInvestorProfile, useActivateInvestorProfile } from '@/hooks/useInvestorProfile';
@@ -66,7 +66,6 @@ export default function CarteiraView() {
   const [periodo, setPeriodo]       = useState('7d');
   const [dataInicio, setDataInicio] = useState('');
   const [dataFim, setDataFim]       = useState('');
-  const { user } = useAuth();
   const { setInvestirTab } = useArea();
   const { contentTopInset, contentBottomInset } = useTabContentInsets();
 
@@ -80,8 +79,6 @@ export default function CarteiraView() {
   const isInvestorActive = profileData?.profile?.status === 'active';
 
   const hoje = useMemo(() => new Date(), []);
-  const hour = hoje.getHours();
-  const saudacao = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
 
   const { data: posData } = useInvestorPositions(isInvestorActive);
   const summary   = posData?.summary;
@@ -298,9 +295,7 @@ export default function CarteiraView() {
         nestedScrollEnabled
       >
         <View style={s.innerContainer}>
-          <Text style={s.greeting} numberOfLines={1}>
-            {saudacao}, <Text style={s.greetingName}>{user?.name ?? ''}</Text>
-          </Text>
+          <ScreenHeader title="Investimento" />
 
           <ScalePressable
             style={s.heroCardWrap}
@@ -447,8 +442,6 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
   scroll: { flex: 1, width: '100%' },
   scrollContent: { flexGrow: 1 },
   innerContainer: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
-  greeting:     { paddingHorizontal: spacing[5], paddingTop: spacing[4], paddingBottom: spacing[4], fontSize: fontSize.lg, color: C.inkSoft, fontFamily: fonts.regular },
-  greetingName: { color: C.ink, fontFamily: fonts.bold },
   sectionTitle: { marginHorizontal: spacing[4], marginTop: 4, marginBottom: 10 },
   capitalPctRow:  { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 4 },
   capitalPct:     { fontFamily: fonts.display, fontSize: 52, color: '#fff', letterSpacing: -1.5, lineHeight: 52, includeFontPadding: false },

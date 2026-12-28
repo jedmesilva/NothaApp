@@ -6,11 +6,11 @@ import {
   LogOut,
   DollarSign,
   Shield,
-  Bell,
   Settings,
   HelpCircle,
   FileText,
 } from 'lucide-react-native';
+import { NotificacoesIcon } from '@/components/icons/NothaIcons';
 import { router } from 'expo-router';
 import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -94,7 +94,7 @@ export default function MenuView({ onBack, onNavigateSaldo }: MenuViewProps) {
   ];
 
   const appItems: MenuListItem[] = [
-    { id: 'notificacoes', label: 'Notificações', icon: Bell, onPress: () => router.push('/notificacoes' as any) },
+    { id: 'notificacoes', label: 'Notificações', icon: NotificacoesIcon, onPress: () => router.push('/notificacoes' as any) },
     { id: 'configuracoes', label: 'Configurações', icon: Settings, onPress: () => router.push('/configuracoes' as any) },
   ];
 

@@ -15,8 +15,9 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Menu, Bell } from 'lucide-react-native';
 import {
+  MenuIcon,
+  NotificacoesIcon,
   SaldoIcon,
   EmprestimoP2PIcon,
   InvestimentoIcon,
@@ -260,7 +261,7 @@ export default function GlobalHeader() {
             accessibilityRole="button"
             accessibilityLabel="Abrir menu"
           >
-            <Menu size={21} color={C.ink} strokeWidth={2} />
+            <MenuIcon size={22} color={C.ink} strokeWidth={2} />
           </ScalePressable>
 
           {/* Toggle global Saldo / Crédito / Investimento (GPU-composited) */}
@@ -315,7 +316,7 @@ export default function GlobalHeader() {
             accessibilityRole="button"
             accessibilityLabel="Notificações"
           >
-            <Bell size={21} color={C.ink} strokeWidth={2} />
+            <NotificacoesIcon size={22} color={C.ink} strokeWidth={2} />
             {hasUnreadNotifs && <View style={s.bellDot} />}
           </ScalePressable>
         </View>
