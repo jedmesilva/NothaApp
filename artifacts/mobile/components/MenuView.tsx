@@ -4,13 +4,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ChevronRight,
   LogOut,
-  DollarSign,
   Shield,
-  Settings,
   HelpCircle,
   FileText,
 } from 'lucide-react-native';
-import { NotificacoesIcon } from '@/components/icons/NothaIcons';
+import { SaldoIcon, NotificacoesIcon, ConfiguracoesIcon } from '@/components/icons/NothaIcons';
 import { router } from 'expo-router';
 import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -29,10 +27,9 @@ import { useProfile } from '@/hooks/useProfile';
 import { useUserBadges } from '@/hooks/useUserBadges';
 
 function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '?';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  const trimmed = name.trim();
+  if (!trimmed || trimmed === '—') return '?';
+  return trimmed.charAt(0).toUpperCase();
 }
 
 export interface MenuViewProps {
@@ -81,7 +78,7 @@ export default function MenuView({ onBack, onNavigateSaldo }: MenuViewProps) {
     {
       id: 'saldo',
       label: 'Saldo e extrato',
-      icon: DollarSign,
+      icon: SaldoIcon,
       onPress: () => {
         if (onNavigateSaldo) {
           onNavigateSaldo();
@@ -95,7 +92,7 @@ export default function MenuView({ onBack, onNavigateSaldo }: MenuViewProps) {
 
   const appItems: MenuListItem[] = [
     { id: 'notificacoes', label: 'Notificações', icon: NotificacoesIcon, onPress: () => router.push('/notificacoes' as any) },
-    { id: 'configuracoes', label: 'Configurações', icon: Settings, onPress: () => router.push('/configuracoes' as any) },
+    { id: 'configuracoes', label: 'Configurações', icon: ConfiguracoesIcon, onPress: () => router.push('/configuracoes' as any) },
   ];
 
   const suporteItems: MenuListItem[] = [

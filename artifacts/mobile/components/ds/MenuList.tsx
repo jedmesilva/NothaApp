@@ -8,7 +8,6 @@ import {
   ChevronRight,
   CreditCard,
   Shield,
-  Settings,
   HelpCircle,
   FileText,
   User,
@@ -19,11 +18,9 @@ import {
   Smartphone,
   KeyRound,
   ShieldCheck,
-  DollarSign,
-  Wallet,
   type LucideIcon,
 } from 'lucide-react-native';
-import { NotificacoesIcon } from '@/components/icons/NothaIcons';
+import { SaldoIcon, NotificacoesIcon, ConfiguracoesIcon } from '@/components/icons/NothaIcons';
 import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
@@ -33,7 +30,7 @@ const MENU_ICON_FALLBACKS: Record<string, AnyMenuIcon> = {
   'credit-card': CreditCard,
   shield: Shield,
   bell: NotificacoesIcon,
-  settings: Settings,
+  settings: ConfiguracoesIcon,
   'help-circle': HelpCircle,
   'file-text': FileText,
   user: User,
@@ -44,8 +41,8 @@ const MENU_ICON_FALLBACKS: Record<string, AnyMenuIcon> = {
   smartphone: Smartphone,
   key: KeyRound,
   'shield-check': ShieldCheck,
-  'dollar-sign': DollarSign,
-  wallet: Wallet,
+  'dollar-sign': SaldoIcon,
+  wallet: SaldoIcon,
 };
 
 export type MenuListItem = {

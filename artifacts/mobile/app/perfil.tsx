@@ -21,10 +21,9 @@ import { useProfile } from '@/hooks/useProfile';
 import { useUserBadges } from '@/hooks/useUserBadges';
 
 function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '?';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  const trimmed = name.trim();
+  if (!trimmed || trimmed === '—') return '?';
+  return trimmed.charAt(0).toUpperCase();
 }
 
 export default function PerfilScreen() {
