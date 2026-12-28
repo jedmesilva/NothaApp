@@ -15,7 +15,13 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Menu, Bell, Wallet, CreditCard, TrendingUp, type LucideIcon } from 'lucide-react-native';
+import { Menu, Bell } from 'lucide-react-native';
+import {
+  SaldoIcon,
+  EmprestimoP2PIcon,
+  InvestimentoIcon,
+  type NothaIconProps,
+} from '@/components/icons/NothaIcons';
 import {
   TAB_CHROME_FADE,
   useArea,
@@ -32,21 +38,21 @@ const TOGGLE_PADDING = 3;
 const TOGGLE_MAX_W = 268;
 const INACTIVE_MIN_W = 38;
 const INACTIVE_MAX_W = 46;
-const ICON_SIZE = 17;
+const ICON_SIZE = 19;
 const ICON_LABEL_GAP = 6;
 
 interface NavSegmentDef {
   id: Area;
   index: 0 | 1 | 2;
   label: string;
-  Icon: LucideIcon;
+  Icon: React.ComponentType<NothaIconProps>;
   estimatedLabelW: number;
 }
 
 const SEGMENTS: NavSegmentDef[] = [
-  { id: 'saldo', index: 0, label: 'Saldo', Icon: Wallet, estimatedLabelW: 36 },
-  { id: 'credito', index: 1, label: 'Crédito', Icon: CreditCard, estimatedLabelW: 48 },
-  { id: 'investir', index: 2, label: 'Investimento', Icon: TrendingUp, estimatedLabelW: 84 },
+  { id: 'saldo', index: 0, label: 'Saldo', Icon: SaldoIcon, estimatedLabelW: 36 },
+  { id: 'credito', index: 1, label: 'Crédito', Icon: EmprestimoP2PIcon, estimatedLabelW: 48 },
+  { id: 'investir', index: 2, label: 'Investimento', Icon: InvestimentoIcon, estimatedLabelW: 84 },
 ];
 
 function getBaseWidth(innerW: number): number {
@@ -166,10 +172,10 @@ function ToggleSegmentVisual({
     <>
       <Animated.View style={[s.iconBox, iconWrapStyle]} pointerEvents="none">
         <Animated.View style={[s.iconLayer, inactiveIconOpacity]}>
-          <Icon size={ICON_SIZE} color={inactiveColor} strokeWidth={2} />
+          <Icon size={ICON_SIZE} color={inactiveColor} filled={false} strokeWidth={2} />
         </Animated.View>
         <Animated.View style={[s.iconLayer, activeIconOpacity]}>
-          <Icon size={ICON_SIZE} color={activeColor} strokeWidth={2.2} />
+          <Icon size={ICON_SIZE} color={activeColor} filled={true} strokeWidth={2} />
         </Animated.View>
       </Animated.View>
 
