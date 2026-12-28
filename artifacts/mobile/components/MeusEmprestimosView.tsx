@@ -5,7 +5,7 @@ import {
   ScrollView,
   StyleSheet,
 } from 'react-native';
-import { SlidersHorizontal, X } from 'lucide-react-native';
+import { AjustesIcon, FecharIcon } from '@/components/icons/NothaIcons';
 import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { Chip, ModalSheet, ScalePressable, LoanCardSkeleton } from '@/components/ds';
@@ -120,7 +120,7 @@ export default function MeusEmprestimosView() {
               accessibilityRole="button"
               accessibilityLabel="Filtrar empréstimos"
             >
-              <SlidersHorizontal size={18} color={filtersActive ? C.ctaText : C.ink} strokeWidth={2} />
+              <AjustesIcon size={18} color={filtersActive ? C.ctaText : C.ink} strokeWidth={2} />
               {filtersActive && <View style={st.filterBadge} />}
             </ScalePressable>
           </View>
@@ -167,7 +167,7 @@ export default function MeusEmprestimosView() {
         <View style={st.modalHeader}>
           <Text style={st.modalTitle}>Filtrar empréstimos</Text>
           <ScalePressable variant="small" style={st.modalClose} onPress={() => setModalOpen(false)}>
-            <X size={16} color={C.ink} strokeWidth={2} />
+            <FecharIcon size={16} color={C.ink} strokeWidth={2} />
           </ScalePressable>
         </View>
 

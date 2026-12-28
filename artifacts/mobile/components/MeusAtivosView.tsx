@@ -6,7 +6,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { router } from 'expo-router';
-import { SlidersHorizontal, X } from 'lucide-react-native';
+import { AjustesIcon, FecharIcon } from '@/components/icons/NothaIcons';
 import { formatBRL } from '@/data/loans';
 import { useInvestorPositions, getPosStatus } from '@/hooks/useInvestorPositions';
 import type { InvestorPosition } from '@/hooks/useInvestorPositions';
@@ -126,7 +126,7 @@ export default function MeusAtivosView() {
               accessibilityRole="button"
               accessibilityLabel="Filtrar posições"
             >
-              <SlidersHorizontal size={18} color={filtersActive ? C.ctaText : C.ink} strokeWidth={2} />
+              <AjustesIcon size={18} color={filtersActive ? C.ctaText : C.ink} strokeWidth={2} />
               {filtersActive && <View style={s.filterBadge} />}
             </ScalePressable>
           </View>
@@ -245,7 +245,7 @@ export default function MeusAtivosView() {
         <View style={s.modalHeader}>
           <ScreenTitle style={{ letterSpacing: -0.3 }}>Filtrar posições</ScreenTitle>
           <ScalePressable variant="small" style={s.modalClose} onPress={() => setModalOpen(false)}>
-            <X size={16} color={C.ink} strokeWidth={2} />
+            <FecharIcon size={16} color={C.ink} strokeWidth={2} />
           </ScalePressable>
         </View>
 

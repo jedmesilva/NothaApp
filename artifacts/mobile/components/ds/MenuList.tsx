@@ -11,16 +11,20 @@ import {
   HelpCircle,
   FileText,
   User,
-  MapPin,
-  Lock,
-  Phone,
-  Mail,
   Smartphone,
   KeyRound,
   ShieldCheck,
   type LucideIcon,
 } from 'lucide-react-native';
-import { SaldoIcon, NotificacoesIcon, ConfiguracoesIcon } from '@/components/icons/NothaIcons';
+import {
+  SaldoIcon,
+  NotificacoesIcon,
+  ConfiguracoesIcon,
+  PinIcon,
+  CadeadoFechadoIcon,
+  TelefoneIcon,
+  EmailIcon,
+} from '@/components/icons/NothaIcons';
 import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
@@ -34,10 +38,10 @@ const MENU_ICON_FALLBACKS: Record<string, AnyMenuIcon> = {
   'help-circle': HelpCircle,
   'file-text': FileText,
   user: User,
-  'map-pin': MapPin,
-  lock: Lock,
-  phone: Phone,
-  mail: Mail,
+  'map-pin': PinIcon,
+  lock: CadeadoFechadoIcon,
+  phone: TelefoneIcon,
+  mail: EmailIcon,
   smartphone: Smartphone,
   key: KeyRound,
   'shield-check': ShieldCheck,

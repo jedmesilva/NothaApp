@@ -3,7 +3,7 @@ import {
   View, Text, ScrollView, StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SlidersHorizontal, Check, X } from 'lucide-react-native';
+import { AjustesIcon, CheckIcon, FecharIcon } from '@/components/icons/NothaIcons';
 import { router } from 'expo-router';
 import { formatBRL } from '@/data/loans';
 import type { Oferta } from '@/data/ofertas';
@@ -151,7 +151,7 @@ export default function OfertasView() {
               onPress={openModal}
               accessibilityLabel="Filtrar ofertas"
             >
-              <SlidersHorizontal size={18} color={filtersActive ? C.ctaText : C.ink} strokeWidth={2} />
+              <AjustesIcon size={18} color={filtersActive ? C.ctaText : C.ink} strokeWidth={2} />
               {filtersActive && <View style={s.filterBadge} />}
             </ScalePressable>
           </View>
@@ -225,7 +225,7 @@ export default function OfertasView() {
                     onPress={(e) => { e.stopPropagation?.(); handleAceitar(o); }}
                     disabled={isResponding}
                   >
-                    <Check size={18} color={C.ctaText} strokeWidth={2.5} />
+                    <CheckIcon size={18} color={C.ctaText} strokeWidth={2.5} />
                     <Text style={s.aceitarBtnText}>Aceitar oferta</Text>
                   </ScalePressable>
                 </ScalePressable>
@@ -244,7 +244,7 @@ export default function OfertasView() {
         <View style={s.modalHeader}>
           <Text style={s.modalTitle}>Filtrar ofertas</Text>
           <ScalePressable variant="small" style={s.modalClose} onPress={() => setModalOpen(false)}>
-            <X size={16} color={C.ink} strokeWidth={2.2} />
+            <FecharIcon size={16} color={C.ink} strokeWidth={2.2} />
           </ScalePressable>
         </View>
 

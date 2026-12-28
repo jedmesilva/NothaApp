@@ -15,7 +15,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock, Smartphone } from 'lucide-react-native';
+import { AlertCircle, Eye, EyeOff, Smartphone } from 'lucide-react-native';
+import { CadeadoFechadoIcon, CheckCirculoIcon } from '@/components/icons/NothaIcons';
 import { apiFetch } from '@/lib/apiClient';
 import { useAuth } from '@/contexts/AuthContext';
 import { AlertBanner, BackButton, ScalePressable, Skeleton } from '@/components/ds';
@@ -187,7 +188,7 @@ export default function ResetPasswordScreen() {
                   ]}
                 >
                   <View style={s.inputIconWrap}>
-                    <Lock size={18} color={C.ink} strokeWidth={2} />
+                    <CadeadoFechadoIcon size={18} color={C.ink} strokeWidth={2} />
                   </View>
                   <TextInput
                     style={s.input}
@@ -235,7 +236,7 @@ export default function ResetPasswordScreen() {
                   ]}
                 >
                   <View style={s.inputIconWrap}>
-                    <Lock size={18} color={C.ink} strokeWidth={2} />
+                    <CadeadoFechadoIcon size={18} color={C.ink} strokeWidth={2} />
                   </View>
                   <TextInput
                     ref={confirmRef}
@@ -300,7 +301,7 @@ export default function ResetPasswordScreen() {
           {state === 'done' && (
             <>
               <View style={[s.statusIcon, { backgroundColor: C.greenBg }]}>
-                <CheckCircle2 size={30} color={C.green} strokeWidth={2} />
+                <CheckCirculoIcon size={30} color={C.green} strokeWidth={2} />
               </View>
               <Text style={s.title}>Senha atualizada</Text>
               <Text style={s.subtitle}>

@@ -3,7 +3,8 @@
  */
 import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { Check, ChevronUp, ChevronDown } from 'lucide-react-native';
+import { ChevronUp, ChevronDown } from 'lucide-react-native';
+import { CheckIcon } from '@/components/icons/NothaIcons';
 import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { formatDataShort, formatBRL } from '@/data/loans';
@@ -77,7 +78,7 @@ export function Timeline({ events }: Props) {
                 isCurrent && s.dotCurrent,
                 isPending && s.dotPending,
               ]}>
-                {isDone    && <Check size={11} color={C.isDark ? '#0E1712' : '#fff'} strokeWidth={3} />}
+                {isDone    && <CheckIcon size={11} color={C.isDark ? '#0E1712' : '#fff'} strokeWidth={3} />}
                 {isCurrent && <View style={s.dotCurrentCore} />}
               </View>
               {!isLast && <View style={[s.line, isDone && s.lineDone]} />}
@@ -166,7 +167,7 @@ export function Timeline({ events }: Props) {
                           )}
                         </View>
 
-                        {isPaid && <Check size={14} color={C.inkSoft} strokeWidth={2.5} />}
+                        {isPaid && <CheckIcon size={14} color={C.inkSoft} strokeWidth={2.5} />}
                         {isOverdue && (
                           <Text style={s.subOverdueTag}>Em atraso</Text>
                         )}

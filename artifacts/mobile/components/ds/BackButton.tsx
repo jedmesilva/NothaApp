@@ -3,7 +3,7 @@
  */
 import React from 'react';
 import { StyleSheet, StyleProp, ViewStyle } from 'react-native';
-import { ArrowLeft } from 'lucide-react-native';
+import { SetaEsquerdaIcon } from '@/components/icons/NothaIcons';
 import { router } from 'expo-router';
 import { useTheme } from '@/contexts/ThemeContext';
 import { ScalePressable } from './ScalePressable';
@@ -33,7 +33,7 @@ export function BackButton({
       accessibilityRole="button"
       accessibilityLabel="Voltar"
     >
-      <ArrowLeft size={size} color={color ?? C.ink} strokeWidth={2} />
+      <SetaEsquerdaIcon size={size} color={color ?? C.ink} strokeWidth={2} />
     </ScalePressable>
   );
 }

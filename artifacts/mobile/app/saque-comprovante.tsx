@@ -3,12 +3,11 @@ import { View, StyleSheet } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import {
   Clock,
-  CheckCircle2,
   AlertCircle,
   XCircle,
-  X,
   type LucideIcon,
 } from 'lucide-react-native';
+import { CheckCirculoIcon, FecharIcon, type NothaIconProps } from '@/components/icons/NothaIcons';
 import { fontSize, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
@@ -30,7 +29,7 @@ import { formatBRL } from '@/data/loans';
 type StatusTransferencia = 'pendente' | 'concluida' | 'recusada' | 'cancelada';
 
 const getStatusMeta = (C: AppPalette): Record<StatusTransferencia, {
-  Icon: LucideIcon;
+  Icon: LucideIcon | React.ComponentType<NothaIconProps>;
   label: string;
   desc: string;
   iconBg: string;
@@ -46,7 +45,7 @@ const getStatusMeta = (C: AppPalette): Record<StatusTransferencia, {
     shortLabel: 'Pendente',
   },
   concluida: {
-    Icon: CheckCircle2,
+    Icon: CheckCirculoIcon,
     label: 'Transferência concluída',
     desc: 'O dinheiro já foi enviado para a chave Pix informada.',
     iconBg: C.chipUrgent,
@@ -111,7 +110,7 @@ export default function SaqueComprovanteScreen() {
             style={s.fecharBtn}
             accessibilityLabel="Fechar comprovante"
           >
-            <X size={18} color={C.ink} strokeWidth={2.2} />
+            <FecharIcon size={18} color={C.ink} strokeWidth={2.2} />
           </ScalePressable>
         }
       />

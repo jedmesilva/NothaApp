@@ -5,14 +5,13 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, router } from 'expo-router';
 import {
-  Mail,
   Smartphone,
   User,
   KeyRound,
   Zap,
-  Check,
   type LucideIcon,
 } from 'lucide-react-native';
+import { CheckIcon, EmailIcon, type NothaIconProps } from '@/components/icons/NothaIcons';
 import { fonts, fontSize, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
@@ -44,8 +43,8 @@ function detectarTipo(chave: string): string {
   return 'Chave Pix';
 }
 
-function iconePorTipo(tipo: string): LucideIcon {
-  if (tipo === 'E-mail') return Mail;
+function iconePorTipo(tipo: string): LucideIcon | React.ComponentType<NothaIconProps> {
+  if (tipo === 'E-mail') return EmailIcon;
   if (tipo === 'Celular') return Smartphone;
   if (tipo === 'CPF' || tipo === 'CNPJ') return User;
   return KeyRound;
@@ -205,7 +204,7 @@ export default function SaqueConfirmacaoScreen() {
           />
           <DarkButton
             label={loading ? 'Processando...' : 'Confirmar saque'}
-            icon={Check}
+            icon={CheckIcon}
             onPress={handleConfirmar}
             loading={loading}
             style={{ flex: 2 }}

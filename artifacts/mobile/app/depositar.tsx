@@ -4,7 +4,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { ArrowDownCircle, Mail, Check, Copy } from 'lucide-react-native';
+import { Copy } from 'lucide-react-native';
+import { CheckIcon, DepositarIcon, EmailIcon } from '@/components/icons/NothaIcons';
 import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { ScreenTopBar, FadeScrollView, ScalePressable } from '@/components/ds';
@@ -86,7 +87,7 @@ export default function DepositarScreen() {
         {/* Instrução */}
         <View style={s.instrucaoCard}>
           <View style={s.instrucaoIcon}>
-            <ArrowDownCircle size={20} color={C.ink} strokeWidth={2} />
+            <DepositarIcon size={20} color={C.ink} strokeWidth={2} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={s.instrucaoTitulo}>Como depositar</Text>
@@ -115,7 +116,7 @@ export default function DepositarScreen() {
         {/* Chave Pix copiável */}
         <ScalePressable style={s.chaveCard} onPress={copiarChave}>
           <View style={s.chaveIconWrap}>
-            <Mail size={18} color={C.ink} strokeWidth={2} />
+            <EmailIcon size={18} color={C.ink} strokeWidth={2} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={s.chaveTipo}>E-mail</Text>
@@ -123,7 +124,7 @@ export default function DepositarScreen() {
           </View>
           <View style={[s.copiarBtn, copiado && s.copiarBtnActive]}>
             {copiado ? (
-              <Check size={15} color={C.ctaText} strokeWidth={2.5} />
+              <CheckIcon size={15} color={C.ctaText} strokeWidth={2.5} />
             ) : (
               <Copy size={15} color={C.ink} strokeWidth={2} />
             )}

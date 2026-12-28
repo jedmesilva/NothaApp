@@ -7,7 +7,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ChevronUp, ChevronDown, Info, Check } from 'lucide-react-native';
+import { ChevronUp, ChevronDown, Info } from 'lucide-react-native';
+import { CheckIcon } from '@/components/icons/NothaIcons';
 import { useInvestorOffers, useRespondToOffer } from '@/hooks/useInvestorOffers';
 import { useToast } from '@/contexts/ToastContext';
 import { useArea } from '@/contexts/AreaContext';
@@ -393,7 +394,7 @@ export default function OfertaDetalheScreen() {
             onPress={handleAceitar}
             disabled={isResponding}
           >
-            <Check size={18} color={C.ctaText} strokeWidth={2.2} />
+            <CheckIcon size={18} color={C.ctaText} strokeWidth={2.2} />
             <Text style={s.footerBtnText}>Aceitar oferta</Text>
           </ScalePressable>
         </View>

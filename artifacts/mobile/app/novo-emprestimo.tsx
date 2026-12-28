@@ -10,7 +10,8 @@ import {
   Pressable,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Minus, Plus, Info } from 'lucide-react-native';
+import { Info } from 'lucide-react-native';
+import { AdicionarIcon, RemoverIcon } from '@/components/icons/NothaIcons';
 import { router } from 'expo-router';
 import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -192,7 +193,7 @@ export default function NovoEmprestimoScreen() {
                 onPress={() => stepValor(-500)}
                 disabled={valorCentavos <= VALOR_MIN_CENTAVOS}
               >
-                <Minus size={16} color="#fff" strokeWidth={2.2} />
+                <RemoverIcon size={16} color="#fff" strokeWidth={2.2} />
               </ScalePressable>
               <ScalePressable
                 variant="small"
@@ -200,7 +201,7 @@ export default function NovoEmprestimoScreen() {
                 onPress={() => stepValor(500)}
                 disabled={valorCentavos >= limiteCentavos}
               >
-                <Plus size={16} color="#fff" strokeWidth={2.2} />
+                <AdicionarIcon size={16} color="#fff" strokeWidth={2.2} />
               </ScalePressable>
             </View>
           </View>
@@ -288,7 +289,7 @@ export default function NovoEmprestimoScreen() {
                   onPress={() => setPrazo(numPeriodos - 1)}
                   disabled={numPeriodos <= ciclo.min}
                 >
-                  <Minus size={16} color={C.ink} strokeWidth={2.2} />
+                  <RemoverIcon size={16} color={C.ink} strokeWidth={2.2} />
                 </ScalePressable>
                 <ScalePressable
                   variant="small"
@@ -296,7 +297,7 @@ export default function NovoEmprestimoScreen() {
                   onPress={() => setPrazo(numPeriodos + 1)}
                   disabled={numPeriodos >= ciclo.max}
                 >
-                  <Plus size={16} color={C.ink} strokeWidth={2.2} />
+                  <AdicionarIcon size={16} color={C.ink} strokeWidth={2.2} />
                 </ScalePressable>
               </View>
             </View>

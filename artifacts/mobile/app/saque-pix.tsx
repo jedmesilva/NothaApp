@@ -7,12 +7,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, router } from 'expo-router';
 import {
   KeyRound,
-  CheckCircle2,
-  Mail,
   Smartphone,
   User,
   ChevronRight,
 } from 'lucide-react-native';
+import { CheckCirculoIcon, EmailIcon } from '@/components/icons/NothaIcons';
 import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
@@ -132,7 +131,7 @@ export default function SaquePixScreen() {
 
           {podeConfirmar && (
             <View style={s.tipoRow}>
-              <CheckCircle2 size={13} color={C.inkSoft} strokeWidth={2} />
+              <CheckCirculoIcon size={13} color={C.inkSoft} strokeWidth={2} />
               <BodyText size={fontSize.xs}>Tipo detectado: {detectarTipo(chave)}</BodyText>
             </View>
           )}
@@ -156,7 +155,7 @@ export default function SaquePixScreen() {
                   >
                     <View style={s.historicoIcon}>
                       {item.tipo === 'Email' ? (
-                        <Mail size={15} color={C.ink} strokeWidth={2} />
+                        <EmailIcon size={15} color={C.ink} strokeWidth={2} />
                       ) : item.tipo === 'Celular' ? (
                         <Smartphone size={15} color={C.ink} strokeWidth={2} />
                       ) : item.tipo === 'CPF' || item.tipo === 'CNPJ' ? (

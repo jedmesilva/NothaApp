@@ -8,10 +8,10 @@ import {
   HandCoins,
   Clock,
   Layers,
-  TrendingUp,
   Users,
   type LucideIcon,
 } from 'lucide-react-native';
+import { InvestimentoIcon, type NothaIconProps } from '@/components/icons/NothaIcons';
 import { radii } from '@/constants/theme';
 import { useTheme } from '@/contexts/ThemeContext';
 
@@ -31,21 +31,24 @@ export type SeloIconName =
   | 'clock-outline'
   | 'layers-outline'
   | 'account-group-outline'
-  | LucideIcon;
+  | LucideIcon
+  | React.ComponentType<NothaIconProps>;
 
-export const SELO_ICONS: Record<string, LucideIcon> = {
+type AnySeloIcon = LucideIcon | React.ComponentType<NothaIconProps>;
+
+export const SELO_ICONS: Record<string, AnySeloIcon> = {
   'hand-coins': HandCoins,
   'hand-coin-outline': HandCoins,
   clock: Clock,
   'clock-outline': Clock,
   layers: Layers,
   'layers-outline': Layers,
-  'trending-up': TrendingUp,
+  'trending-up': InvestimentoIcon,
   users: Users,
   'account-group-outline': Users,
 };
 
-export function getSeloIconComponent(icon: SeloIconName): LucideIcon {
+export function getSeloIconComponent(icon: SeloIconName): AnySeloIcon {
   if (typeof icon !== 'string') return icon;
   return SELO_ICONS[icon] ?? HandCoins;
 }

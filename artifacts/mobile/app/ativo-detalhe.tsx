@@ -7,7 +7,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ChevronUp, ChevronDown, Info, Check } from 'lucide-react-native';
+import { ChevronUp, ChevronDown, Info } from 'lucide-react-native';
+import { CheckIcon } from '@/components/icons/NothaIcons';
 import { useInvestorPositions, getPosStatus } from '@/hooks/useInvestorPositions';
 import type { InstallmentSummary } from '@/hooks/useInvestorPositions';
 import { useToast } from '@/contexts/ToastContext';
@@ -388,7 +389,7 @@ export default function AtivoDetalheScreen() {
                       <View style={[s.statusTag, isAtrasada && s.statusTagAtrasada]}>
                         {isRecebida ? (
                           <>
-                            <Check size={14} color={C.inkSoft} strokeWidth={2.2} />
+                            <CheckIcon size={14} color={C.inkSoft} strokeWidth={2.2} />
                             <Text style={s.statusTagText}>Recebido</Text>
                           </>
                         ) : isAtrasada ? (

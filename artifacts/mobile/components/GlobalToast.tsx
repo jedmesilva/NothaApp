@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import {
   View, Text, StyleSheet, Animated, Pressable,
 } from 'react-native';
-import { X, CircleCheck } from 'lucide-react-native';
+import { CheckCirculoIcon, FecharIcon } from '@/components/icons/NothaIcons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -86,7 +86,7 @@ export default function GlobalToast({ toast, onClose }: Props) {
         <View style={s.row}>
           {/* Ícone */}
           <View style={s.iconWrap}>
-            <CircleCheck size={20} color={C.green} strokeWidth={2.2} />
+            <CheckCirculoIcon size={20} color={C.green} strokeWidth={2.2} />
           </View>
 
           {/* Textos */}
@@ -115,7 +115,7 @@ export default function GlobalToast({ toast, onClose }: Props) {
               hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
               accessibilityRole="button"
             >
-              <X size={15} color={C.inkFaint} strokeWidth={2.2} />
+              <FecharIcon size={15} color={C.inkFaint} strokeWidth={2.2} />
             </ScalePressable>
           )}
         </View>

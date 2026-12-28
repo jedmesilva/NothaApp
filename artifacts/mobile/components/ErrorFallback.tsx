@@ -10,7 +10,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColors } from '@/hooks/useColors';
-import { AlertCircle, X } from 'lucide-react-native';
+import { AlertCircle } from 'lucide-react-native';
+import { FecharIcon } from '@/components/icons/NothaIcons';
 import { reloadAppAsync } from 'expo';
 
 export type ErrorFallbackProps = {
@@ -127,7 +128,7 @@ export function ErrorFallback({ error, resetError }: ErrorFallbackProps) {
                     { opacity: pressed ? 0.6 : 1 },
                   ]}
                 >
-                  <X size={24} color={colors.foreground} strokeWidth={2} />
+                  <FecharIcon size={24} color={colors.foreground} strokeWidth={2} />
                 </Pressable>
               </View>
 

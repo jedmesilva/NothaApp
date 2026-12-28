@@ -10,13 +10,12 @@ import {
   Clock,
   ArrowUpRight,
   ArrowDownLeft,
-  TrendingUp,
-  CheckCircle2,
   CheckCheck,
   User,
   BellOff,
   type LucideIcon,
 } from 'lucide-react-native';
+import { CheckCirculoIcon, InvestimentoIcon, type NothaIconProps } from '@/components/icons/NothaIcons';
 import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
@@ -107,14 +106,14 @@ function groupNotifications(items: NotificationAPI[]): Secao[] {
     .map((titulo) => ({ titulo, data: buckets.get(titulo)! }));
 }
 
-function getKindMeta(C: AppPalette): Record<NotificationKind, { Icon: LucideIcon; bg: string; color: string }> {
+function getKindMeta(C: AppPalette): Record<NotificationKind, { Icon: LucideIcon | React.ComponentType<NothaIconProps>; bg: string; color: string }> {
   return {
-    vencimento:    { Icon: Clock,         bg: C.amberBg, color: C.amber },
-    transferencia: { Icon: ArrowUpRight,  bg: C.blue,    color: C.ink   },
-    deposito:      { Icon: ArrowDownLeft, bg: C.greenBg, color: C.green },
-    oferta:        { Icon: TrendingUp,    bg: C.blue,    color: C.ink   },
-    emprestimo:    { Icon: CheckCircle2,  bg: C.greenBg, color: C.green },
-    conta:         { Icon: User,          bg: C.yellow,  color: C.ink   },
+    vencimento:    { Icon: Clock,            bg: C.amberBg, color: C.amber },
+    transferencia: { Icon: ArrowUpRight,     bg: C.blue,    color: C.ink   },
+    deposito:      { Icon: ArrowDownLeft,    bg: C.greenBg, color: C.green },
+    oferta:        { Icon: InvestimentoIcon, bg: C.blue,    color: C.ink   },
+    emprestimo:    { Icon: CheckCirculoIcon, bg: C.greenBg, color: C.green },
+    conta:         { Icon: User,             bg: C.yellow,  color: C.ink   },
   };
 }
 

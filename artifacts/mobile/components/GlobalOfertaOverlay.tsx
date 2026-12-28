@@ -15,7 +15,8 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
-import { X, Clock, Check } from 'lucide-react-native';
+import { Clock } from 'lucide-react-native';
+import { CheckIcon, FecharIcon } from '@/components/icons/NothaIcons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useOfertaOverlay } from '@/contexts/OfertaOverlayContext';
@@ -157,7 +158,7 @@ export default function GlobalOfertaOverlay() {
         onPress={handleDecline}
         hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
       >
-        <X size={18} color="#fff" strokeWidth={2.2} />
+        <FecharIcon size={18} color="#fff" strokeWidth={2.2} />
       </ScalePressable>
 
       <Animated.View
@@ -235,7 +236,7 @@ export default function GlobalOfertaOverlay() {
 
         {/* Accept button — pinned at bottom */}
         <ScalePressable style={s.acceptBtn} onPress={handleAccept}>
-          <Check size={18} color={C.ctaText} strokeWidth={2.5} />
+          <CheckIcon size={18} color={C.ctaText} strokeWidth={2.5} />
           <Text style={s.acceptBtnText}>Aceitar oferta</Text>
         </ScalePressable>
       </Animated.View>

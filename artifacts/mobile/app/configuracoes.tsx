@@ -13,25 +13,28 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import {
   Clock,
-  TrendingUp,
-  ArrowLeftRight,
   Sparkles,
   ExternalLink,
   EyeOff,
-  Home,
   Palette,
   RefreshCw,
   Info,
   ChevronRight,
-  Check,
   Sun,
   Moon,
   Smartphone,
-  CreditCard,
   History,
-  Wallet,
   type LucideIcon,
 } from 'lucide-react-native';
+import {
+  CheckIcon,
+  EmprestimoP2PIcon,
+  InicioIcon,
+  InvestimentoIcon,
+  SaldoIcon,
+  TransferirIcon,
+  type NothaIconProps,
+} from '@/components/icons/NothaIcons';
 import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
@@ -53,7 +56,7 @@ const THEME_OPTIONS: {
   key: ThemePreference;
   label: string;
   desc: string;
-  Icon: LucideIcon;
+  Icon: LucideIcon | React.ComponentType<NothaIconProps>;
 }[] = [
   { key: 'light', label: 'Claro', desc: 'Visual claro padrão do aplicativo', Icon: Sun },
   { key: 'system', label: 'Sistema', desc: 'Acompanha a configuração do aparelho', Icon: Smartphone },
@@ -64,11 +67,11 @@ const START_AREA_OPTIONS: {
   key: DefaultStartArea;
   label: string;
   desc: string;
-  Icon: LucideIcon;
+  Icon: LucideIcon | React.ComponentType<NothaIconProps>;
 }[] = [
-  { key: 'saldo', label: 'Saldo', desc: 'Abre direto no saldo e extrato', Icon: Wallet },
-  { key: 'credito', label: 'Crédito', desc: 'Abre direto nos seus empréstimos', Icon: CreditCard },
-  { key: 'investir', label: 'Investimento', desc: 'Abre direto na sua carteira', Icon: TrendingUp },
+  { key: 'saldo', label: 'Saldo', desc: 'Abre direto no saldo e extrato', Icon: SaldoIcon },
+  { key: 'credito', label: 'Crédito', desc: 'Abre direto nos seus empréstimos', Icon: EmprestimoP2PIcon },
+  { key: 'investir', label: 'Investimento', desc: 'Abre direto na sua carteira', Icon: InvestimentoIcon },
   { key: 'ultima', label: 'Última acessada', desc: 'Volta para onde você parou', Icon: History },
 ];
 
@@ -117,7 +120,7 @@ function SettingRow({
   showChevron = false,
   onPress,
 }: {
-  Icon: LucideIcon;
+  Icon: LucideIcon | React.ComponentType<NothaIconProps>;
   label: string;
   subtitle?: string;
   value?: string;
@@ -266,7 +269,7 @@ export default function ConfiguracoesScreen() {
                 <>
                   <View style={s.divider} />
                   <SettingRow
-                    Icon={TrendingUp}
+                    Icon={InvestimentoIcon}
                     label="Novas ofertas"
                     subtitle="Alertas de oportunidades de investimento"
                     trailing={
@@ -281,7 +284,7 @@ export default function ConfiguracoesScreen() {
               )}
               <View style={s.divider} />
               <SettingRow
-                Icon={ArrowLeftRight}
+                Icon={TransferirIcon}
                 label="Movimentações da conta"
                 subtitle="Depósitos, saques e créditos recebidos"
                 trailing={
@@ -338,7 +341,7 @@ export default function ConfiguracoesScreen() {
               />
               <View style={s.divider} />
               <SettingRow
-                Icon={Home}
+                Icon={InicioIcon}
                 label="Tela inicial"
                 subtitle="Escolha onde o app abre ao entrar"
                 value={START_AREA_LABEL[effectiveStartArea]}
@@ -399,7 +402,7 @@ export default function ConfiguracoesScreen() {
                     <Text style={s.optionLabel}>{opt.label}</Text>
                     <Text style={s.optionDesc}>{opt.desc}</Text>
                   </View>
-                  {selected && <Check size={18} color={C.ink} strokeWidth={2.5} />}
+                  {selected && <CheckIcon size={18} color={C.ink} strokeWidth={2.5} />}
                 </ScalePressable>
               </React.Fragment>
             );
@@ -436,7 +439,7 @@ export default function ConfiguracoesScreen() {
                     <Text style={s.optionLabel}>{opt.label}</Text>
                     <Text style={s.optionDesc}>{opt.desc}</Text>
                   </View>
-                  {selected && <Check size={18} color={C.ink} strokeWidth={2.5} />}
+                  {selected && <CheckIcon size={18} color={C.ink} strokeWidth={2.5} />}
                 </ScalePressable>
               </React.Fragment>
             );

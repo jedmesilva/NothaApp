@@ -12,10 +12,10 @@ import {
   CircleAlert,
   CheckCheck,
   XCircle,
-  Check,
   Info,
   HelpCircle,
 } from 'lucide-react-native';
+import { CheckIcon } from '@/components/icons/NothaIcons';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
   CICLO_META,
@@ -169,7 +169,7 @@ function TimelineMarker({
   if (paid) {
     return (
       <View style={[s.marker, { backgroundColor: filledColor, borderColor: filledColor }]}>
-        <Check size={13} color={C.isDark ? '#0E1712' : '#FFFFFF'} strokeWidth={2.8} />
+        <CheckIcon size={13} color={C.isDark ? '#0E1712' : '#FFFFFF'} strokeWidth={2.8} />
       </View>
     );
   }

@@ -6,7 +6,7 @@ import {
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MoreVertical, ArrowDown, ArrowUp, Plus } from 'lucide-react-native';
+import { AdicionarIcon, MaisOpcoesVerticalIcon, SetaBaixoIcon, SetaCimaIcon } from '@/components/icons/NothaIcons';
 import { router } from 'expo-router';
 import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -51,7 +51,7 @@ export default function ContaScreen() {
             accessibilityRole="button"
             accessibilityLabel="Mais opções"
           >
-            <MoreVertical size={22} color={C.ink} strokeWidth={2} />
+            <MaisOpcoesVerticalIcon size={22} color={C.ink} strokeWidth={2} />
           </ScalePressable>
         }
       />
@@ -65,8 +65,8 @@ export default function ContaScreen() {
             : <Text style={s.bigValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>R$ {formatBRL(balanceCents)}</Text>
           }
           <ActionRow
-            left={{  icon: ArrowDown, label: 'Sacar',     context: 'dark', onPress: () => router.push('/saque-valor' as any) }}
-            right={{ icon: Plus,      label: 'Depositar', context: 'dark', onPress: () => router.push('/depositar' as any) }}
+            left={{  icon: SetaBaixoIcon, label: 'Sacar',     context: 'dark', onPress: () => router.push('/saque-valor' as any) }}
+            right={{ icon: AdicionarIcon, label: 'Depositar', context: 'dark', onPress: () => router.push('/depositar' as any) }}
             style={{ marginTop: 20 }}
           />
         </View>
@@ -95,9 +95,9 @@ export default function ContaScreen() {
             >
               <View style={s.extratoIcon}>
                 {tx.direction === 'credit' ? (
-                  <ArrowDown size={15} color={C.ink} strokeWidth={2} />
+                  <SetaBaixoIcon size={15} color={C.ink} strokeWidth={2} />
                 ) : (
-                  <ArrowUp size={15} color={C.ink} strokeWidth={2} />
+                  <SetaCimaIcon size={15} color={C.ink} strokeWidth={2} />
                 )}
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>

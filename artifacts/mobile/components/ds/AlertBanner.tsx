@@ -3,7 +3,8 @@
  */
 import React from 'react';
 import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
-import { AlertTriangle, CircleAlert, CircleCheck, Info, type LucideIcon } from 'lucide-react-native';
+import { AlertTriangle, CircleAlert, Info, type LucideIcon } from 'lucide-react-native';
+import { CheckCirculoIcon, type NothaIconProps } from '@/components/icons/NothaIcons';
 import { radii, fonts, fontSize } from '@/constants/theme';
 import { useTheme } from '@/contexts/ThemeContext';
 
@@ -21,7 +22,7 @@ export function AlertBanner({ variant = 'error', title, message, style }: Props)
 
   const config: Record<AlertBannerVariant, {
     bg: string;
-    Icon: LucideIcon;
+    Icon: LucideIcon | React.ComponentType<NothaIconProps>;
     iconColor: string;
     textColor: string;
   }> = {
@@ -45,7 +46,7 @@ export function AlertBanner({ variant = 'error', title, message, style }: Props)
     },
     success: {
       bg:        C.greenBg,
-      Icon:      CircleCheck,
+      Icon:      CheckCirculoIcon,
       iconColor: C.green,
       textColor: C.green,
     },

@@ -13,7 +13,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Eye, EyeOff, Lock, Mail, Phone } from 'lucide-react-native';
+import { Eye, EyeOff } from 'lucide-react-native';
+import { CadeadoFechadoIcon, EmailIcon, TelefoneIcon } from '@/components/icons/NothaIcons';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthDraft } from '@/contexts/AuthDraftContext';
 import { formatPhoneBR, normalizePhoneBR } from '@/lib/phone';
@@ -135,7 +136,7 @@ export default function PasswordScreen() {
               accessibilityRole="button"
               accessibilityLabel="Trocar telefone"
             >
-              <Phone size={18} color={C.ink} strokeWidth={2} />
+              <TelefoneIcon size={18} color={C.ink} strokeWidth={2} />
               <Text style={s.emailChipText} numberOfLines={1}>
                 {formatPhoneBR(phone)}
               </Text>
@@ -148,7 +149,7 @@ export default function PasswordScreen() {
               accessibilityRole="button"
               accessibilityLabel="Trocar e-mail"
             >
-              <Mail size={18} color={C.ink} strokeWidth={2} />
+              <EmailIcon size={18} color={C.ink} strokeWidth={2} />
               <Text style={s.emailChipText} numberOfLines={1}>
                 {email.trim().toLowerCase()}
               </Text>
@@ -164,7 +165,7 @@ export default function PasswordScreen() {
                 ]}
               >
                 <View style={s.inputIconWrap}>
-                  <Mail size={18} color={C.ink} strokeWidth={2} />
+                  <EmailIcon size={18} color={C.ink} strokeWidth={2} />
                 </View>
                 <TextInput
                   ref={emailRef}
@@ -204,7 +205,7 @@ export default function PasswordScreen() {
               ]}
             >
               <View style={s.inputIconWrap}>
-                <Lock size={18} color={C.ink} strokeWidth={2} />
+                <CadeadoFechadoIcon size={18} color={C.ink} strokeWidth={2} />
               </View>
               <TextInput
                 ref={passwordRef}

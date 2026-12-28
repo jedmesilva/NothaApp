@@ -14,7 +14,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { CheckCircle2, KeyRound, Mail, Phone } from 'lucide-react-native';
+import { KeyRound } from 'lucide-react-native';
+import { CheckCirculoIcon, EmailIcon, TelefoneIcon } from '@/components/icons/NothaIcons';
 import { useAuthDraft } from '@/contexts/AuthDraftContext';
 import { apiFetch } from '@/lib/apiClient';
 import { formatPhoneBR, isValidPhoneBR } from '@/lib/phone';
@@ -186,7 +187,7 @@ export default function ForgotPasswordScreen() {
                   onPress={() => switchChannel('email')}
                   accessibilityRole="button"
                 >
-                  <Mail
+                  <EmailIcon
                     size={16}
                     color={channel === 'email' ? C.ctaText : C.inkSoft}
                     strokeWidth={2}
@@ -201,7 +202,7 @@ export default function ForgotPasswordScreen() {
                   onPress={() => switchChannel('phone')}
                   accessibilityRole="button"
                 >
-                  <Phone
+                  <TelefoneIcon
                     size={16}
                     color={channel === 'phone' ? C.ctaText : C.inkSoft}
                     strokeWidth={2}
@@ -223,7 +224,7 @@ export default function ForgotPasswordScreen() {
                     ]}
                   >
                     <View style={s.inputIconWrap}>
-                      <Mail size={18} color={C.ink} strokeWidth={2} />
+                      <EmailIcon size={18} color={C.ink} strokeWidth={2} />
                     </View>
                     <TextInput
                       ref={emailRef}
@@ -263,7 +264,7 @@ export default function ForgotPasswordScreen() {
                     ]}
                   >
                     <View style={s.inputIconWrap}>
-                      <Phone size={18} color={C.ink} strokeWidth={2} />
+                      <TelefoneIcon size={18} color={C.ink} strokeWidth={2} />
                     </View>
                     <TextInput
                       ref={phoneRef}
@@ -320,7 +321,7 @@ export default function ForgotPasswordScreen() {
           {step === 'email_sent' && (
             <>
               <View style={s.statusIcon}>
-                <CheckCircle2 size={30} color={C.green} strokeWidth={2} />
+                <CheckCirculoIcon size={30} color={C.green} strokeWidth={2} />
               </View>
               <Text style={s.title}>Confira seu e-mail</Text>
               <Text style={s.subtitle}>

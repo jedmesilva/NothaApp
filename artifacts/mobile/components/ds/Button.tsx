@@ -14,21 +14,26 @@ import {
 import { ScalePressable } from './ScalePressable';
 import {
   type LucideIcon,
-  ArrowDown,
-  Plus,
-  ArrowUp,
-  ArrowRight,
   Copy,
-  Check,
-  CheckCircle2,
   AlertTriangle,
   Info,
 } from 'lucide-react-native';
+import {
+  SetaBaixoIcon,
+  SetaCimaIcon,
+  SetaDireitaIcon,
+  AdicionarIcon,
+  CheckIcon,
+  CheckCirculoIcon,
+  type NothaIconProps,
+} from '@/components/icons/NothaIcons';
 import { radii, fontSize, fonts, layout, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
+type ButtonIcon = LucideIcon | React.ComponentType<NothaIconProps>;
+
 function renderLucideOrNamed(
-  icon: LucideIcon | string | undefined,
+  icon: ButtonIcon | string | undefined,
   size: number,
   color: string,
 ) {
@@ -37,18 +42,18 @@ function renderLucideOrNamed(
     const Component = icon;
     return <Component size={size} color={color} strokeWidth={2} />;
   }
-  const map: Record<string, LucideIcon> = {
-    'arrow-down': ArrowDown,
-    'arrow-up': ArrowUp,
-    'arrow-right': ArrowRight,
-    plus: Plus,
+  const map: Record<string, ButtonIcon> = {
+    'arrow-down': SetaBaixoIcon,
+    'arrow-up': SetaCimaIcon,
+    'arrow-right': SetaDireitaIcon,
+    plus: AdicionarIcon,
     copy: Copy,
-    check: Check,
-    'check-circle': CheckCircle2,
+    check: CheckIcon,
+    'check-circle': CheckCirculoIcon,
     'alert-triangle': AlertTriangle,
     info: Info,
   };
-  const Comp = map[icon.toLowerCase()] ?? Plus;
+  const Comp = map[icon.toLowerCase()] ?? AdicionarIcon;
   return <Comp size={size} color={color} strokeWidth={2} />;
 }
 
@@ -75,7 +80,7 @@ export function PrimaryButton({ label, onPress, disabled, style }: PrimaryButton
 type DarkButtonProps = {
   label: string;
   onPress?: () => void;
-  icon?: LucideIcon | string;
+  icon?: ButtonIcon | string;
   disabled?: boolean;
   loading?: boolean;
   variant?: 'dark' | 'success';
@@ -119,7 +124,7 @@ export function DarkButton({
 type GhostButtonProps = {
   label: string;
   onPress?: () => void;
-  icon?: LucideIcon | string;
+  icon?: ButtonIcon | string;
   disabled?: boolean;
   filled?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -150,7 +155,7 @@ export function GhostButton({
 }
 
 type ActionButtonProps = {
-  icon: LucideIcon | string;
+  icon: ButtonIcon | string;
   label: string;
   onPress?: () => void;
   context?: 'light' | 'dark';

@@ -14,7 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Phone } from 'lucide-react-native';
+import { TelefoneIcon } from '@/components/icons/NothaIcons';
 import { useAuthDraft } from '@/contexts/AuthDraftContext';
 import { apiFetch } from '@/lib/apiClient';
 import { formatPhoneBR, isValidPhoneBR, normalizePhoneBR } from '@/lib/phone';
@@ -123,7 +123,7 @@ export default function PhoneLoginScreen() {
               ]}
             >
               <View style={s.inputIconWrap}>
-                <Phone size={18} color={C.ink} strokeWidth={2} />
+                <TelefoneIcon size={18} color={C.ink} strokeWidth={2} />
               </View>
               <TextInput
                 ref={phoneRef}

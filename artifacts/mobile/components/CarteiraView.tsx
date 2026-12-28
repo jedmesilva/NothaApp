@@ -10,7 +10,8 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { TrendingUp, Clock, ChevronRight } from 'lucide-react-native';
+import { Clock, ChevronRight } from 'lucide-react-native';
+import { InvestimentoIcon } from '@/components/icons/NothaIcons';
 import Svg, { Path, Circle, Defs, LinearGradient as SvgLinearGradient, Stop } from 'react-native-svg';
 import { formatBRL } from '@/data/loans';
 import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
@@ -239,7 +240,7 @@ export default function CarteiraView() {
         ]}
       >
         <View style={g.iconWrap}>
-          <TrendingUp size={28} color={C.ink} strokeWidth={2} />
+          <InvestimentoIcon size={28} color={C.ink} strokeWidth={2} />
         </View>
         <Text style={g.title}>Ative o modo investimento</Text>
         <Text style={g.body}>

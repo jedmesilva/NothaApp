@@ -9,11 +9,11 @@ import {
   Zap,
   TriangleAlert,
   CircleAlert,
-  CircleCheck,
   CheckCheck,
   XCircle,
   type LucideIcon,
 } from 'lucide-react-native';
+import { CheckCirculoIcon, type NothaIconProps } from '@/components/icons/NothaIcons';
 import { radii, fontSize, fonts } from '@/constants/theme';
 import { useTheme } from '@/contexts/ThemeContext';
 
@@ -49,12 +49,12 @@ type Props = {
 
 type BadgeStyle = { bg: string; color: string; border?: string };
 
-const ICONS: Record<LoanStatus, LucideIcon> = {
+const ICONS: Record<LoanStatus, LucideIcon | React.ComponentType<NothaIconProps>> = {
   analise:   Clock,
   vencendo:  TriangleAlert,
   captacao:  Users,
   ativo:     Zap,
-  emDia:     CircleCheck,
+  emDia:     CheckCirculoIcon,
   atrasado:  CircleAlert,
   quitado:   CheckCheck,
   cancelado: XCircle,

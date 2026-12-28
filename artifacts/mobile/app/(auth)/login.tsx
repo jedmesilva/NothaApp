@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import Svg, { Path } from 'react-native-svg';
-import { ArrowRight, Mail, Phone, X } from 'lucide-react-native';
+import { EmailIcon, FecharIcon, SetaDireitaIcon, TelefoneIcon } from '@/components/icons/NothaIcons';
 import { useAuthDraft } from '@/contexts/AuthDraftContext';
 import { useToast } from '@/contexts/ToastContext';
 import { apiFetch } from '@/lib/apiClient';
@@ -185,7 +185,7 @@ export default function LoginScreen() {
             ]}
           >
             <View style={s.inputIconWrap}>
-              <Mail size={19} color={C.ink} strokeWidth={2} />
+              <EmailIcon size={19} color={C.ink} strokeWidth={2} />
             </View>
             <TextInput
               ref={emailRef}
@@ -223,7 +223,7 @@ export default function LoginScreen() {
               {checking ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
-                <ArrowRight size={21} color="#FFFFFF" strokeWidth={2} />
+                <SetaDireitaIcon size={21} color="#FFFFFF" strokeWidth={2} />
               )}
             </ScalePressable>
           </View>
@@ -235,7 +235,7 @@ export default function LoginScreen() {
             onPress={handlePhone}
             accessibilityRole="button"
           >
-            <Phone size={18} color={C.ink} strokeWidth={2} />
+            <TelefoneIcon size={18} color={C.ink} strokeWidth={2} />
             <Text style={s.phoneBtnText}>Continuar com telefone</Text>
           </ScalePressable>
 
@@ -268,7 +268,7 @@ export default function LoginScreen() {
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             accessibilityLabel="Fechar"
           >
-            <X size={20} color={C.ink} strokeWidth={2} />
+            <FecharIcon size={20} color={C.ink} strokeWidth={2} />
           </ScalePressable>
         </View>
         <Text style={s.sheetBody}>

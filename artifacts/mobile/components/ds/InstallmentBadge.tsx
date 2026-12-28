@@ -3,7 +3,8 @@
  */
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { Check, AlertTriangle, Clock, Calendar, type LucideIcon } from 'lucide-react-native';
+import { AlertTriangle, Clock, Calendar, type LucideIcon } from 'lucide-react-native';
+import { CheckIcon, type NothaIconProps } from '@/components/icons/NothaIcons';
 import { radii, fonts, fontSize } from '@/constants/theme';
 import { useTheme } from '@/contexts/ThemeContext';
 
@@ -18,11 +19,11 @@ export function InstallmentBadge({ variant, label }: Props) {
   const { colors: C } = useTheme();
   const config: Record<InstallmentBadgeVariant, {
     bg: string;
-    Icon?: LucideIcon;
+    Icon?: LucideIcon | React.ComponentType<NothaIconProps>;
     iconColor: string;
   }> = {
     default:  { bg: C.chipMuted,                     iconColor: C.inkSoft },
-    paid:     { bg: C.isDark ? C.ctaBg : C.ink,      Icon: Check,         iconColor: '#fff' },
+    paid:     { bg: C.isDark ? C.ctaBg : C.ink,      Icon: CheckIcon,     iconColor: '#fff' },
     overdue:  { bg: C.dangerSolidBg,                 Icon: AlertTriangle, iconColor: '#fff' },
     proxima:  { bg: C.amberBg,                       Icon: Clock,         iconColor: C.amber },
     future:   { bg: C.chipMuted,                     Icon: Calendar,      iconColor: C.inkFaint },

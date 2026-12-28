@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
-import { ArrowDown, ArrowUp, SlidersHorizontal, X } from 'lucide-react-native';
+import { AjustesIcon, FecharIcon, SetaBaixoIcon, SetaCimaIcon } from '@/components/icons/NothaIcons';
 import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { Chip, ModalSheet, ScalePressable, ExtratoSkeleton } from '@/components/ds';
@@ -168,7 +168,7 @@ export default function ExtratoView() {
               accessibilityRole="button"
               accessibilityLabel="Filtrar extrato"
             >
-              <SlidersHorizontal size={18} color={filtersActive ? C.ctaText : C.ink} strokeWidth={2} />
+              <AjustesIcon size={18} color={filtersActive ? C.ctaText : C.ink} strokeWidth={2} />
               {filtersActive && <View style={s.filterBadge} />}
             </ScalePressable>
           </View>
@@ -219,9 +219,9 @@ export default function ExtratoView() {
                       >
                         <View style={s.txIcon}>
                           {isCredit ? (
-                            <ArrowDown size={15} color={C.ink} strokeWidth={2} />
+                            <SetaBaixoIcon size={15} color={C.ink} strokeWidth={2} />
                           ) : (
-                            <ArrowUp size={15} color={C.ink} strokeWidth={2} />
+                            <SetaCimaIcon size={15} color={C.ink} strokeWidth={2} />
                           )}
                         </View>
                         <View style={s.txMeta}>
@@ -264,7 +264,7 @@ export default function ExtratoView() {
         <View style={s.modalHeader}>
           <Text style={s.modalTitle}>Filtrar extrato</Text>
           <ScalePressable variant="small" style={s.modalClose} onPress={() => setModalOpen(false)}>
-            <X size={16} color={C.ink} strokeWidth={2} />
+            <FecharIcon size={16} color={C.ink} strokeWidth={2} />
           </ScalePressable>
         </View>
 
