@@ -99,7 +99,7 @@ export default function OfertasView() {
     showToast({
       title: 'Oferta aceita!',
       subtitle: `R$ ${formatBRL(safeCents / 100)} reservados em ${oferta.ofertaId}`,
-      actionLabel: 'Ver meus ativos',
+      actionLabel: 'Ver posições',
       onAction: () => setInvestirTab('ativos'),
       duration: 6000,
     });

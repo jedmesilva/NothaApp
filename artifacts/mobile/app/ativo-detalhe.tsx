@@ -117,7 +117,7 @@ export default function AtivoDetalheScreen() {
       <View style={[s.screen, { paddingTop: topPad }]}>
         <View style={s.header}>
           <BackButton onPress={() => router.back()} />
-          <ScreenTitle>Detalhes do ativo</ScreenTitle>
+          <ScreenTitle>Detalhes da posição</ScreenTitle>
         </View>
         <FadeScrollView contentContainerStyle={{ paddingHorizontal: spacing[4], paddingBottom: 48 }}>
           <DetailScreenSkeleton />
@@ -130,7 +130,7 @@ export default function AtivoDetalheScreen() {
   if (!posicao) {
     return (
       <View style={[s.screen, { alignItems: 'center', justifyContent: 'center' }]}>
-        <Text style={{ color: C.inkFaint, fontFamily: fonts.regular }}>Ativo não encontrado.</Text>
+        <Text style={{ color: C.inkFaint, fontFamily: fonts.regular }}>Posição não encontrada.</Text>
       </View>
     );
   }
@@ -213,7 +213,7 @@ export default function AtivoDetalheScreen() {
       {/* ── Header fixo ── */}
       <View style={s.header}>
         <BackButton onPress={() => router.back()} />
-        <ScreenTitle>Detalhes do ativo</ScreenTitle>
+        <ScreenTitle>Detalhes da posição</ScreenTitle>
       </View>
 
       <FadeScrollView contentContainerStyle={{ paddingBottom: 48 }}>
@@ -437,7 +437,7 @@ export default function AtivoDetalheScreen() {
 
         {/* ── Ajuda ── */}
         <GhostButton
-          label="Precisa de ajuda com esse ativo?"
+          label="Precisa de ajuda com essa posição?"
           onPress={() => {}}
           style={{ marginHorizontal: spacing[4], marginTop: spacing[3] }}
         />

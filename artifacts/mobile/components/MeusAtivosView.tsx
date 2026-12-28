@@ -110,7 +110,7 @@ export default function MeusAtivosView() {
         nestedScrollEnabled
       >
         <View style={s.inner}>
-          <ScreenHeader title="Meus ativos" />
+          <ScreenHeader title="Posições" />
 
           <View style={s.searchRow}>
             <SearchBar
@@ -142,7 +142,7 @@ export default function MeusAtivosView() {
             {!isLoading && filtered.length === 0 && (
               <Text style={s.emptyState}>
                 {positions.length === 0
-                  ? 'Você ainda não tem ativos.'
+                  ? 'Você ainda não tem posições.'
                   : 'Nenhuma posição nessa categoria.'}
               </Text>
             )}

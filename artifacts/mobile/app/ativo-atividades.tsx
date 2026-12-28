@@ -38,7 +38,7 @@ export default function AtivoAtividadesScreen() {
   if (!pos) {
     return (
       <View style={[s.screen, { alignItems: 'center', justifyContent: 'center' }]}>
-        <Text style={{ color: C.inkFaint, fontFamily: fonts.regular }}>Ativo não encontrado.</Text>
+        <Text style={{ color: C.inkFaint, fontFamily: fonts.regular }}>Posição não encontrada.</Text>
       </View>
     );
   }

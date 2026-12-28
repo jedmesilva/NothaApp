@@ -310,7 +310,7 @@ export default function CarteiraView() {
                     R$ {formatBRL(investido)}
                   </BigValue>
                   <Text style={s.ativosInlineLabel}>
-                    {ativosCount} {ativosCount === 1 ? 'ativo' : 'ativos'}
+                    {ativosCount} {ativosCount === 1 ? 'posição' : 'posições'}
                   </Text>
                 </View>
                 <ChevronRight size={22} color="rgba(255,255,255,0.45)" strokeWidth={2} style={{ flexShrink: 0, marginLeft: 8 }} />

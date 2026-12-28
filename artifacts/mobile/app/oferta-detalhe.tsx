@@ -203,7 +203,7 @@ export default function OfertaDetalheScreen() {
     showToast({
       title: 'Oferta aceita',
       subtitle: `R$ ${formatBRL(sliderCents / 100)} investidos em ${contratoId}`,
-      actionLabel: 'Ver meus ativos',
+      actionLabel: 'Ver posições',
       onAction: () => {
         setInvestirTab('ativos');
         scrollToArea('investir');

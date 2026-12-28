@@ -94,7 +94,7 @@ export default function GlobalOfertaOverlay() {
       showToast({
         title: 'Oferta aceita!',
         subtitle: `R$ ${formatBRL(safeCents / 100)} reservados em ${activeOffer.loan.contractId}`,
-        actionLabel: 'Ver meus ativos',
+        actionLabel: 'Ver posições',
         onAction: () => {
           setInvestirTab('ativos');
           scrollToArea('investir');

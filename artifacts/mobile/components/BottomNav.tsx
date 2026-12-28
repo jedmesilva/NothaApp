@@ -7,11 +7,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
-  Home,
   HandCoins,
   Briefcase,
 } from 'lucide-react-native';
 import {
+  SaldoIcon,
+  EmprestimoP2PIcon,
   TransacoesIcon,
   InvestimentoIcon,
   OfertasInvestimentoIcon,
@@ -42,10 +43,11 @@ const SALDO_TABS: TabDef<SaldoTab>[] = [
     id: 'inicio',
     label: 'Início',
     renderIcon: (active, activeColor, inactiveColor) => (
-      <Home
+      <SaldoIcon
         size={ICON_SIZE}
         color={active ? activeColor : inactiveColor}
-        strokeWidth={active ? 2.25 : 1.8}
+        filled={active}
+        strokeWidth={2}
       />
     ),
   },
@@ -68,10 +70,11 @@ const CREDITO_TABS: TabDef<CreditoTab>[] = [
     id: 'inicio',
     label: 'Início',
     renderIcon: (active, activeColor, inactiveColor) => (
-      <Home
+      <EmprestimoP2PIcon
         size={ICON_SIZE}
         color={active ? activeColor : inactiveColor}
-        strokeWidth={active ? 2.25 : 1.8}
+        filled={active}
+        strokeWidth={2}
       />
     ),
   },
@@ -103,7 +106,7 @@ const INVESTIR_TABS: TabDef<InvestirTab>[] = [
   },
   {
     id: 'ativos',
-    label: 'Meus ativos',
+    label: 'Posições',
     renderIcon: (active, activeColor, inactiveColor) => (
       <Briefcase
         size={ICON_SIZE}
