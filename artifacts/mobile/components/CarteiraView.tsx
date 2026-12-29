@@ -119,7 +119,12 @@ export default function CarteiraView() {
     return null;
   }, [periodo, dataInicio, dataFim, hoje]);
 
-  const { data: cashflowData, isLoading: cashflowLoading } = useInvestorCashflows(
+  const {
+    data: cashflowData,
+    isLoading: cashflowLoading,
+    isError: cashflowError,
+    refetch: refetchCashflows,
+  } = useInvestorCashflows(
     periodDates?.start ?? null,
     periodDates?.end ?? null,
     isInvestorActive,
@@ -384,83 +389,90 @@ export default function CarteiraView() {
             </DarkCard>
           </ScalePressable>
 
-          {hasInvestments && <SectionTitle style={s.sectionTitle}>Rentabilidade</SectionTitle>}
-          {hasInvestments && (
-            <LightCard>
-              <Text style={s.statLabel}>Período</Text>
-              <View style={s.periodChips}>
-                {CHIPS.map((c) => (
-                  <Chip key={c.key} label={c.label} active={periodo === c.key} onPress={() => setPeriodo(c.key)} />
-                ))}
+          <SectionTitle style={s.sectionTitle}>Rentabilidade</SectionTitle>
+          <LightCard>
+            <Text style={s.statLabel}>Período</Text>
+            <View style={s.periodChips}>
+              {CHIPS.map((c) => (
+                <Chip key={c.key} label={c.label} active={periodo === c.key} onPress={() => setPeriodo(c.key)} />
+              ))}
+            </View>
+
+            {periodo === 'custom' && (
+              <View style={s.dateRangeRow}>
+                <View style={s.dateInputWrap}>
+                  <Text style={s.dateInputLabel}>Início</Text>
+                  <TextInput style={s.dateInput} placeholder="DD/MM/AAAA" placeholderTextColor={C.inkFaint} keyboardType="numeric" value={dataInicio} onChangeText={(t) => setDataInicio(formatDateInput(t))} maxLength={10} multiline={false} numberOfLines={1} />
+                </View>
+                <View style={s.dateRangeSep} />
+                <View style={s.dateInputWrap}>
+                  <Text style={s.dateInputLabel}>Fim</Text>
+                  <TextInput style={s.dateInput} placeholder="DD/MM/AAAA" placeholderTextColor={C.inkFaint} keyboardType="numeric" value={dataFim} onChangeText={(t) => setDataFim(formatDateInput(t))} maxLength={10} multiline={false} numberOfLines={1} />
+                </View>
               </View>
+            )}
 
-              {periodo === 'custom' && (
-                <View style={s.dateRangeRow}>
-                  <View style={s.dateInputWrap}>
-                    <Text style={s.dateInputLabel}>Início</Text>
-                    <TextInput style={s.dateInput} placeholder="DD/MM/AAAA" placeholderTextColor={C.inkFaint} keyboardType="numeric" value={dataInicio} onChangeText={(t) => setDataInicio(formatDateInput(t))} maxLength={10} multiline={false} numberOfLines={1} />
-                  </View>
-                  <View style={s.dateRangeSep} />
-                  <View style={s.dateInputWrap}>
-                    <Text style={s.dateInputLabel}>Fim</Text>
-                    <TextInput style={s.dateInput} placeholder="DD/MM/AAAA" placeholderTextColor={C.inkFaint} keyboardType="numeric" value={dataFim} onChangeText={(t) => setDataFim(formatDateInput(t))} maxLength={10} multiline={false} numberOfLines={1} />
-                  </View>
+            {!hasInvestments ? (
+              <Text style={s.customEmptyHint}>Nenhum investimento no período</Text>
+            ) : cashflowLoading ? (
+              <View style={{ paddingTop: 4, gap: 12 }}>
+                <View style={{ gap: 6 }}>
+                  <Skeleton width="42%" height={28} radius={radii.sm} />
+                  <Skeleton width="62%" height={14} radius={radii.full} />
                 </View>
-              )}
-
-              {cashflowLoading ? (
-                <View style={{ paddingTop: 4, gap: 12 }}>
-                  <View style={{ gap: 6 }}>
-                    <Skeleton width="42%" height={28} radius={radii.sm} />
-                    <Skeleton width="62%" height={14} radius={radii.full} />
-                  </View>
-                  <Skeleton width="100%" height={140} radius={radii.md} />
+                <Skeleton width="100%" height={140} radius={radii.md} />
+              </View>
+            ) : cashflowError ? (
+              <View style={{ alignItems: 'center', paddingVertical: 16 }}>
+                <Text style={s.errorSub}>Não foi possível carregar a rentabilidade.</Text>
+                <ScalePressable style={s.retryBtn} onPress={() => refetchCashflows()} accessibilityRole="button">
+                  <Text style={s.retryBtnText}>Tentar novamente</Text>
+                </ScalePressable>
+              </View>
+            ) : xirrRate !== null || valores.length > 0 ? (
+              <>
+                <View style={{ marginBottom: 16 }}>
+                  <Text style={s.chartReturnValue} numberOfLines={1} adjustsFontSizeToFit>
+                    {xirrRate !== null ? (() => {
+                      const pct = xirrRate * 100;
+                      const rounded = Math.round(pct * 10) / 10;
+                      const sign = rounded > 0 ? '+' : '';
+                      return `${sign}${rounded === 0 ? '0.0' : pct.toFixed(1)}% a.a.`;
+                    })() : '—'}
+                  </Text>
+                  <Text style={s.chartReturnSub}>
+                    {interestInPeriodCents > 0
+                      ? `R$ ${formatBRL(interestInPeriodCents / 100)} em juros no período`
+                      : 'Sem rendimentos no período'}
+                  </Text>
                 </View>
-              ) : xirrRate !== null || valores.length > 0 ? (
-                <>
-                  <View style={{ marginBottom: 16 }}>
-                    <Text style={s.chartReturnValue} numberOfLines={1} adjustsFontSizeToFit>
-                      {xirrRate !== null ? (() => {
-                        const pct = xirrRate * 100;
-                        const rounded = Math.round(pct * 10) / 10;
-                        const sign = rounded > 0 ? '+' : '';
-                        return `${sign}${rounded === 0 ? '0.0' : pct.toFixed(1)}% a.a.`;
-                      })() : '—'}
-                    </Text>
-                    <Text style={s.chartReturnSub}>
-                      {interestInPeriodCents > 0
-                        ? `R$ ${formatBRL(interestInPeriodCents / 100)} em juros no período`
-                        : 'Sem rendimentos no período'}
-                    </Text>
-                  </View>
-                  {valores.length > 1 && (
-                    <View style={s.chartBox} onLayout={handleChartLayout}>
-                      <Svg width={chartW} height={chartH}>
-                        <Defs>
-                          <SvgLinearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
-                            <Stop offset="0%"   stopColor={C.chartFill} stopOpacity={C.isDark ? '0.24' : '0.16'} />
-                            <Stop offset="100%" stopColor={C.chartFill} stopOpacity="0" />
-                          </SvgLinearGradient>
-                        </Defs>
-                        <Path d={areaPath} fill="url(#fill)" />
-                        <Path d={linePath} fill="none" stroke={C.chartStroke} strokeWidth="2.5" strokeLinecap="round" />
-                        {points.length > 0 && (
-                          <Circle cx={points[points.length - 1].x} cy={points[points.length - 1].y} r={4} fill={C.chartStroke} stroke={C.card} strokeWidth={2} />
-                        )}
-                      </Svg>
-                      <View style={s.axisLabels}>
-                        {visLabels.map((l, i) => <Text key={i} style={s.axisLabel}>{l}</Text>)}
-                      </View>
+                {valores.length > 1 && (
+                  <View style={s.chartBox} onLayout={handleChartLayout}>
+                    <Svg width={chartW} height={chartH}>
+                      <Defs>
+                        <SvgLinearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+                          <Stop offset="0%"   stopColor={C.chartFill} stopOpacity={C.isDark ? '0.24' : '0.16'} />
+                          <Stop offset="100%" stopColor={C.chartFill} stopOpacity="0" />
+                        </SvgLinearGradient>
+                      </Defs>
+                      <Path d={areaPath} fill="url(#fill)" />
+                      <Path d={linePath} fill="none" stroke={C.chartStroke} strokeWidth="2.5" strokeLinecap="round" />
+                      {points.length > 0 && (
+                        <Circle cx={points[points.length - 1].x} cy={points[points.length - 1].y} r={4} fill={C.chartStroke} stroke={C.card} strokeWidth={2} />
+                      )}
+                    </Svg>
+                    <View style={s.axisLabels}>
+                      {visLabels.map((l, i) => <Text key={i} style={s.axisLabel}>{l}</Text>)}
                     </View>
-                  )}
-                </>
-              ) : periodo === 'custom' && !periodDates ? (
-                <Text style={s.customEmptyHint}>Preencha as duas datas para ver o rendimento do período</Text>
-              ) : (
-                <Text style={s.customEmptyHint}>Nenhum rendimento registrado neste período ainda</Text>
-              )}
-            </LightCard>
-          )}
+                  </View>
+                )}
+              </>
+            ) : periodo === 'custom' && !periodDates ? (
+              <Text style={s.customEmptyHint}>Preencha as duas datas para ver o rendimento do período</Text>
+            ) : (
+              <Text style={s.customEmptyHint}>Nenhum rendimento registrado neste período ainda</Text>
+            )}
+          </LightCard>
           </>
           )}
         </View>
