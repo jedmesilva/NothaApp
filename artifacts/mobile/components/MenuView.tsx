@@ -19,6 +19,7 @@ import {
   MenuGroupCard,
   ConfirmDialog,
   ScalePressable,
+  Skeleton,
   type MenuListItem,
 } from '@/components/ds';
 import { useAuth } from '@/contexts/AuthContext';
@@ -43,8 +44,8 @@ export default function MenuView({ onBack, onNavigateSaldo }: MenuViewProps) {
   const insets = useSafeAreaInsets();
   const { user, logout } = useAuth();
   const { showToast } = useToast();
-  const { data: profileData } = useProfile();
-  const { earnedCount, totalCount } = useUserBadges();
+  const { data: profileData, isLoading: profileLoading } = useProfile();
+  const { earnedCount, totalCount, isLoading: badgesLoading, isError: badgesError } = useUserBadges();
 
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -117,15 +118,30 @@ export default function MenuView({ onBack, onNavigateSaldo }: MenuViewProps) {
                   <Text style={s.avatarText}>{initials}</Text>
                 </View>
                 <View style={s.profileMeta}>
-                  <Text style={s.profileName} numberOfLines={1}>{displayName}</Text>
+                  {profileLoading && !user?.name ? (
+                    <Skeleton tone="dark" width="60%" height={20} radius={radii.full} />
+                  ) : (
+                    <Text style={s.profileName} numberOfLines={1}>{displayName}</Text>
+                  )}
                   <Text style={s.profileSub}>Ver perfil</Text>
                 </View>
                 <ChevronRight size={20} color="#FFFFFF" strokeWidth={2} />
               </View>
 
               <View style={s.badgeRow}>
-                <BadgeProgressBar earned={earnedCount} total={totalCount} style={s.badgeBar} />
-                <Text style={s.badgeCaption}>{earnedCount} de {totalCount} selos</Text>
+                {badgesLoading ? (
+                  <>
+                    <Skeleton tone="dark" width="68%" height={8} radius={radii.full} style={s.badgeBar} />
+                    <Skeleton tone="dark" width={68} height={12} radius={radii.full} />
+                  </>
+                ) : badgesError ? (
+                  <Text style={s.badgeCaption}>Não foi possível carregar selos</Text>
+                ) : (
+                  <>
+                    <BadgeProgressBar earned={earnedCount} total={totalCount} style={s.badgeBar} />
+                    <Text style={s.badgeCaption}>{earnedCount} de {totalCount} selos</Text>
+                  </>
+                )}
               </View>
             </DarkCard>
           </ScalePressable>

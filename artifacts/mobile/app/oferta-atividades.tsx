@@ -3,14 +3,12 @@ import {
   View,
   Text,
   StyleSheet,
-  Platform,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CICLO_META } from '@/data/loans';
-import { fonts, fontSize, spacing, type AppPalette } from '@/constants/theme';
-import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { ScreenTopBar, FadeScrollView, Timeline, TimelineSkeleton } from '@/components/ds';
+import { fonts, spacing } from '@/constants/theme';
+import { useTheme } from '@/contexts/ThemeContext';
+import { CollapsingScreen, Timeline, TimelineSkeleton } from '@/components/ds';
 import type { TimelineEvent } from '@/components/ds';
 import { useInvestorOffers } from '@/hooks/useInvestorOffers';
 
@@ -22,30 +20,28 @@ function parseTimestamp(iso?: string | null): Date | undefined {
 
 export default function OfertaAtividadesScreen() {
   const { colors: C } = useTheme();
-  const s = useThemedStyles(makeStyles);
-  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const topPad = Platform.OS === 'web' ? 20 : insets.top;
 
   const { data: offersData, isLoading } = useInvestorOffers();
 
   if (isLoading) {
     return (
-      <View style={[s.screen, { paddingTop: topPad }]}>
-        <ScreenTopBar title="Atividades" onBack={() => router.back()} />
-        <FadeScrollView contentContainerStyle={{ paddingHorizontal: spacing[4], paddingBottom: 48 }}>
+      <CollapsingScreen title="Atividades" onBack={() => router.back()}>
+        <View style={s.skeletonWrap}>
           <TimelineSkeleton rows={4} />
-        </FadeScrollView>
-      </View>
+        </View>
+      </CollapsingScreen>
     );
   }
 
   const offer = offersData?.offers.find((o) => o.id === id);
   if (!offer) {
     return (
-      <View style={[s.screen, { alignItems: 'center', justifyContent: 'center' }]}>
-        <Text style={{ color: C.inkFaint, fontFamily: fonts.regular }}>Oferta não encontrada.</Text>
-      </View>
+      <CollapsingScreen title="Atividades" onBack={() => router.back()}>
+        <View style={s.emptyWrap}>
+          <Text style={{ color: C.inkFaint, fontFamily: fonts.regular }}>Oferta não encontrada.</Text>
+        </View>
+      </CollapsingScreen>
     );
   }
 
@@ -69,28 +65,29 @@ export default function OfertaAtividadesScreen() {
   ];
 
   return (
-    <View style={[s.screen, { paddingTop: topPad }]}>
-
-      {/* Header */}
-      <ScreenTopBar title="Atividades" onBack={() => router.back()} />
-
-      <FadeScrollView contentContainerStyle={{ paddingBottom: 48 }}>
-
-        <View style={s.timelineWrap}>
-          <Timeline events={timelineEvents} />
-        </View>
-
-      </FadeScrollView>
-    </View>
+    <CollapsingScreen
+      title="Atividades"
+      subtitle={offer.loan.contractId}
+      onBack={() => router.back()}
+    >
+      <View style={s.timelineWrap}>
+        <Timeline events={timelineEvents} />
+      </View>
+    </CollapsingScreen>
   );
 }
 
-const makeStyles = (C: AppPalette) => StyleSheet.create({
-  screen:  { flex: 1, backgroundColor: C.bg },
-
+const s = StyleSheet.create({
+  skeletonWrap: {
+    paddingHorizontal: spacing[4],
+  },
+  emptyWrap: {
+    paddingHorizontal: spacing[5],
+    paddingTop: spacing[8],
+    alignItems: 'center',
+  },
   timelineWrap: {
     paddingHorizontal: spacing[5],
-    paddingTop: spacing[4],
+    paddingTop: spacing[2],
   },
-
 });

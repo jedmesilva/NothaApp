@@ -24,6 +24,8 @@ import {
   SectionTitle,
   ContaCard,
   HeroLimitSkeleton,
+  ResumoEmprestimosSkeleton,
+  ScalePressable,
 } from '@/components/ds';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ResumoEmprestimos } from '@/components/ResumoEmprestimos';
@@ -50,8 +52,18 @@ export default function CreditoHome() {
   const { setCreditoTab, openEmprestimos, scrollToArea } = useArea();
   const { contentTopInset, contentBottomInset } = useTabContentInsets();
   const { data: walletData, isLoading: walletLoading } = useWallet();
-  const { data: borrowerData, isLoading: borrowerLoading } = useBorrowerProfile();
-  const { data: allLoans } = useLoans();
+  const {
+    data: borrowerData,
+    isLoading: borrowerLoading,
+    isError: borrowerError,
+    refetch: refetchBorrower,
+  } = useBorrowerProfile();
+  const {
+    data: allLoans,
+    isLoading: loansLoading,
+    isError: loansError,
+    refetch: refetchLoans,
+  } = useLoans();
 
   const hoje = useMemo(() => new Date(), []);
 
@@ -105,6 +117,19 @@ export default function CreditoHome() {
         <DarkCard>
           {borrowerLoading ? (
             <HeroLimitSkeleton />
+          ) : borrowerError ? (
+            <>
+              <Eyebrow context="dark">Limite</Eyebrow>
+              <Text style={s.semLimiteTitle}>Não foi possível carregar</Text>
+              <Text style={s.semLimiteSub}>
+                Verifique sua conexão e tente novamente.
+              </Text>
+              <PrimaryButton
+                label="Tentar novamente"
+                onPress={() => refetchBorrower()}
+                style={{ marginTop: 18 }}
+              />
+            </>
           ) : limiteTotal <= 0 ? (
             <>
               <Eyebrow context="dark">Limite</Eyebrow>
@@ -160,69 +185,87 @@ export default function CreditoHome() {
         {/* Meus Empréstimos (Resumo + Grupos por status conforme DS v2.4) */}
         <SectionTitle style={s.sectionTitle}>Meus Empréstimos</SectionTitle>
 
-        <ResumoEmprestimos
-          total={totalEmAberto}
-          parcela={parcelaPrincipal?.valorParcela ?? 0}
-          vencimento={parcelaPrincipal?.data ?? null}
-          ativos={activeLoans.length}
-          emCaptacao={fundingLoans.length}
-          emAnalise={reviewLoans.length}
-          hoje={hoje}
-          onAbrir={() => setCreditoTab('emprestimos')}
-          onPagar={() => {
-            if (parcelaPrincipal) {
-              router.push({
-                pathname: '/emprestimo-detalhe',
-                params: { id: String(parcelaPrincipal.loanId), expand: '1' },
-              });
-            }
-          }}
-          onVerCaptacao={handleVerCaptacao}
-          onVerAnalise={handleVerAnalise}
-        />
-
-        {overdueLoans.length > 0 && (
-          <View style={s.loanGroup}>
-            <LoanGroupHeader titulo="Atrasado" quantidade={overdueLoans.length} />
-            <View style={s.loanList}>
-              {overdueLoans.map((loan) => (
-                <LoanCard key={loan.id} loan={loan} />
-              ))}
-            </View>
+        {loansLoading ? (
+          <ResumoEmprestimosSkeleton />
+        ) : loansError ? (
+          <View style={s.errorCard}>
+            <Text style={s.errorTitle}>Não foi possível carregar seus empréstimos</Text>
+            <Text style={s.errorSub}>Verifique sua conexão e tente novamente.</Text>
+            <ScalePressable
+              style={s.retryBtn}
+              onPress={() => refetchLoans()}
+              accessibilityRole="button"
+            >
+              <Text style={s.retryBtnText}>Tentar novamente</Text>
+            </ScalePressable>
           </View>
-        )}
+        ) : (
+          <>
+            <ResumoEmprestimos
+              total={totalEmAberto}
+              parcela={parcelaPrincipal?.valorParcela ?? 0}
+              vencimento={parcelaPrincipal?.data ?? null}
+              ativos={activeLoans.length}
+              emCaptacao={fundingLoans.length}
+              emAnalise={reviewLoans.length}
+              hoje={hoje}
+              onAbrir={() => setCreditoTab('emprestimos')}
+              onPagar={() => {
+                if (parcelaPrincipal) {
+                  router.push({
+                    pathname: '/emprestimo-detalhe',
+                    params: { id: String(parcelaPrincipal.loanId), expand: '1' },
+                  });
+                }
+              }}
+              onVerCaptacao={handleVerCaptacao}
+              onVerAnalise={handleVerAnalise}
+            />
 
-        {activeOnlyLoans.length > 0 && (
-          <View style={s.loanGroup}>
-            <LoanGroupHeader titulo="Ativo" quantidade={activeOnlyLoans.length} />
-            <View style={s.loanList}>
-              {activeOnlyLoans.map((loan) => (
-                <LoanCard key={loan.id} loan={loan} />
-              ))}
-            </View>
-          </View>
-        )}
+            {overdueLoans.length > 0 && (
+              <View style={s.loanGroup}>
+                <LoanGroupHeader titulo="Atrasado" quantidade={overdueLoans.length} />
+                <View style={s.loanList}>
+                  {overdueLoans.map((loan) => (
+                    <LoanCard key={loan.id} loan={loan} />
+                  ))}
+                </View>
+              </View>
+            )}
 
-        {fundingLoans.length > 0 && (
-          <View style={s.loanGroup}>
-            <LoanGroupHeader titulo="Em captação" quantidade={fundingLoans.length} />
-            <View style={s.loanList}>
-              {fundingLoans.map((loan) => (
-                <LoanCard key={loan.id} loan={loan} />
-              ))}
-            </View>
-          </View>
-        )}
+            {activeOnlyLoans.length > 0 && (
+              <View style={s.loanGroup}>
+                <LoanGroupHeader titulo="Ativo" quantidade={activeOnlyLoans.length} />
+                <View style={s.loanList}>
+                  {activeOnlyLoans.map((loan) => (
+                    <LoanCard key={loan.id} loan={loan} />
+                  ))}
+                </View>
+              </View>
+            )}
 
-        {reviewLoans.length > 0 && (
-          <View style={s.loanGroup}>
-            <LoanGroupHeader titulo="Em análise" quantidade={reviewLoans.length} />
-            <View style={s.loanList}>
-              {reviewLoans.map((loan) => (
-                <LoanCard key={loan.id} loan={loan} />
-              ))}
-            </View>
-          </View>
+            {fundingLoans.length > 0 && (
+              <View style={s.loanGroup}>
+                <LoanGroupHeader titulo="Em captação" quantidade={fundingLoans.length} />
+                <View style={s.loanList}>
+                  {fundingLoans.map((loan) => (
+                    <LoanCard key={loan.id} loan={loan} />
+                  ))}
+                </View>
+              </View>
+            )}
+
+            {reviewLoans.length > 0 && (
+              <View style={s.loanGroup}>
+                <LoanGroupHeader titulo="Em análise" quantidade={reviewLoans.length} />
+                <View style={s.loanList}>
+                  {reviewLoans.map((loan) => (
+                    <LoanCard key={loan.id} loan={loan} />
+                  ))}
+                </View>
+              </View>
+            )}
+          </>
         )}
       </View>
     </ScrollView>
@@ -333,5 +376,42 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
   loanList: {
     gap: spacing[4],
     marginBottom: 8,
+  },
+  errorCard: {
+    marginHorizontal: spacing[4],
+    marginBottom: 14,
+    borderRadius: radii.card,
+    backgroundColor: C.card,
+    borderWidth: 1,
+    borderColor: C.line,
+    padding: 20,
+    alignItems: 'center',
+    gap: 6,
+  },
+  errorTitle: {
+    fontFamily: fonts.semibold,
+    fontSize: fontSize.md,
+    color: C.ink,
+    textAlign: 'center',
+  },
+  errorSub: {
+    fontFamily: fonts.regular,
+    fontSize: fontSize.sm,
+    color: C.inkSoft,
+    textAlign: 'center',
+  },
+  retryBtn: {
+    marginTop: 10,
+    minHeight: layout.minTouchTarget,
+    paddingHorizontal: 20,
+    borderRadius: radii.full,
+    backgroundColor: C.ctaBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  retryBtnText: {
+    fontFamily: fonts.semibold,
+    fontSize: fontSize.base,
+    color: C.ctaText,
   },
 });

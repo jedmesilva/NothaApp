@@ -75,13 +75,23 @@ export default function CarteiraView() {
     if (w > 0 && w !== chartBoxW) setChartBoxW(w);
   }, [chartBoxW]);
 
-  const { data: profileData, isLoading: profileLoading } = useInvestorProfile();
+  const {
+    data: profileData,
+    isLoading: profileLoading,
+    isError: profileError,
+    refetch: refetchProfile,
+  } = useInvestorProfile();
   const activateMutation = useActivateInvestorProfile();
   const isInvestorActive = profileData?.profile?.status === 'active';
 
   const hoje = useMemo(() => new Date(), []);
 
-  const { data: posData } = useInvestorPositions(isInvestorActive);
+  const {
+    data: posData,
+    isLoading: posLoading,
+    isError: posError,
+    refetch: refetchPos,
+  } = useInvestorPositions(isInvestorActive);
   const summary   = posData?.summary;
   const positions = posData?.positions ?? [];
 
@@ -210,7 +220,7 @@ export default function CarteiraView() {
   const step     = Math.max(1, Math.ceil(labels.length / 6));
   const visLabels = labels.filter((_, i) => i % step === 0 || i === labels.length - 1);
 
-  if (profileLoading) {
+  if (profileLoading || (isInvestorActive && posLoading)) {
     return (
       <View style={s.screen}>
         <ScrollView
@@ -222,9 +232,29 @@ export default function CarteiraView() {
           ]}
         >
           <View style={s.innerContainer}>
+            <ScreenHeader title="Investimento" />
             <CarteiraSkeleton />
           </View>
         </ScrollView>
+      </View>
+    );
+  }
+
+  if (profileError) {
+    return (
+      <View
+        style={[
+          g.wrap,
+          { paddingTop: contentTopInset, paddingBottom: Math.max(insets.bottom, 24) },
+        ]}
+      >
+        <Text style={g.title}>Não foi possível carregar</Text>
+        <Text style={g.body}>
+          Verifique sua conexão e tente novamente para acessar seus investimentos.
+        </Text>
+        <ScalePressable style={g.btn} onPress={() => refetchProfile()}>
+          <Text style={g.btnText}>Tentar novamente</Text>
+        </ScalePressable>
       </View>
     );
   }
@@ -297,6 +327,17 @@ export default function CarteiraView() {
       >
         <View style={s.innerContainer}>
           <ScreenHeader title="Investimento" />
+
+          {posError ? (
+            <LightCard>
+              <Text style={s.errorTitle}>Não foi possível carregar seus investimentos</Text>
+              <Text style={s.errorSub}>Verifique sua conexão e tente novamente.</Text>
+              <ScalePressable style={s.retryBtn} onPress={() => refetchPos()} accessibilityRole="button">
+                <Text style={s.retryBtnText}>Tentar novamente</Text>
+              </ScalePressable>
+            </LightCard>
+          ) : (
+          <>
 
           <ScalePressable
             style={s.heroCardWrap}
@@ -420,6 +461,8 @@ export default function CarteiraView() {
               )}
             </LightCard>
           )}
+          </>
+          )}
         </View>
       </ScrollView>
     </View>
@@ -468,4 +511,8 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
   dateInput:      { height: 46, borderRadius: radii.full, backgroundColor: C.inputBg, borderWidth: 1, borderColor: C.line, paddingHorizontal: 16, paddingVertical: 0, margin: 0, fontSize: fontSize.md, fontFamily: fonts.medium, color: C.ink, includeFontPadding: false, textAlignVertical: 'center', outlineWidth: 0 } as any,
   dateRangeSep:   { width: 12, height: 1.5, backgroundColor: C.line, marginTop: 18 },
   customEmptyHint: { fontSize: fontSize.base, color: C.inkFaint, fontFamily: fonts.regular, textAlign: 'center', paddingVertical: 24 },
+  errorTitle: { fontFamily: fonts.semibold, fontSize: fontSize.md, color: C.ink, textAlign: 'center', marginBottom: 6 },
+  errorSub: { fontFamily: fonts.regular, fontSize: fontSize.sm, color: C.inkSoft, textAlign: 'center' },
+  retryBtn: { marginTop: 14, alignSelf: 'center', minHeight: layout.minTouchTarget, paddingHorizontal: 20, borderRadius: radii.full, backgroundColor: C.ctaBg, alignItems: 'center', justifyContent: 'center' },
+  retryBtnText: { fontFamily: fonts.semibold, fontSize: fontSize.base, color: C.ctaText },
 });

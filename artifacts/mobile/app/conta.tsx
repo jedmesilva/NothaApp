@@ -62,7 +62,7 @@ export default function ContaScreen() {
           <Eyebrow context="dark">Disponível</Eyebrow>
           {isLoading
             ? <Skeleton tone="dark" width="58%" height={42} radius={radii.sm} style={{ marginVertical: 4 }} />
-            : <Text style={s.bigValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>R$ {formatBRL(balanceCents)}</Text>
+            : <Text style={s.bigValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{isError ? '—' : `R$ ${formatBRL(balanceCents)}`}</Text>
           }
           <ActionRow
             left={{  icon: SacarIcon,     label: 'Sacar',     context: 'dark', onPress: () => router.push('/saque-valor' as any) }}
@@ -85,7 +85,7 @@ export default function ContaScreen() {
             <Text style={s.emptyText}>Nenhuma movimentação ainda.</Text>
           )}
 
-          {transactions.map((tx, idx) => (
+          {!isLoading && !isError && transactions.map((tx, idx) => (
             <View
               key={tx.id}
               style={[

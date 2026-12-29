@@ -50,6 +50,7 @@ export type { ScalePressableProps } from './ScalePressable';
 export {
   Skeleton,
   HeroLimitSkeleton,
+  ResumoEmprestimosSkeleton,
   LoanCardSkeleton,
   PositionCardSkeleton,
   OfferCardSkeleton,

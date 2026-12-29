@@ -15,6 +15,7 @@ import {
   BadgeProgressBar,
   getSeloIconComponent,
   ScalePressable,
+  Skeleton,
 } from '@/components/ds';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProfile } from '@/hooks/useProfile';
@@ -31,8 +32,8 @@ export default function PerfilScreen() {
   const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
-  const { data: profileData } = useProfile();
-  const { earned, upcoming, earnedCount, totalCount } = useUserBadges();
+  const { data: profileData, isLoading: profileLoading } = useProfile();
+  const { earned, upcoming, earnedCount, totalCount, isLoading: badgesLoading, isError: badgesError } = useUserBadges();
 
   const displayName = profileData?.user.name ?? user?.name ?? '—';
   const displayEmail =
@@ -70,23 +71,56 @@ export default function PerfilScreen() {
                 <Text style={s.avatarText}>{initials}</Text>
               </View>
               <View style={s.identityMeta}>
-                <Text style={s.name} numberOfLines={1}>{displayName}</Text>
-                <Text style={s.email} numberOfLines={1}>{displayEmail}</Text>
+                {profileLoading && !user?.name ? (
+                  <Skeleton tone="dark" width="60%" height={20} radius={radii.full} />
+                ) : (
+                  <Text style={s.name} numberOfLines={1}>{displayName}</Text>
+                )}
+                {profileLoading && !user?.email && !user?.phone ? (
+                  <Skeleton tone="dark" width="48%" height={13} radius={radii.full} style={{ marginTop: 6 }} />
+                ) : (
+                  <Text style={s.email} numberOfLines={1}>{displayEmail}</Text>
+                )}
               </View>
             </View>
 
             <View style={s.progressSection}>
               <View style={s.progressHeader}>
                 <Text style={s.progressLabel}>Selos conquistados</Text>
-                <Text style={s.progressCount}>{earnedCount} de {totalCount}</Text>
+                {badgesLoading ? (
+                  <Skeleton tone="dark" width={48} height={13} radius={radii.full} />
+                ) : (
+                  <Text style={s.progressCount}>{badgesError ? '—' : `${earnedCount} de ${totalCount}`}</Text>
+                )}
               </View>
-              <BadgeProgressBar earned={earnedCount} total={totalCount} />
+              {badgesLoading ? (
+                <Skeleton tone="dark" width="100%" height={8} radius={radii.full} />
+              ) : badgesError ? null : (
+                <BadgeProgressBar earned={earnedCount} total={totalCount} />
+              )}
             </View>
           </DarkCard>
 
           {/* Conquistados */}
           <SectionTitle style={s.sectionTitle}>Seus selos</SectionTitle>
-          {earned.length > 0 ? (
+          {badgesLoading ? (
+            <View style={s.earnedGrid}>
+              {[0, 1].map((i) => (
+                <View key={i} style={s.earnedCell}>
+                  <LightCard style={s.earnedCard}>
+                    <Skeleton width={80} height={80} radius={40} />
+                    <Skeleton width="68%" height={13} radius={radii.full} style={{ marginTop: spacing[3] }} />
+                  </LightCard>
+                </View>
+              ))}
+            </View>
+          ) : badgesError ? (
+            <LightCard style={s.emptyCard}>
+              <BodyText size={fontSize.md} style={s.emptyText}>
+                Não foi possível carregar seus selos agora.
+              </BodyText>
+            </LightCard>
+          ) : earned.length > 0 ? (
             <View style={s.earnedGrid}>
               {earned.map((badge) => (
                 <View key={badge.id} style={s.earnedCell}>
@@ -106,7 +140,7 @@ export default function PerfilScreen() {
           )}
 
           {/* Próximos selos */}
-          {upcoming.length > 0 && (
+          {!badgesLoading && !badgesError && upcoming.length > 0 && (
             <>
               <SectionTitle style={s.sectionTitle}>Próximos selos</SectionTitle>
               <LightCard style={s.upcomingCard}>

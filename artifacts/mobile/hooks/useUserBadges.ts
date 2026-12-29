@@ -15,9 +15,12 @@ export type UserBadge = {
 };
 
 export function useUserBadges() {
-  const { data: loans } = useLoans();
-  const { isInvestorActive } = useIsInvestorActive();
-  const { data: positionsData } = useInvestorPositions(isInvestorActive);
+  const { data: loans, isLoading: loansLoading, isError: loansError } = useLoans();
+  const { isInvestorActive, isLoading: investorLoading, isError: investorError } = useIsInvestorActive();
+  const { data: positionsData, isLoading: posLoading, isError: posError } = useInvestorPositions(isInvestorActive);
+
+  const isLoading = loansLoading || investorLoading || (isInvestorActive && posLoading);
+  const isError = loansError || investorError || (isInvestorActive && posError);
 
   return useMemo(() => {
     const validLoans = (loans ?? []).filter((l) => l.status !== 'cancelado');
@@ -88,6 +91,8 @@ export function useUserBadges() {
       upcoming,
       earnedCount: earned.length,
       totalCount: all.length,
+      isLoading,
+      isError,
     };
-  }, [loans, isInvestorActive, positionsData]);
+  }, [loans, isInvestorActive, positionsData, isLoading, isError]);
 }

@@ -89,6 +89,38 @@ export function HeroLimitSkeleton() {
   );
 }
 
+/** Skeleton que espelha o card ResumoEmprestimos em CreditoHome */
+export function ResumoEmprestimosSkeleton({ style }: { style?: StyleProp<ViewStyle> }) {
+  const s = useThemedStyles(makeStyles);
+  return (
+    <View style={[s.resumoCard, style]}>
+      <View style={s.resumoTop}>
+        <View style={staticRow.between}>
+          <View style={staticRow.left}>
+            <Skeleton width={layout.minTouchTarget} height={layout.minTouchTarget} radius={layout.minTouchTarget / 2} />
+            <Skeleton width={76} height={14} radius={radii.full} />
+          </View>
+          <Skeleton width={82} height={26} radius={radii.full} />
+        </View>
+        <Skeleton width="56%" height={42} radius={radii.sm} style={{ marginTop: 14 }} />
+        <Skeleton width={128} height={13} radius={radii.full} style={{ marginTop: 8 }} />
+      </View>
+
+      <View style={s.resumoBox}>
+        <View style={staticRow.left}>
+          <Skeleton width={56} height={58} radius={16} />
+          <View style={{ flex: 1, gap: 6 }}>
+            <Skeleton width="44%" height={12} radius={radii.full} />
+            <Skeleton width="58%" height={24} radius={radii.sm} />
+            <Skeleton width="50%" height={12} radius={radii.full} />
+          </View>
+        </View>
+        <Skeleton width="100%" height={layout.buttonHeight} radius={radii.full} style={{ marginTop: 14 }} />
+      </View>
+    </View>
+  );
+}
+
 /** Skeleton que espelha o LoanCard oficial */
 export function LoanCardSkeleton({ style }: { style?: StyleProp<ViewStyle> }) {
   const s = useThemedStyles(makeStyles);
@@ -327,6 +359,27 @@ const staticRow = StyleSheet.create({
 });
 
 const makeStyles = (C: AppPalette) => StyleSheet.create({
+  resumoCard: {
+    marginHorizontal: spacing[4],
+    marginBottom: 14,
+    borderRadius: radii.card,
+    backgroundColor: C.card,
+    borderWidth: 1,
+    borderColor: C.line,
+    overflow: 'hidden',
+  },
+  resumoTop: {
+    paddingTop: 20,
+    paddingHorizontal: 20,
+    paddingBottom: 16,
+  },
+  resumoBox: {
+    marginHorizontal: 8,
+    marginBottom: 8,
+    padding: 14,
+    borderRadius: 18,
+    backgroundColor: C.chipMuted,
+  },
   loanCard: {
     borderRadius: radii.hero,
     backgroundColor: C.card,

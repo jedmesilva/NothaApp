@@ -76,7 +76,7 @@ export default function MeusEmprestimosView() {
     setEmprestimosFilter(null);
   }, [emprestimosFilter, setEmprestimosFilter]);
 
-  const { data: rawLoans, isLoading } = useLoans();
+  const { data: rawLoans, isLoading, isError, refetch } = useLoans();
   const total = rawLoans?.length ?? 0;
 
   const filtered = useMemo(() => {
@@ -133,7 +133,16 @@ export default function MeusEmprestimosView() {
               </View>
             )}
 
-            {!isLoading && filtered.length === 0 && (
+            {!isLoading && isError && (
+              <View style={st.errorWrap}>
+                <Text style={st.errorText}>Não foi possível carregar seus empréstimos.</Text>
+                <ScalePressable style={st.retryBtn} onPress={() => refetch()} accessibilityRole="button">
+                  <Text style={st.retryBtnText}>Tentar novamente</Text>
+                </ScalePressable>
+              </View>
+            )}
+
+            {!isLoading && !isError && filtered.length === 0 && (
               <Text style={st.emptyState}>
                 {total === 0
                   ? 'Você ainda não tem empréstimos.'
@@ -141,7 +150,7 @@ export default function MeusEmprestimosView() {
               </Text>
             )}
 
-            {!isLoading && groups.map((group) => (
+            {!isLoading && !isError && groups.map((group) => (
               <View key={group.key} style={st.group}>
                 <View style={st.sectionRow}>
                   <Text style={st.sectionLabel}>{group.label}</Text>
@@ -221,6 +230,10 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
 
   cardsList:  { paddingHorizontal: spacing[4], gap: 12 },
   emptyState: { textAlign: 'center', paddingVertical: 60, color: C.inkFaint, fontSize: fontSize.md, fontFamily: fonts.regular },
+  errorWrap:  { alignItems: 'center', paddingVertical: 48, gap: 12 },
+  errorText:  { textAlign: 'center', color: C.inkSoft, fontSize: fontSize.md, fontFamily: fonts.regular },
+  retryBtn:   { minHeight: layout.minTouchTarget, paddingHorizontal: 20, borderRadius: radii.full, backgroundColor: C.ctaBg, alignItems: 'center', justifyContent: 'center' },
+  retryBtnText: { fontFamily: fonts.semibold, fontSize: fontSize.base, color: C.ctaText },
 
   group:        { gap: spacing[3] },
   sectionRow:   { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },

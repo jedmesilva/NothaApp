@@ -85,7 +85,7 @@ export default function MeusAtivosView() {
   const [modalOpen, setModalOpen]       = useState(false);
   const [draftFilter, setDraftFilter]   = useState('todas');
 
-  const { data: posData, isLoading } = useInvestorPositions();
+  const { data: posData, isLoading, isError, refetch } = useInvestorPositions();
   const positions = posData?.positions ?? [];
 
   const filtered = positions.filter((p) => {
@@ -139,7 +139,16 @@ export default function MeusAtivosView() {
               </>
             )}
 
-            {!isLoading && filtered.length === 0 && (
+            {!isLoading && isError && (
+              <View style={s.errorWrap}>
+                <Text style={s.errorText}>Não foi possível carregar suas posições.</Text>
+                <ScalePressable style={s.retryBtn} onPress={() => refetch()} accessibilityRole="button">
+                  <Text style={s.retryBtnText}>Tentar novamente</Text>
+                </ScalePressable>
+              </View>
+            )}
+
+            {!isLoading && !isError && filtered.length === 0 && (
               <Text style={s.emptyState}>
                 {positions.length === 0
                   ? 'Você ainda não tem posições.'
@@ -147,7 +156,7 @@ export default function MeusAtivosView() {
               </Text>
             )}
 
-            {filtered.map((pos) => {
+            {!isLoading && !isError && filtered.map((pos) => {
               const {
                 posStatus, taxa, investido, totalComRetorno, retornoTotal,
                 prazoDias, ciclo, isCaptacao,
@@ -299,6 +308,10 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
 
   cardsList:       { paddingHorizontal: spacing[4], gap: 12 },
   emptyState:      { textAlign: 'center', paddingVertical: 60, color: C.inkFaint, fontSize: fontSize.md, fontFamily: fonts.regular },
+  errorWrap:       { alignItems: 'center', paddingVertical: 48, gap: 12 },
+  errorText:       { textAlign: 'center', color: C.inkSoft, fontSize: fontSize.md, fontFamily: fonts.regular },
+  retryBtn:        { minHeight: layout.minTouchTarget, paddingHorizontal: 20, borderRadius: radii.full, backgroundColor: C.ctaBg, alignItems: 'center', justifyContent: 'center' },
+  retryBtnText:    { fontFamily: fonts.semibold, fontSize: fontSize.base, color: C.ctaText },
   posCard:         { borderRadius: radii.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: 22 },
   posCardAtrasado: { borderWidth: 1.5, borderColor: C.red },
   posCardCaptacao: { borderWidth: 1.5, borderColor: C.inkFaint, borderStyle: 'dashed' },

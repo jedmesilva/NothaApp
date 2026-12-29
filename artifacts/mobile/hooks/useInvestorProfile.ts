@@ -22,12 +22,13 @@ export function useInvestorProfile() {
 }
 
 export function useIsInvestorActive() {
-  const { data, isLoading } = useInvestorProfile();
+  const { data, isLoading, isError } = useInvestorProfile();
   const profile = data?.profile ?? null;
   return {
     profile,
     isInvestorActive: profile?.status === 'active',
     isLoading,
+    isError,
   };
 }
 

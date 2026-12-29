@@ -80,7 +80,7 @@ export default function SaldoView() {
             <Skeleton tone="dark" width="58%" height={42} radius={radii.sm} style={{ marginVertical: 4 }} />
           ) : (
             <Text style={s.bigValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
-              R$ {formatBRL(balanceCents)}
+              {isError ? '—' : `R$ ${formatBRL(balanceCents)}`}
             </Text>
           )}
           <ActionRow
@@ -103,7 +103,7 @@ export default function SaldoView() {
               <Skeleton width="72%" height={20} radius={radii.sm} />
             ) : (
               <Text style={s.summaryValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-                R$ {formatBRL(totalInCents)}
+                {isError ? '—' : `R$ ${formatBRL(totalInCents)}`}
               </Text>
             )}
           </View>
@@ -119,7 +119,7 @@ export default function SaldoView() {
               <Skeleton width="72%" height={20} radius={radii.sm} />
             ) : (
               <Text style={s.summaryValueMuted} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-                R$ {formatBRL(totalOutCents)}
+                {isError ? '—' : `R$ ${formatBRL(totalOutCents)}`}
               </Text>
             )}
           </View>
@@ -152,7 +152,7 @@ export default function SaldoView() {
             <Text style={s.emptyText}>Nenhuma movimentação ainda.</Text>
           )}
 
-          {previewTransactions.map((tx, idx) => (
+          {!isLoading && !isError && previewTransactions.map((tx, idx) => (
             <View
               key={tx.id}
               style={[

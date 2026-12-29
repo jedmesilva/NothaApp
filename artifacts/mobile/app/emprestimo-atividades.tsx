@@ -1,15 +1,11 @@
 import React from 'react';
 import {
   View,
-  Text,
   StyleSheet,
-  Platform,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { fonts, fontSize, spacing, type AppPalette } from '@/constants/theme';
-import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { ScreenTopBar, FadeScrollView, Timeline, TimelineSkeleton } from '@/components/ds';
+import { spacing } from '@/constants/theme';
+import { CollapsingScreen, Timeline, TimelineSkeleton } from '@/components/ds';
 import type { TimelineEvent, TimelineSubEvent } from '@/components/ds';
 import { useLoan, mapLoan } from '@/hooks/useLoans';
 
@@ -25,22 +21,17 @@ function parseDateOnly(isoDate: string): Date {
 }
 
 export default function EmprestimoAtividadesScreen() {
-  const { colors: C } = useTheme();
-  const s = useThemedStyles(makeStyles);
-  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const topPad = Platform.OS === 'web' ? 20 : insets.top;
 
   const { data, isLoading } = useLoan(id ?? '');
 
   if (isLoading || !data) {
     return (
-      <View style={[s.screen, { paddingTop: topPad }]}>
-        <ScreenTopBar title="Atividades" onBack={() => router.back()} />
-        <FadeScrollView contentContainerStyle={{ paddingHorizontal: spacing[4], paddingBottom: 48 }}>
+      <CollapsingScreen title="Atividades" onBack={() => router.back()}>
+        <View style={s.skeletonWrap}>
           <TimelineSkeleton rows={5} />
-        </FadeScrollView>
-      </View>
+        </View>
+      </CollapsingScreen>
     );
   }
 
@@ -92,28 +83,24 @@ export default function EmprestimoAtividadesScreen() {
   ];
 
   return (
-    <View style={[s.screen, { paddingTop: topPad }]}>
-
-      {/* Header */}
-      <ScreenTopBar title="Atividades" onBack={() => router.back()} />
-
-      <FadeScrollView contentContainerStyle={{ paddingBottom: 48 }}>
-
-        <View style={s.timelineWrap}>
-          <Timeline events={timelineEvents} />
-        </View>
-
-      </FadeScrollView>
-    </View>
+    <CollapsingScreen
+      title="Atividades"
+      subtitle={data.loan.contractId}
+      onBack={() => router.back()}
+    >
+      <View style={s.timelineWrap}>
+        <Timeline events={timelineEvents} />
+      </View>
+    </CollapsingScreen>
   );
 }
 
-const makeStyles = (C: AppPalette) => StyleSheet.create({
-  screen:  { flex: 1, backgroundColor: C.bg },
-
+const s = StyleSheet.create({
+  skeletonWrap: {
+    paddingHorizontal: spacing[4],
+  },
   timelineWrap: {
     paddingHorizontal: spacing[5],
-    paddingTop: spacing[4],
+    paddingTop: spacing[2],
   },
-
 });

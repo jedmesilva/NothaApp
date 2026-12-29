@@ -55,7 +55,7 @@ export default function OfertasView() {
   const [draftClassificacao, setDraftClassificacao] = useState(classificacaoFilter);
   const [draftCiclo,         setDraftCiclo]         = useState(cicloFilter);
 
-  const { data: offersData, isLoading: offersLoading } = useInvestorOffers();
+  const { data: offersData, isLoading: offersLoading, isError: offersError, refetch: refetchOffers } = useInvestorOffers();
 
   const CICLO_API: Record<string, Oferta['ciclo']> = {
     diario: 'Diário', semanal: 'Semanal', mensal: 'Mensal',
@@ -135,7 +135,13 @@ export default function OfertasView() {
         <View style={s.innerContainer}>
           <ScreenHeader
             title="Ofertas"
-            subtitle={offersLoading ? '…' : `${apiOfertas.length} ${apiOfertas.length === 1 ? 'oferta disponível' : 'ofertas disponíveis'}`}
+            subtitle={
+              offersLoading
+                ? '…'
+                : offersError
+                  ? undefined
+                  : `${apiOfertas.length} ${apiOfertas.length === 1 ? 'oferta disponível' : 'ofertas disponíveis'}`
+            }
           />
 
           <View style={s.searchRow}>
@@ -164,11 +170,20 @@ export default function OfertasView() {
               </>
             )}
 
-            {!offersLoading && filtered.length === 0 && (
+            {!offersLoading && offersError && (
+              <View style={s.errorWrap}>
+                <Text style={s.errorText}>Não foi possível carregar as ofertas.</Text>
+                <ScalePressable style={s.retryBtn} onPress={() => refetchOffers()} accessibilityRole="button">
+                  <Text style={s.retryBtnText}>Tentar novamente</Text>
+                </ScalePressable>
+              </View>
+            )}
+
+            {!offersLoading && !offersError && filtered.length === 0 && (
               <Text style={s.emptyState}>Nenhuma oferta encontrada.</Text>
             )}
 
-            {!offersLoading && filtered.map((o) => {
+            {!offersLoading && !offersError && filtered.map((o) => {
               const maxCents         = Math.round(o.valor * 100);
               const safeCents        = getAmount(String(o.id)) || maxCents;
               const valorR$          = safeCents / 100;
@@ -303,6 +318,10 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
   list:      { flexGrow: 1 },
   cardsList: { gap: 12, paddingHorizontal: spacing[4] },
   emptyState:{ textAlign: 'center', paddingVertical: 60, color: C.inkFaint, fontFamily: fonts.regular, fontSize: fontSize.base },
+  errorWrap: { alignItems: 'center', paddingVertical: 48, gap: 12 },
+  errorText: { textAlign: 'center', color: C.inkSoft, fontFamily: fonts.regular, fontSize: fontSize.md },
+  retryBtn:  { minHeight: layout.minTouchTarget, paddingHorizontal: 20, borderRadius: radii.full, backgroundColor: C.ctaBg, alignItems: 'center', justifyContent: 'center' },
+  retryBtnText: { fontFamily: fonts.semibold, fontSize: fontSize.base, color: C.ctaText },
 
   card:        { borderRadius: radii.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: spacing[6], paddingBottom: spacing[5] },
   cardTopRow:  { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 6 },
