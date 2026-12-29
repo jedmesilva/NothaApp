@@ -133,16 +133,7 @@ export default function OfertasView() {
         nestedScrollEnabled
       >
         <View style={s.innerContainer}>
-          <ScreenHeader
-            title="Ofertas"
-            subtitle={
-              offersLoading
-                ? '…'
-                : offersError
-                  ? undefined
-                  : `${apiOfertas.length} ${apiOfertas.length === 1 ? 'oferta disponível' : 'ofertas disponíveis'}`
-            }
-          />
+          <ScreenHeader title="Ofertas" />
 
           <View style={s.searchRow}>
             <SearchBar
