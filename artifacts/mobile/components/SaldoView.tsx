@@ -6,7 +6,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
-import { AdicionarIcon, SetaBaixoIcon, SetaCimaIcon } from '@/components/icons/NothaIcons';
+import { DepositarIcon, SacarIcon, SetaBaixoIcon, SetaCimaIcon } from '@/components/icons/NothaIcons';
 import { router } from 'expo-router';
 import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -84,8 +84,8 @@ export default function SaldoView() {
             </Text>
           )}
           <ActionRow
-            left={{  icon: SetaBaixoIcon, label: 'Sacar',     context: 'dark', onPress: () => router.push('/saque-valor' as any) }}
-            right={{ icon: AdicionarIcon, label: 'Depositar', context: 'dark', onPress: () => router.push('/depositar' as any) }}
+            left={{  icon: SacarIcon,     label: 'Sacar',     context: 'dark', onPress: () => router.push('/saque-valor' as any) }}
+            right={{ icon: DepositarIcon, label: 'Depositar', context: 'dark', onPress: () => router.push('/depositar' as any) }}
             style={{ marginTop: 20 }}
           />
         </View>

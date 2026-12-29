@@ -6,7 +6,7 @@ import {
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AdicionarIcon, MaisOpcoesVerticalIcon, SetaBaixoIcon, SetaCimaIcon } from '@/components/icons/NothaIcons';
+import { DepositarIcon, MaisOpcoesVerticalIcon, SacarIcon, SetaBaixoIcon, SetaCimaIcon } from '@/components/icons/NothaIcons';
 import { router } from 'expo-router';
 import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -65,8 +65,8 @@ export default function ContaScreen() {
             : <Text style={s.bigValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>R$ {formatBRL(balanceCents)}</Text>
           }
           <ActionRow
-            left={{  icon: SetaBaixoIcon, label: 'Sacar',     context: 'dark', onPress: () => router.push('/saque-valor' as any) }}
-            right={{ icon: AdicionarIcon, label: 'Depositar', context: 'dark', onPress: () => router.push('/depositar' as any) }}
+            left={{  icon: SacarIcon,     label: 'Sacar',     context: 'dark', onPress: () => router.push('/saque-valor' as any) }}
+            right={{ icon: DepositarIcon, label: 'Depositar', context: 'dark', onPress: () => router.push('/depositar' as any) }}
             style={{ marginTop: 20 }}
           />
         </View>
