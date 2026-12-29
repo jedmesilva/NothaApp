@@ -21,6 +21,8 @@ export type LoanAPI = {
   fundedAmountCents: number;
   lendersCount: number;
   fundingStartedAt: string | null;
+  fundingCompletedAt?: string | null;
+  settledAt?: string | null;
   nextDueDate?: string | null;
   nextDueAmountCents?: number | null;
   endDate?: string | null;

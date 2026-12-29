@@ -7,12 +7,13 @@ import { ChevronUp, ChevronDown } from 'lucide-react-native';
 import { CheckIcon } from '@/components/icons/NothaIcons';
 import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { formatDataShort, formatBRL } from '@/data/loans';
+import { formatDataShortComAno, formatDataShortHora, formatBRL } from '@/data/loans';
 import { ScalePressable } from './ScalePressable';
 
 export type TimelineSubEvent = {
   number: number;
   date: Date;
+  showTime?: boolean;
   status: 'paid' | 'overdue' | 'pending';
   amountCents?: number;
 };
@@ -21,12 +22,14 @@ export type TimelineEvent =
   | {
       label: string;
       date?: Date;
+      showTime?: boolean;
       done: boolean;
       progress?: undefined;
     }
   | {
       label: string;
       date?: undefined;
+      showTime?: undefined;
       done: boolean;
       progress: { value: number; total: number };
       subEvents?: TimelineSubEvent[];
@@ -127,7 +130,7 @@ export function Timeline({ events }: Props) {
                 </Text>
               ) : event.date ? (
                 <Text style={[s.sub, isPending && s.subFaint]}>
-                  {formatDataShort(event.date)}
+                  {event.showTime ? formatDataShortHora(event.date) : formatDataShortComAno(event.date)}
                 </Text>
               ) : null}
 
@@ -137,11 +140,14 @@ export function Timeline({ events }: Props) {
                     const isPaid    = sub.status === 'paid';
                     const isOverdue = sub.status === 'overdue';
                     const amount    = sub.amountCents != null ? sub.amountCents / 100 : null;
+                    const formattedDate = sub.showTime
+                      ? formatDataShortHora(sub.date)
+                      : formatDataShortComAno(sub.date);
                     const dateLabel = isPaid
-                      ? `Pago em ${formatDataShort(sub.date)}`
+                      ? `Pago em ${formattedDate}`
                       : isOverdue
-                      ? `Venceu em ${formatDataShort(sub.date)}`
-                      : `Vence em ${formatDataShort(sub.date)}`;
+                      ? `Venceu em ${formattedDate}`
+                      : `Vence em ${formattedDate}`;
 
                     return (
                       <View

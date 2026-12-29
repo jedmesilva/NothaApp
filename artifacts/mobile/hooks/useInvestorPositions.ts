@@ -13,6 +13,10 @@ export type LoanSummary = {
   createdAt: string;
   /** Timestamp do evento loan_funding_started — null se ainda não entrou em captação */
   fundingStartedAt: string | null;
+  /** Timestamp do evento loan_funded — null se não registrado */
+  fundingCompletedAt?: string | null;
+  /** Timestamp do evento loan_settled — null se não registrado */
+  settledAt?: string | null;
   /** Soma de principalBalanceCents de todos os investidores desse empréstimo */
   fundedAmountCents: number;
 };
@@ -24,6 +28,7 @@ export type InstallmentSummary = {
   dueDate: string;
   amountCents: number;
   status: 'pending' | 'paid' | 'overdue';
+  paidAt?: string | null;
 };
 
 export type InvestorPosition = {

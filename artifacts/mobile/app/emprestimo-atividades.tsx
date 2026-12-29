@@ -7,12 +7,22 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { CICLO_META, addDays } from '@/data/loans';
 import { fonts, fontSize, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { ScreenTopBar, FadeScrollView, Timeline, TimelineSkeleton } from '@/components/ds';
 import type { TimelineEvent, TimelineSubEvent } from '@/components/ds';
 import { useLoan, mapLoan } from '@/hooks/useLoans';
+
+function parseTimestamp(iso?: string | null): Date | undefined {
+  if (!iso) return undefined;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? undefined : d;
+}
+
+function parseDateOnly(isoDate: string): Date {
+  const [y, m, d] = isoDate.slice(0, 10).split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
 
 export default function EmprestimoAtividadesScreen() {
   const { colors: C } = useTheme();
@@ -35,25 +45,13 @@ export default function EmprestimoAtividadesScreen() {
   }
 
   const emprestimo = mapLoan(data.loan);
-  const {
-    valor, taxaJurosTotal, prazoDias, ciclo, parcelasTotal,
-    status, contratoId, diasDesdeConcessao, fundingStartedAt, createdAt,
-  } = emprestimo;
+  const { parcelasTotal, status } = emprestimo;
 
-  const cicloMeta       = CICLO_META[ciclo];
-  const totalAPagar     = valor * (1 + taxaJurosTotal / 100);
-  const valorParcela    = totalAPagar / parcelasTotal;
-
-  const hoje = new Date();
-  const dataBase = diasDesdeConcessao != null
-    ? addDays(hoje, -diasDesdeConcessao)
-    : hoje;
-
-  const dataConcessao         = dataBase;
-  const dataSolicitacao       = addDays(dataConcessao, -3);
-  const dataCaptacaoIniciada  = addDays(dataSolicitacao, 1);
-  const dataCaptacaoConcluida = addDays(dataConcessao, -1);
-  const dataVencimentoFinal   = addDays(dataConcessao, prazoDias);
+  const dataSolicitacao       = parseTimestamp(data.loan.createdAt);
+  const dataCaptacaoIniciada  = parseTimestamp(data.loan.fundingStartedAt);
+  const dataCaptacaoConcluida = parseTimestamp(data.loan.fundingCompletedAt);
+  const dataConcessao         = parseTimestamp(data.loan.grantedAt);
+  const dataQuitacao          = parseTimestamp(data.loan.settledAt);
 
   const jaConcedido        = status !== 'analise' && status !== 'captacao' && status !== 'cancelado';
   const jaCaptacaoIniciada = status !== 'analise';
@@ -61,9 +59,11 @@ export default function EmprestimoAtividadesScreen() {
   const subEventsPagamento: TimelineSubEvent[] = jaConcedido
     ? data.installments.map((inst) => {
         const isPaid = inst.status === 'paid';
+        const paidDate = isPaid ? parseTimestamp(inst.paidAt) : undefined;
         return {
           number:      inst.installmentNumber,
-          date:        new Date(isPaid && inst.paidAt ? inst.paidAt : inst.dueDate),
+          date:        paidDate ?? parseDateOnly(inst.dueDate),
+          showTime:    !!paidDate,
           status:      isPaid ? 'paid' : inst.status === 'overdue' ? 'overdue' : 'pending',
           amountCents: inst.amountCents,
         } satisfies TimelineSubEvent;
@@ -72,14 +72,23 @@ export default function EmprestimoAtividadesScreen() {
 
   const pagas           = subEventsPagamento.filter((p) => p.status === 'paid').length;
   const todosPagesPagos = pagas >= parcelasTotal && parcelasTotal > 0;
+  const quitado         = status === 'quitado' || todosPagesPagos;
+
+  const lastPaidDate = quitado
+    ? data.installments
+        .filter((inst) => inst.status === 'paid' && inst.paidAt)
+        .map((inst) => parseTimestamp(inst.paidAt)!)
+        .filter(Boolean)
+        .sort((a, b) => b.getTime() - a.getTime())[0]
+    : undefined;
 
   const timelineEvents: TimelineEvent[] = [
-    { label: 'Solicitado',         date: dataSolicitacao,                                                                             done: true                },
-    { label: 'Captação iniciada',  date: jaCaptacaoIniciada ? dataCaptacaoIniciada : undefined,                                       done: jaCaptacaoIniciada  },
-    { label: 'Captação concluída', date: jaConcedido        ? dataCaptacaoConcluida : undefined,                                      done: jaConcedido         },
-    { label: 'Concedido',          date: jaConcedido        ? dataConcessao : undefined,                                               done: jaConcedido         },
-    { label: 'Pagamentos',         done: todosPagesPagos,   progress: { value: pagas, total: parcelasTotal }, subEvents: subEventsPagamento.length > 0 ? subEventsPagamento : undefined },
-    { label: 'Quitado',            date: (status === 'quitado' || todosPagesPagos) ? dataVencimentoFinal : undefined, done: status === 'quitado' || todosPagesPagos },
+    { label: 'Solicitado',         date: dataSolicitacao,                                         showTime: !!dataSolicitacao,       done: true               },
+    { label: 'Captação iniciada',  date: jaCaptacaoIniciada ? dataCaptacaoIniciada : undefined,   showTime: !!dataCaptacaoIniciada,  done: jaCaptacaoIniciada },
+    { label: 'Captação concluída', date: jaConcedido ? dataCaptacaoConcluida : undefined,         showTime: !!dataCaptacaoConcluida, done: jaConcedido        },
+    { label: 'Concedido',          date: jaConcedido ? dataConcessao : undefined,                 showTime: !!dataConcessao,         done: jaConcedido        },
+    { label: 'Pagamentos',         done: todosPagesPagos, progress: { value: pagas, total: parcelasTotal }, subEvents: subEventsPagamento.length > 0 ? subEventsPagamento : undefined },
+    { label: 'Quitado',            date: quitado ? (dataQuitacao ?? lastPaidDate) : undefined,    showTime: !!(dataQuitacao ?? lastPaidDate), done: quitado },
   ];
 
   return (

@@ -78,9 +78,9 @@ router.get("/positions", requireAuth, async (req, res) => {
           )
           .reduce((sum, p) => sum + p.principalBalanceCents, 0);
 
-        const fundingStartedAt =
+        const findEventIso = (type: string) =>
           memoryStore.loanEvents
-            .find((e) => e.loanId === loan.id && e.eventType === "loan_funding_started")
+            .find((e) => e.loanId === loan.id && e.eventType === type)
             ?.occurredAt.toISOString() ?? null;
 
         return {
@@ -96,7 +96,9 @@ router.get("/positions", requireAuth, async (req, res) => {
             grantedAt: loan.grantedAt,
             createdAt: loan.createdAt,
             fundedAmountCents,
-            fundingStartedAt,
+            fundingStartedAt: findEventIso("loan_funding_started"),
+            fundingCompletedAt: findEventIso("loan_funded"),
+            settledAt: findEventIso("loan_settled"),
           },
           installments: all,
           nextInstallment: pending[0] ?? null,
@@ -177,23 +179,34 @@ router.get("/positions", requireAuth, async (req, res) => {
     fundedRows.map((r) => [r.loanId, Number(r.fundedCents)]),
   );
 
-  // Timestamp real de início de captação por empréstimo
-  const fundingEventRows = await db
+  // Timestamps reais dos marcos de empréstimo
+  const milestoneEventRows = await db
     .select({
       loanId:      loanEventsTable.loanId,
+      eventType:   loanEventsTable.eventType,
       occurredAt:  loanEventsTable.occurredAt,
     })
     .from(loanEventsTable)
     .where(
       and(
         inArray(loanEventsTable.loanId, loanIds),
-        eq(loanEventsTable.eventType, "loan_funding_started"),
+        inArray(loanEventsTable.eventType, [
+          "loan_funding_started",
+          "loan_funded",
+          "loan_settled",
+        ]),
       ),
     );
 
-  const fundingStartedByLoan = new Map(
-    fundingEventRows.map((r) => [r.loanId, r.occurredAt.toISOString()]),
-  );
+  const fundingStartedByLoan = new Map<string, string>();
+  const fundingCompletedByLoan = new Map<string, string>();
+  const settledByLoan = new Map<string, string>();
+  for (const r of milestoneEventRows) {
+    const iso = r.occurredAt.toISOString();
+    if (r.eventType === "loan_funding_started") fundingStartedByLoan.set(r.loanId, iso);
+    else if (r.eventType === "loan_funded") fundingCompletedByLoan.set(r.loanId, iso);
+    else if (r.eventType === "loan_settled") settledByLoan.set(r.loanId, iso);
+  }
 
   // Monta resultado por posição
   const positions = rows.map(({ position, loan }) => {
@@ -222,6 +235,8 @@ router.get("/positions", requireAuth, async (req, res) => {
         ...loan,
         fundedAmountCents:  fundedByLoan.get(loan.id) ?? 0,
         fundingStartedAt:   fundingStartedByLoan.get(loan.id) ?? null,
+        fundingCompletedAt: fundingCompletedByLoan.get(loan.id) ?? null,
+        settledAt:          settledByLoan.get(loan.id) ?? null,
       },
       installments: all,
       nextInstallment,

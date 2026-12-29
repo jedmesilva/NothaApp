@@ -172,6 +172,18 @@ export function formatDataShort(date: Date): string {
     : `${dia} ${mes} ${ano}`;
 }
 
+export function formatDataShortComAno(date: Date): string {
+  const dia = String(date.getDate()).padStart(2, '0');
+  const mes = MESES_CURTOS[date.getMonth()];
+  return `${dia} ${mes} ${date.getFullYear()}`;
+}
+
+export function formatDataShortHora(date: Date): string {
+  const hora = String(date.getHours()).padStart(2, '0');
+  const min = String(date.getMinutes()).padStart(2, '0');
+  return `${formatDataShortComAno(date)} · ${hora}:${min}`;
+}
+
 /**
  * Formata a data de vencimento de uma parcela de forma relativa ao dia atual.
  * Usado na tela inicial onde o contexto já é claro (lista de vencimentos).

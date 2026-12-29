@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { eq, and, count, desc, sql } from "drizzle-orm";
+import { eq, and, count, desc, inArray, sql } from "drizzle-orm";
 import {
   db,
   hasDatabase,
@@ -352,16 +352,18 @@ router.get("/:id", requireAuth, async (req, res) => {
     const lendersCount = memoryStore.offers.filter(
       (o) => o.loanId === loan.id && o.status === "accepted",
     ).length;
-    const fundingEvent = memoryStore.loanEvents.find(
-      (e) => e.loanId === loan.id && e.eventType === "loan_funding_started",
-    );
+    const loanEvents = memoryStore.loanEvents.filter((e) => e.loanId === loan.id);
+    const findEventIso = (type: string) =>
+      loanEvents.find((e) => e.eventType === type)?.occurredAt.toISOString() ?? null;
     res.json({
       loan: {
         ...loan,
         installmentsPaid,
         fundedAmountCents,
         lendersCount,
-        fundingStartedAt: fundingEvent?.occurredAt.toISOString() ?? null,
+        fundingStartedAt: findEventIso("loan_funding_started"),
+        fundingCompletedAt: findEventIso("loan_funded"),
+        settledAt: findEventIso("loan_settled"),
       },
       installments,
     });
@@ -390,7 +392,7 @@ router.get("/:id", requireAuth, async (req, res) => {
     return;
   }
 
-  const [paidResult, filledOrders, lendersResult, installments, fundingEvent] =
+  const [paidResult, filledOrders, lendersResult, installments, milestoneEvents] =
     await Promise.all([
       db
         .select({ count: count() })
@@ -420,16 +422,25 @@ router.get("/:id", requireAuth, async (req, res) => {
         .where(eq(loanInstallmentsTable.loanId, loan.id))
         .orderBy(loanInstallmentsTable.installmentNumber),
       db
-        .select({ occurredAt: loanEventsTable.occurredAt })
+        .select({
+          eventType: loanEventsTable.eventType,
+          occurredAt: loanEventsTable.occurredAt,
+        })
         .from(loanEventsTable)
         .where(
           and(
             eq(loanEventsTable.loanId, loan.id),
-            eq(loanEventsTable.eventType, "loan_funding_started"),
+            inArray(loanEventsTable.eventType, [
+              "loan_funding_started",
+              "loan_funded",
+              "loan_settled",
+            ]),
           ),
-        )
-        .limit(1),
+        ),
     ]);
+
+  const findMilestoneIso = (type: string) =>
+    milestoneEvents.find((e) => e.eventType === type)?.occurredAt?.toISOString() ?? null;
 
   res.json({
     loan: {
@@ -437,7 +448,9 @@ router.get("/:id", requireAuth, async (req, res) => {
       installmentsPaid: Number(paidResult[0]?.count ?? 0),
       fundedAmountCents: filledOrders.reduce((s, o) => s + o.amountCents, 0),
       lendersCount: Number(lendersResult[0]?.count ?? 0),
-      fundingStartedAt: fundingEvent[0]?.occurredAt?.toISOString() ?? null,
+      fundingStartedAt: findMilestoneIso("loan_funding_started"),
+      fundingCompletedAt: findMilestoneIso("loan_funded"),
+      settledAt: findMilestoneIso("loan_settled"),
     },
     installments,
   });

@@ -7,12 +7,23 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { CICLO_META, addDays } from '@/data/loans';
+import { CICLO_META } from '@/data/loans';
 import { fonts, fontSize, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { ScreenTopBar, FadeScrollView, Timeline, TimelineSkeleton } from '@/components/ds';
 import type { TimelineEvent, TimelineSubEvent } from '@/components/ds';
 import { useInvestorPositions, getPosStatus } from '@/hooks/useInvestorPositions';
+
+function parseTimestamp(iso?: string | null): Date | undefined {
+  if (!iso) return undefined;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? undefined : d;
+}
+
+function parseDateOnly(isoDate: string): Date {
+  const [y, m, d] = isoDate.slice(0, 10).split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
 
 export default function AtivoAtividadesScreen() {
   const { colors: C } = useTheme();
@@ -48,21 +59,13 @@ export default function AtivoAtividadesScreen() {
   const cicloMeta = CICLO_META[ciclo];
   const prazoDias = pos.loan.termDays;
 
-  const grantedAt = pos.loan.grantedAt
-    ? new Date(pos.loan.grantedAt.slice(0, 10) + 'T00:00:00')
-    : null;
-  const diasDesdeConcessao = grantedAt
-    ? Math.max(0, Math.floor((Date.now() - grantedAt.getTime()) / 86400000))
-    : undefined;
-
   const jaConcedido           = posStatus !== 'captacao';
-  const hoje                  = new Date();
-  const dataConcessao         = jaConcedido ? addDays(hoje, -(diasDesdeConcessao ?? 0)) : hoje;
-  const dataSolicitacao       = addDays(dataConcessao, -3);
-  const dataCaptacaoIniciada  = addDays(dataSolicitacao, 1);
-  const dataCaptacaoConcluida = addDays(dataConcessao, -1);
-  const dataInvestimento      = addDays(dataConcessao, -2);
-  const dataVencimentoFinal   = addDays(dataConcessao, prazoDias);
+  const dataSolicitacao       = parseTimestamp(pos.loan.createdAt);
+  const dataCaptacaoIniciada  = parseTimestamp(pos.loan.fundingStartedAt);
+  const dataInvestimento      = parseTimestamp(pos.createdAt);
+  const dataCaptacaoConcluida = parseTimestamp(pos.loan.fundingCompletedAt);
+  const dataConcessao         = parseTimestamp(pos.loan.grantedAt);
+  const dataQuitacao          = parseTimestamp(pos.loan.settledAt);
 
   const parcelasTotal     = pos.loan.installmentsTotal;
   const parcelasRecebidas = pos.installments.filter((i) => i.status === 'paid').length;
@@ -72,26 +75,37 @@ export default function AtivoAtividadesScreen() {
   const parcelasPrevistas = !jaConcedido ? Math.round(prazoDias / cicloMeta.dias) : 0;
 
   const subEventsPagamento: TimelineSubEvent[] = jaConcedido
-    ? pos.installments.map((inst) => ({
-        number:      inst.installmentNumber,
-        date:        new Date(inst.dueDate + 'T00:00:00'),
-        status:      inst.status === 'paid' ? 'paid' : inst.status === 'overdue' ? 'overdue' : 'pending',
-        amountCents: inst.amountCents,
-      } satisfies TimelineSubEvent))
+    ? pos.installments.map((inst) => {
+        const isPaid = inst.status === 'paid';
+        const paidDate = isPaid ? parseTimestamp(inst.paidAt) : undefined;
+        return {
+          number:      inst.installmentNumber,
+          date:        paidDate ?? parseDateOnly(inst.dueDate),
+          showTime:    !!paidDate,
+          status:      isPaid ? 'paid' : inst.status === 'overdue' ? 'overdue' : 'pending',
+          amountCents: inst.amountCents,
+        } satisfies TimelineSubEvent;
+      })
     : [];
 
-  const valorInvestido    = pos.originalPrincipalCents / 100;
-  const taxaJurosTotal    = pos.ratePct / 100;
-  const totalComRetorno   = valorInvestido * (1 + taxaJurosTotal / 100);
+  const lastPaidDate = jaEncerrado
+    ? pos.installments
+        .filter((inst) => inst.status === 'paid' && inst.paidAt)
+        .map((inst) => parseTimestamp(inst.paidAt)!)
+        .filter(Boolean)
+        .sort((a, b) => b.getTime() - a.getTime())[0]
+    : undefined;
+
+  const encerradoDate = dataQuitacao ?? lastPaidDate;
 
   const timelineEvents: TimelineEvent[] = [
-    { label: 'Solicitação',            date: dataSolicitacao,                                    done: true                   },
-    { label: 'Captação iniciada',      date: dataCaptacaoIniciada,                               done: true                   },
-    { label: 'Investimento realizado', date: dataInvestimento,                                   done: true                   },
-    { label: 'Captação concluída',     ...(jaConcedido ? { date: dataCaptacaoConcluida } : {}),  done: jaConcedido             },
-    { label: 'Concedido',              ...(jaConcedido ? { date: dataConcessao } : {}),          done: jaConcedido             },
+    { label: 'Solicitação',            date: dataSolicitacao,                                       showTime: !!dataSolicitacao,       done: true        },
+    { label: 'Captação iniciada',      date: dataCaptacaoIniciada,                                  showTime: !!dataCaptacaoIniciada,  done: true        },
+    { label: 'Investimento realizado', date: dataInvestimento,                                      showTime: !!dataInvestimento,      done: true        },
+    { label: 'Captação concluída',     date: jaConcedido ? dataCaptacaoConcluida : undefined,       showTime: !!dataCaptacaoConcluida, done: jaConcedido },
+    { label: 'Concedido',              date: jaConcedido ? dataConcessao : undefined,               showTime: !!dataConcessao,         done: jaConcedido },
     { label: 'Pagamentos',             done: todosRecebidos, progress: { value: jaConcedido ? parcelasRecebidas : 0, total: jaConcedido ? parcelasTotal : parcelasPrevistas }, subEvents: subEventsPagamento.length > 0 ? subEventsPagamento : undefined },
-    { label: 'Encerrado',              ...(jaEncerrado ? { date: dataVencimentoFinal } : {}),    done: jaEncerrado             },
+    { label: 'Encerrado',              date: jaEncerrado ? encerradoDate : undefined,               showTime: !!encerradoDate,         done: jaEncerrado },
   ];
 
   return (
