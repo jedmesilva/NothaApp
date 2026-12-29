@@ -345,7 +345,7 @@ export default function EmprestimoDetalheScreen() {
       break;
     default:
       statusTitle = 'Ativo';
-      statusDate = nextItem?.due ? `próxima ${formatDueDate(nextItem.due)}` : '';
+      statusDate = nextItem?.due ? `próxima em ${formatDueDate(nextItem.due)}` : '';
       break;
   }
 

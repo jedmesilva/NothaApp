@@ -10,7 +10,7 @@ import type { Oferta } from '@/data/ofertas';
 import { useInvestorOffers, useRespondToOffer } from '@/hooks/useInvestorOffers';
 import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { PoolBar, PoolLegend, Chip, ModalSheet, DarkButton, GhostButton, Eyebrow, DetailLabel, StatusBadge, ScalePressable } from '@/components/ds';
+import { PoolBar, PoolLegend, Chip, ModalSheet, DarkButton, GhostButton, Eyebrow, DetailLabel, StatusBadge, ScalePressable, OfferCardSkeleton } from '@/components/ds';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SearchBar } from '@/components/SearchBar';
 import { useToast } from '@/contexts/ToastContext';
@@ -157,11 +157,18 @@ export default function OfertasView() {
           </View>
 
           <View style={s.cardsList}>
-            {filtered.length === 0 && (
+            {offersLoading && (
+              <>
+                <OfferCardSkeleton />
+                <OfferCardSkeleton />
+              </>
+            )}
+
+            {!offersLoading && filtered.length === 0 && (
               <Text style={s.emptyState}>Nenhuma oferta encontrada.</Text>
             )}
 
-            {filtered.map((o) => {
+            {!offersLoading && filtered.map((o) => {
               const maxCents         = Math.round(o.valor * 100);
               const safeCents        = getAmount(String(o.id)) || maxCents;
               const valorR$          = safeCents / 100;

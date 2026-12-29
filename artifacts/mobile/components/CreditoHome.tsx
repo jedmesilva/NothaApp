@@ -68,8 +68,7 @@ export default function CreditoHome() {
   const fundingLoans    = loansList.filter((e) => e.status === 'captacao');
   const reviewLoans     = loansList.filter((e) => e.status === 'analise');
 
-  const activeLoans  = [...overdueLoans, ...activeOnlyLoans];
-  const pendingLoans = [...fundingLoans, ...reviewLoans];
+  const activeLoans = [...overdueLoans, ...activeOnlyLoans];
 
   const proximasParcelas = activeLoans
     .map((loan) => {
@@ -86,15 +85,8 @@ export default function CreditoHome() {
   const parcelaPrincipal = proximasParcelas[0] ?? null;
   const totalEmAberto = proximasParcelas.reduce((sum, p) => sum + p.saldoDevedor, 0);
 
-  const handleVerAnalise = () => {
-    if (pendingLoans.length > 0 && reviewLoans.length === pendingLoans.length) {
-      openEmprestimos('analise');
-    } else if (pendingLoans.length > 0 && fundingLoans.length === pendingLoans.length) {
-      openEmprestimos('captacao');
-    } else {
-      openEmprestimos('todos');
-    }
-  };
+  const handleVerCaptacao = () => openEmprestimos('captacao');
+  const handleVerAnalise  = () => openEmprestimos('analise');
 
   return (
     <ScrollView
@@ -173,7 +165,8 @@ export default function CreditoHome() {
           parcela={parcelaPrincipal?.valorParcela ?? 0}
           vencimento={parcelaPrincipal?.data ?? null}
           ativos={activeLoans.length}
-          emAnalise={pendingLoans.length}
+          emCaptacao={fundingLoans.length}
+          emAnalise={reviewLoans.length}
           hoje={hoje}
           onAbrir={() => setCreditoTab('emprestimos')}
           onPagar={() => {
@@ -184,6 +177,7 @@ export default function CreditoHome() {
               });
             }
           }}
+          onVerCaptacao={handleVerCaptacao}
           onVerAnalise={handleVerAnalise}
         />
 

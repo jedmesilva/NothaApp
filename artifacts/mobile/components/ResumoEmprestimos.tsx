@@ -10,7 +10,7 @@
  */
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { ChevronRight, Clock } from 'lucide-react-native';
+import { ChevronRight, Clock, Users } from 'lucide-react-native';
 import { BancoIcon } from '@/components/icons/NothaIcons';
 import { fonts, fontSize, radii, spacing, layout, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -22,10 +22,12 @@ type Props = {
   parcela?: number;
   vencimento?: Date | null;
   ativos: number;
+  emCaptacao?: number;
   emAnalise?: number;
   hoje?: Date;
   onAbrir?: () => void;
   onPagar?: () => void;
+  onVerCaptacao?: () => void;
   onVerAnalise?: () => void;
 };
 
@@ -36,16 +38,63 @@ export function ResumoEmprestimos({
   parcela = 0,
   vencimento = null,
   ativos,
+  emCaptacao = 0,
   emAnalise = 0,
   hoje = new Date(),
   onAbrir,
   onPagar,
+  onVerCaptacao,
   onVerAnalise,
 }: Props) {
   const { colors: C } = useTheme();
   const s = useThemedStyles(makeStyles);
-  // Sem empréstimos ativos e sem pedidos em análise: card Dado (DS v2.4)
-  if (ativos === 0 && emAnalise === 0) {
+  const hasPending = emCaptacao > 0 || emAnalise > 0;
+
+  const renderPendingRows = () => (
+    <>
+      {emCaptacao > 0 && (
+        <View style={s.analiseRowWrap}>
+          <ScalePressable
+            style={s.analiseRow}
+            onPressIn={(e) => e.stopPropagation?.()}
+            onPress={(e) => {
+              e.stopPropagation?.();
+              (onVerCaptacao ?? onAbrir)?.();
+            }}
+            accessibilityRole="button"
+          >
+            <Users size={18} color={C.inkSoft} strokeWidth={2} />
+            <Text style={s.analiseText} numberOfLines={1}>
+              {emCaptacao} {emCaptacao === 1 ? 'pedido em captação' : 'pedidos em captação'}
+            </Text>
+            <ChevronRight size={18} color={C.inkSoft} strokeWidth={2} />
+          </ScalePressable>
+        </View>
+      )}
+      {emAnalise > 0 && (
+        <View style={s.analiseRowWrap}>
+          <ScalePressable
+            style={s.analiseRow}
+            onPressIn={(e) => e.stopPropagation?.()}
+            onPress={(e) => {
+              e.stopPropagation?.();
+              (onVerAnalise ?? onAbrir)?.();
+            }}
+            accessibilityRole="button"
+          >
+            <Clock size={18} color={C.inkSoft} strokeWidth={2} />
+            <Text style={s.analiseText} numberOfLines={1}>
+              {emAnalise} {emAnalise === 1 ? 'pedido em análise' : 'pedidos em análise'}
+            </Text>
+            <ChevronRight size={18} color={C.inkSoft} strokeWidth={2} />
+          </ScalePressable>
+        </View>
+      )}
+    </>
+  );
+
+  // Sem empréstimos ativos e sem pedidos em análise/captação: card Dado (DS v2.4)
+  if (ativos === 0 && !hasPending) {
     return (
       <ScalePressable style={s.card} onPress={onAbrir} accessibilityRole="button">
         <View style={s.dadoRow}>
@@ -87,25 +136,7 @@ export function ResumoEmprestimos({
           </View>
         </View>
 
-        {emAnalise > 0 && (
-          <View style={s.analiseRowWrap}>
-            <ScalePressable
-              style={s.analiseRow}
-              onPressIn={(e) => e.stopPropagation?.()}
-              onPress={(e) => {
-                e.stopPropagation?.();
-                (onVerAnalise ?? onAbrir)?.();
-              }}
-              accessibilityRole="button"
-            >
-              <Clock size={18} color={C.inkSoft} strokeWidth={2} />
-              <Text style={s.analiseText} numberOfLines={1}>
-                {emAnalise} {emAnalise === 1 ? 'pedido em análise' : 'pedidos em análise'}
-              </Text>
-              <ChevronRight size={18} color={C.inkSoft} strokeWidth={2} />
-            </ScalePressable>
-          </View>
-        )}
+        {renderPendingRows()}
       </ScalePressable>
     );
   }
@@ -157,7 +188,7 @@ export function ResumoEmprestimos({
       </View>
 
       {/* Caixa destacada da próxima parcela / parcela atrasada */}
-      <View style={[s.parcelaBox, { backgroundColor: fundo }, emAnalise > 0 && s.parcelaBoxWithFooter]}>
+      <View style={[s.parcelaBox, { backgroundColor: fundo }, hasPending && s.parcelaBoxWithFooter]}>
         <View style={s.parcelaRow}>
           <View style={s.calBox}>
             <Text style={[s.calMonth, { color: cor }]}>{mesCurto}</Text>
@@ -199,26 +230,8 @@ export function ResumoEmprestimos({
         </ScalePressable>
       </View>
 
-      {/* Rodapé com pedidos em análise / captação */}
-      {emAnalise > 0 && (
-        <View style={s.analiseRowWrap}>
-          <ScalePressable
-            style={s.analiseRow}
-            onPressIn={(e) => e.stopPropagation?.()}
-            onPress={(e) => {
-              e.stopPropagation?.();
-              (onVerAnalise ?? onAbrir)?.();
-            }}
-            accessibilityRole="button"
-          >
-            <Clock size={18} color={C.inkSoft} strokeWidth={2} />
-            <Text style={s.analiseText} numberOfLines={1}>
-              {emAnalise} {emAnalise === 1 ? 'pedido em análise' : 'pedidos em análise'}
-            </Text>
-            <ChevronRight size={18} color={C.inkSoft} strokeWidth={2} />
-          </ScalePressable>
-        </View>
-      )}
+      {/* Rodapé com pedidos em captação / análise */}
+      {renderPendingRows()}
     </ScalePressable>
   );
 }

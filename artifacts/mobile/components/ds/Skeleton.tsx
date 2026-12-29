@@ -129,6 +129,34 @@ export function PositionCardSkeleton({ style }: { style?: StyleProp<ViewStyle> }
   );
 }
 
+/** Skeleton que espelha os cards de oferta em OfertasView */
+export function OfferCardSkeleton({ style }: { style?: StyleProp<ViewStyle> }) {
+  const s = useThemedStyles(makeStyles);
+  return (
+    <View style={[s.posCard, style]}>
+      <View style={staticRow.between}>
+        <Skeleton width={88} height={12} radius={radii.full} />
+        <Skeleton width={94} height={26} radius={radii.full} />
+      </View>
+      <Skeleton width="46%" height={40} radius={radii.sm} style={{ marginTop: 16 }} />
+      <Skeleton width="54%" height={14} radius={radii.full} style={{ marginTop: 8 }} />
+      <View style={s.offerDivider} />
+      <View style={staticRow.between}>
+        <Skeleton width="28%" height={34} radius={radii.sm} />
+        <Skeleton width="28%" height={34} radius={radii.sm} />
+        <Skeleton width="24%" height={34} radius={radii.sm} />
+      </View>
+      <View style={s.offerDivider} />
+      <Skeleton width="100%" height={10} radius={radii.full} />
+      <View style={[staticRow.between, { marginTop: 10 }]}>
+        <Skeleton width={84} height={12} radius={radii.full} />
+        <Skeleton width={116} height={12} radius={radii.full} />
+      </View>
+      <Skeleton width="100%" height={layout.buttonHeight} radius={radii.full} style={{ marginTop: 20 }} />
+    </View>
+  );
+}
+
 /** Skeleton de linhas de extrato (SaldoView / conta.tsx) */
 export function ExtratoSkeleton({ rows = 4 }: { rows?: number }) {
   const s = useThemedStyles(makeStyles);
@@ -314,6 +342,11 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     borderWidth: 1,
     borderColor: C.line,
     padding: 20,
+  },
+  offerDivider: {
+    height: 1,
+    backgroundColor: C.line,
+    marginVertical: 16,
   },
   extratoRow: {
     flexDirection: 'row',

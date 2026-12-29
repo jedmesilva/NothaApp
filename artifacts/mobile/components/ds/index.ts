@@ -52,6 +52,7 @@ export {
   HeroLimitSkeleton,
   LoanCardSkeleton,
   PositionCardSkeleton,
+  OfferCardSkeleton,
   ExtratoSkeleton,
   NotificationListSkeleton,
   DetailScreenSkeleton,

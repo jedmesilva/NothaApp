@@ -78,8 +78,8 @@ export default function TabLayout() {
 
   const [measuredWidth, setMeasuredWidth] = useState(0);
   const [openPanelState, setOpenPanelState] = useState<ActivePanel>('none');
+  const [tabsWarmed, setTabsWarmed] = useState(false);
   const [hasVisitedEmprestimos, setHasVisitedEmprestimos] = useState(false);
-  const [hasVisitedSaldo, setHasVisitedSaldo] = useState(false);
   const [hasVisitedExtrato, setHasVisitedExtrato] = useState(false);
   const [hasVisitedAtivos, setHasVisitedAtivos] = useState(false);
   const [hasVisitedOfertas, setHasVisitedOfertas] = useState(false);
@@ -108,17 +108,28 @@ export default function TabLayout() {
     pageWidthSV.value = pageWidth;
   }, [pageWidth, pageWidthSV]);
 
+  // Pré-monta as sub-abas em segundo plano logo após o primeiro frame para eliminar tela branca na primeira troca
   useEffect(() => {
-    if (area === 'saldo' && !hasVisitedSaldo) {
-      setHasVisitedSaldo(true);
-    }
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const rafId = requestAnimationFrame(() => {
+      timer = setTimeout(() => {
+        setTabsWarmed(true);
+      }, 80);
+    });
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
+
+  useEffect(() => {
     if (saldoTab === 'extrato' && !hasVisitedExtrato) {
       setHasVisitedExtrato(true);
     }
     if (creditoTab === 'emprestimos' && !hasVisitedEmprestimos) {
       setHasVisitedEmprestimos(true);
     }
-  }, [area, saldoTab, creditoTab, hasVisitedEmprestimos, hasVisitedSaldo, hasVisitedExtrato]);
+  }, [saldoTab, creditoTab, hasVisitedEmprestimos, hasVisitedExtrato]);
 
   useEffect(() => {
     if (!isInvestorActive) {
@@ -144,9 +155,6 @@ export default function TabLayout() {
 
   const goToArea = useCallback((target: Area, animated: boolean) => {
     const dest = AREA_INDEX[target];
-    if (target === 'saldo') {
-      setHasVisitedSaldo(true);
-    }
     if (target !== areaRef.current) {
       commitArea(target);
     }
@@ -305,7 +313,6 @@ export default function TabLayout() {
     filter?: string,
   ) => {
     if (targetArea === 'saldo') {
-      setHasVisitedSaldo(true);
       if (tab === 'extrato') {
         setSaldoTab('extrato');
         setHasVisitedExtrato(true);
@@ -331,7 +338,6 @@ export default function TabLayout() {
   }, [isInvestorActive, openEmprestimos, setSaldoTab, setCreditoTab, setInvestirTab, goToArea, animateNotifTo]);
 
   const handleNavigateSaldoFromMenu = useCallback(() => {
-    setHasVisitedSaldo(true);
     setSaldoTab('inicio');
     goToArea('saldo', false);
     animateMenuTo(0);
@@ -608,12 +614,10 @@ export default function TabLayout() {
             <Animated.View style={[s.pagerTrack, { width: pageWidth * 3 }, pagerTrackStyle]}>
               {/* Página 0: Saldo global (Início + Extrato) */}
               <View style={[s.page, { width: pageWidth }]}>
-                {(hasVisitedSaldo || area === 'saldo') && (
-                  <View style={[s.tabPane, saldoTab !== 'inicio' && s.hidden]}>
-                    <SaldoView />
-                  </View>
-                )}
-                {hasVisitedExtrato && (
+                <View style={[s.tabPane, saldoTab !== 'inicio' && s.hidden]}>
+                  <SaldoView />
+                </View>
+                {(tabsWarmed || hasVisitedExtrato || saldoTab === 'extrato') && (
                   <View style={[s.tabPane, saldoTab !== 'extrato' && s.hidden]}>
                     <ExtratoView />
                   </View>
@@ -625,7 +629,7 @@ export default function TabLayout() {
                 <View style={[s.tabPane, creditoTab !== 'inicio' && s.hidden]}>
                   <CreditoHome />
                 </View>
-                {hasVisitedEmprestimos && (
+                {(tabsWarmed || hasVisitedEmprestimos || creditoTab === 'emprestimos') && (
                   <View style={[s.tabPane, creditoTab !== 'emprestimos' && s.hidden]}>
                     <MeusEmprestimosView />
                   </View>
@@ -637,12 +641,12 @@ export default function TabLayout() {
                 <View style={[s.tabPane, isInvestorActive && investirTab !== 'carteira' && s.hidden]}>
                   <CarteiraView />
                 </View>
-                {isInvestorActive && hasVisitedAtivos && (
+                {isInvestorActive && (tabsWarmed || hasVisitedAtivos || investirTab === 'ativos') && (
                   <View style={[s.tabPane, investirTab !== 'ativos' && s.hidden]}>
                     <MeusAtivosView />
                   </View>
                 )}
-                {isInvestorActive && hasVisitedOfertas && (
+                {isInvestorActive && (tabsWarmed || hasVisitedOfertas || investirTab === 'ofertas') && (
                   <View style={[s.tabPane, investirTab !== 'ofertas' && s.hidden]}>
                     <OfertasView />
                   </View>

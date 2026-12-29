@@ -235,7 +235,7 @@ export function LoanCard({ loan }: Props) {
       break;
     default:
       statusLabel = 'Ativo';
-      rightText = finalDate ? `termina em ${formatEndDate(finalDate)}` : null;
+      rightText = nextDue ? `próxima em ${formatShortDayMonth(nextDue)}` : null;
       break;
   }
 

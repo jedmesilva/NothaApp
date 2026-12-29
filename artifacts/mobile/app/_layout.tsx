@@ -124,7 +124,14 @@ const fadeOptions: StackNavigationOptions = {
 
 SplashScreen.preventAutoHideAsync();
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 function RootLayoutNav({ fontsReady }: { fontsReady: boolean }) {
   const { user, loading } = useAuth();
