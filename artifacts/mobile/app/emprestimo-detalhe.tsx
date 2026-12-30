@@ -600,7 +600,7 @@ export default function EmprestimoDetalheScreen() {
             <SectionTitle style={s.conditionsTitle}>Condições</SectionTitle>
             <InfoRows
               items={[
-                { label: 'Valor total', value: brl(totalAPagar) },
+                { label: 'Total a pagar', value: brl(totalAPagar) },
                 { label: 'Taxa no período', value: pctLabel(taxaPct) },
                 { label: 'Contrato', value: contratoId ?? `EMP-${id}` },
               ]}

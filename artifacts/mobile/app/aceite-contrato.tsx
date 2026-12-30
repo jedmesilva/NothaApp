@@ -12,7 +12,7 @@ import { FileText, Download, ChevronRight } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { ScreenTopBar, FadeScrollView, InfoRows, ScalePressable } from '@/components/ds';
+import { ScreenTopBar, FadeScrollView, LightCard, SectionTitle, InfoRows, ScalePressable } from '@/components/ds';
 import { useCreateLoan } from '@/hooks/useLoans';
 import type { CreateLoanInput } from '@/hooks/useLoans';
 
@@ -109,42 +109,35 @@ export default function AceiteContratoScreen() {
         contentContainerStyle={{ paddingTop: spacing[4], paddingBottom: 110 + insets.bottom }}
       >
         {/* ── Resumo ── */}
-        <View style={s.section}>
-          <Text style={s.sectionLabel}>Resumo do empréstimo</Text>
-
-          <View style={s.summaryCard}>
-            <Text style={s.planBlockLabel}>Você pagará</Text>
-            <View style={s.summaryValueRow}>
-              <Text style={s.summaryValue}>R$ {fmtBRL(valorParcela)}</Text>
-              <Text style={s.summaryValueUnit}>/{ciclo.unidade}</Text>
-            </View>
-            <Text style={s.summaryCycles}>
-              durante {numPeriodos} {unidadeLabel(cicloKey, numPeriodos)}
-            </Text>
-
-            <InfoRows
-              items={[
-                {
-                  label: 'Frequência',
-                  value: `R$ ${fmtBRL(valorParcela)}/${ciclo.unidade}`,
-                },
-                {
-                  label: (({ diario: 'Vencimentos diários', semanal: 'Vencimentos semanais', mensal: 'Vencimentos mensais' } as Record<string, string>)[cicloKey] ?? 'Vencimentos'),
-                  value: `${numPeriodos}`,
-                },
-                {
-                  label: 'Taxa total',
-                  value: `${taxaTotal.toFixed(1)}%`,
-                },
-              ]}
-            />
-
-            <View style={s.totalRow}>
-              <Text style={s.totalLabel}>Total a pagar</Text>
-              <Text style={s.totalValue}>R$ {fmtBRL(totalAPagar)}</Text>
-            </View>
+        <LightCard style={s.summaryCard}>
+          <SectionTitle style={s.summaryTitle}>Resumo do empréstimo</SectionTitle>
+          <Text style={s.planBlockLabel}>Você pagará</Text>
+          <View style={s.summaryValueRow}>
+            <Text style={s.summaryValue}>R$ {fmtBRL(valorParcela)}</Text>
+            <Text style={s.summaryValueUnit}>/{ciclo.unidade}</Text>
           </View>
-        </View>
+          <Text style={s.summaryCycles}>
+            durante {numPeriodos} {unidadeLabel(cicloKey, numPeriodos)}
+          </Text>
+
+          <InfoRows
+            items={[
+              {
+                label: (({ diario: 'Vencimentos diários', semanal: 'Vencimentos semanais', mensal: 'Vencimentos mensais' } as Record<string, string>)[cicloKey] ?? 'Vencimentos'),
+                value: `${numPeriodos}`,
+              },
+              {
+                label: 'Taxa no período',
+                value: `${taxaTotal.toFixed(1)}%`,
+              },
+            ]}
+          />
+
+          <View style={s.totalRow}>
+            <Text style={s.totalLabel}>Total a pagar</Text>
+            <Text style={s.totalValue}>R$ {fmtBRL(totalAPagar)}</Text>
+          </View>
+        </LightCard>
 
         {/* ── Contrato ── */}
         <View style={s.section}>
@@ -211,12 +204,11 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
 
   // Summary card
   summaryCard: {
-    borderRadius: radii.card,
-    backgroundColor: C.card,
-    borderWidth: 1,
-    borderColor: C.line,
-    padding: spacing[5],
+    marginBottom: spacing[4],
     paddingBottom: spacing[2],
+  },
+  summaryTitle: {
+    marginBottom: spacing[3],
   },
   planBlockLabel: {
     fontSize: fontSize.xs,

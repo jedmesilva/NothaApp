@@ -15,7 +15,7 @@ import { AdicionarIcon, RemoverIcon } from '@/components/icons/NothaIcons';
 import { router } from 'expo-router';
 import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { ScreenTopBar, FadeScrollView, InfoRows, ScalePressable } from '@/components/ds';
+import { ScreenTopBar, FadeScrollView, LightCard, SectionTitle, InfoRows, ScalePressable } from '@/components/ds';
 import ValueSlider from '@/components/ValueSlider';
 import StepSlider from '@/components/StepSlider';
 import { addDays, formatData } from '@/data/loans';
@@ -336,38 +336,36 @@ export default function NovoEmprestimoScreen() {
         </View>
 
         {/* ── Resumo ── */}
-        <View style={s.section}>
-          <Text style={s.sectionLabel}>Resumo do empréstimo</Text>
-
-          <View style={s.summaryCard}>
-            <Text style={s.planBlockLabel}>Você pagará</Text>
-            <View style={s.summaryValueRow}>
-              <Text style={s.summaryValue}>R$ {fmtBRL(calc.valorParcela)}</Text>
-              <Text style={s.summaryValueUnit}>/{ciclo.unidade}</Text>
-            </View>
-            <Text style={s.summaryCycles}>
-              durante {calc.numParcelas} {unidadeLabel(ciclo, calc.numParcelas)}
-            </Text>
-
-            <InfoRows
-              items={[
-                {
-                  label: 'Frequência',
-                  value: `R$ ${fmtBRL(calc.valorParcela)}/${ciclo.unidade}`,
-                },
-                {
-                  label: ({ diario: 'Vencimentos diários', semanal: 'Vencimentos semanais', mensal: 'Vencimentos mensais' } as const)[cicloKey],
-                  value: `${calc.numParcelas}`,
-                },
-                {
-                  label: 'Taxa total',
-                  value: `${taxaTotal.toFixed(1)}%`,
-                  onInfo: () => setTaxaInfoVisible(true),
-                },
-              ]}
-            />
+        <LightCard style={s.summaryCard}>
+          <SectionTitle style={s.summaryTitle}>Resumo do empréstimo</SectionTitle>
+          <Text style={s.planBlockLabel}>Você pagará</Text>
+          <View style={s.summaryValueRow}>
+            <Text style={s.summaryValue}>R$ {fmtBRL(calc.valorParcela)}</Text>
+            <Text style={s.summaryValueUnit}>/{ciclo.unidade}</Text>
           </View>
-        </View>
+          <Text style={s.summaryCycles}>
+            durante {calc.numParcelas} {unidadeLabel(ciclo, calc.numParcelas)}
+          </Text>
+
+          <InfoRows
+            items={[
+              {
+                label: ({ diario: 'Vencimentos diários', semanal: 'Vencimentos semanais', mensal: 'Vencimentos mensais' } as const)[cicloKey],
+                value: `${calc.numParcelas}`,
+              },
+              {
+                label: 'Taxa no período',
+                value: `${taxaTotal.toFixed(1)}%`,
+                onInfo: () => setTaxaInfoVisible(true),
+              },
+            ]}
+          />
+
+          <View style={s.totalRow}>
+            <Text style={s.totalLabel}>Total a pagar</Text>
+            <Text style={s.totalValue}>R$ {fmtBRL(calc.totalAPagar)}</Text>
+          </View>
+        </LightCard>
       </FadeScrollView>
 
       {/* Fixed CTA */}
@@ -596,12 +594,11 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
 
   // Summary card
   summaryCard: {
-    borderRadius: radii.card,
-    backgroundColor: C.card,
-    borderWidth: 1,
-    borderColor: C.line,
-    padding: spacing[5],
+    marginBottom: spacing[4],
     paddingBottom: spacing[2],
+  },
+  summaryTitle: {
+    marginBottom: spacing[3],
   },
   summaryValueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 5, marginBottom: 6 },
   summaryValue: { fontFamily: fonts.display, fontSize: fontSize['6xl'], color: C.ink, letterSpacing: -0.5 },
@@ -612,6 +609,16 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     color: C.ink,
     marginBottom: 18,
   },
+  totalRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 14,
+    borderTopWidth: 1,
+    borderTopColor: C.line,
+  },
+  totalLabel: { fontSize: fontSize['base+'], fontFamily: fonts.semibold, color: C.inkSoft, includeFontPadding: false },
+  totalValue: { fontFamily: fonts.display, fontSize: fontSize.xl, color: C.ink, includeFontPadding: false },
 
   // Modal
   modalScrim: {
