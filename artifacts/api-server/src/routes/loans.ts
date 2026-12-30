@@ -9,12 +9,47 @@ import {
   fundingOrderOffersTable,
   positionsTable,
   loanInstallmentsTable,
+  fractionsTable,
+  loanQuotesTable,
 } from "@workspace/db";
 import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 import { z } from "zod";
 import { runDistribution } from "../lib/distribution-engine.js";
 import { createNotification, formatCentsBRL } from "../lib/notifications.js";
 import { memoryStore } from "../lib/memory-store.js";
+import {
+  auctionEngine,
+  computeQuoteRates,
+  DEFAULT_MIN_CHUNK_SIZE_CENTS,
+  DEFAULT_MIN_PLATFORM_SPREAD_BPS,
+  roundLoanCapBps,
+} from "../lib/auction/index.js";
+
+const geoSchema = z
+  .object({
+    lat: z.number().finite().min(-90).max(90).nullable().optional(),
+    lng: z.number().finite().min(-180).max(180).nullable().optional(),
+    city: z.string().max(120).nullable().optional(),
+    neighborhood: z.string().max(120).nullable().optional(),
+    cep: z.string().max(16).nullable().optional(),
+    locationAccuracyM: z.number().finite().min(0).max(100000).nullable().optional(),
+    geohashH3: z.string().max(32).nullable().optional(),
+  })
+  .optional();
+
+const createQuoteSchema = z.object({
+  amountCents: z.number().int().min(1000),
+  cicloKey: z.enum(["diario", "semanal", "mensal"]),
+  numPeriodos: z.number().int().min(1),
+  prazoDias: z.number().int().min(1),
+  taxaTotal: z.number().min(0),
+  minPlatformSpreadBps: z.number().int().min(0).max(5000).optional(),
+  calendarContextDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  state: z.string().max(2).optional(),
+  city: z.string().max(120).optional(),
+  status: z.enum(["ABANDONED", "CANCELLED", "SUBMITTED"]).optional(),
+  geo: geoSchema,
+});
 
 const createLoanSchema = z.object({
   amountCents:  z.number().int().min(1000),
@@ -22,6 +57,8 @@ const createLoanSchema = z.object({
   numPeriodos:  z.number().int().min(1),
   prazoDias:    z.number().int().min(1),
   taxaTotal:    z.number().min(0),
+  quoteId:      z.string().min(1).optional(),
+  minPlatformSpreadBps: z.number().int().min(0).max(5000).optional(),
 });
 
 class CreditLimitExceededError extends Error {
@@ -40,7 +77,13 @@ router.post("/", requireAuth, async (req, res) => {
     return;
   }
 
-  const { amountCents, cicloKey, numPeriodos, prazoDias, taxaTotal } = parsed.data;
+  const { amountCents, cicloKey, numPeriodos, prazoDias, taxaTotal, quoteId, minPlatformSpreadBps } =
+    parsed.data;
+  const borrowerRateBps = Math.round(taxaTotal * 100);
+  const rateEnvelope = computeQuoteRates({
+    borrowerRateBps,
+    minPlatformSpreadBps: minPlatformSpreadBps ?? DEFAULT_MIN_PLATFORM_SPREAD_BPS,
+  });
 
   if (!hasDatabase) {
     let borrower = memoryStore.borrowerProfiles.find((b) => b.userId === userId);
@@ -73,18 +116,37 @@ router.post("/", requireAuth, async (req, res) => {
       id: crypto.randomUUID(),
       borrowerId: borrower.id,
       amountCents,
-      interestRatePct: Math.round(taxaTotal * 100),
+      interestRatePct: borrowerRateBps,
       termDays: prazoDias,
       cycle: cicloKey,
       installmentsTotal: numPeriodos,
       status: "pending_review" as const,
       contractId: `EMP-${year}-${suffix}`,
       grantedAt: null,
+      auctionStatus: "DRAFT" as const,
+      remainingAmountCents: amountCents,
+      borrowerFixedRateBps: rateEnvelope.borrowerFixedRateBps,
+      minPlatformSpreadBps: rateEnvelope.minPlatformSpreadBps,
+      minStartingLenderRateBps: rateEnvelope.minStartingLenderRateBps,
+      currentOfferedRateBps: rateEnvelope.minStartingLenderRateBps,
+      rejectionCount: 0,
+      auctionRound: 1,
+      currentCapLoanBps: roundLoanCapBps(1),
+      minChunkSizeCents: DEFAULT_MIN_CHUNK_SIZE_CENTS,
+      fundingExpiresAt: new Date(now.getTime() + 48 * 60 * 60 * 1000),
       createdAt: now,
       updatedAt: now,
     };
 
     memoryStore.loans.push(loan);
+    if (quoteId) {
+      const q = memoryStore.loanQuotes.find((item) => item.id === quoteId && item.userId === userId);
+      if (q) {
+        q.loanId = loan.id;
+        q.status = "SUBMITTED";
+        q.submittedAt = now;
+      }
+    }
     borrower.usedCreditCents += amountCents;
     borrower.updatedAt = now;
     memoryStore.loanEvents.push({
@@ -146,14 +208,32 @@ router.post("/", requireAuth, async (req, res) => {
         .values({
           borrowerId:        borrower.id,
           amountCents,
-          interestRatePct:   Math.round(taxaTotal * 100),
+          interestRatePct:   borrowerRateBps,
           termDays:          prazoDias,
           cycle:             cicloKey,
           installmentsTotal: numPeriodos,
           status:            "pending_review",
           contractId,
+          auctionStatus:     "DRAFT",
+          remainingAmountCents: amountCents,
+          borrowerFixedRateBps: rateEnvelope.borrowerFixedRateBps,
+          minPlatformSpreadBps: rateEnvelope.minPlatformSpreadBps,
+          minStartingLenderRateBps: rateEnvelope.minStartingLenderRateBps,
+          currentOfferedRateBps: rateEnvelope.minStartingLenderRateBps,
+          rejectionCount:    0,
+          auctionRound:      1,
+          currentCapLoanBps: roundLoanCapBps(1),
+          minChunkSizeCents: DEFAULT_MIN_CHUNK_SIZE_CENTS,
+          fundingExpiresAt:  new Date(Date.now() + 48 * 60 * 60 * 1000),
         })
         .returning();
+
+      if (quoteId) {
+        await tx
+          .update(loanQuotesTable)
+          .set({ loanId: loan.id, status: "SUBMITTED", submittedAt: new Date() })
+          .where(and(eq(loanQuotesTable.id, quoteId), eq(loanQuotesTable.userId, userId)));
+      }
 
       await tx
         .update(borrowerProfilesTable)
@@ -324,6 +404,78 @@ router.get("/", requireAuth, async (req, res) => {
   );
 
   res.json({ loans: loansWithData });
+});
+
+// POST /api/loans/quotes — registra cotação/simulação com micro-localização e envelope de taxas
+router.post("/quotes", requireAuth, async (req, res) => {
+  const { userId } = (req as AuthRequest).user;
+  const parsed = createQuoteSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Dados inválidos", details: parsed.error.flatten() });
+    return;
+  }
+
+  const quote = await auctionEngine.createLoanQuote({
+    userId,
+    amountCents: parsed.data.amountCents,
+    termDays: parsed.data.prazoDias,
+    cycle: parsed.data.cicloKey,
+    installmentsTotal: parsed.data.numPeriodos,
+    borrowerRateBps: Math.round(parsed.data.taxaTotal * 100),
+    minPlatformSpreadBps: parsed.data.minPlatformSpreadBps,
+    calendarContextDate: parsed.data.calendarContextDate,
+    state: parsed.data.state,
+    city: parsed.data.city,
+    status: parsed.data.status,
+    geo: parsed.data.geo,
+  });
+
+  res.status(201).json({ quote });
+});
+
+// GET /api/loans/:id/fractions — frações contábeis unificadas (taxa credor vs tomador e spread)
+router.get("/:id/fractions", requireAuth, async (req, res) => {
+  const { userId } = (req as AuthRequest).user;
+  const id = req.params["id"] as string;
+
+  if (!hasDatabase) {
+    const borrower = memoryStore.borrowerProfiles.find((b) => b.userId === userId);
+    const loan = memoryStore.loans.find((l) => l.id === id);
+    if (!loan || !borrower || loan.borrowerId !== borrower.id) {
+      res.status(404).json({ error: "Empréstimo não encontrado" });
+      return;
+    }
+    const fractions = memoryStore.fractions.filter((f) => f.loanId === loan.id);
+    res.json({ loanId: loan.id, fractions });
+    return;
+  }
+
+  const [borrower] = await db
+    .select({ id: borrowerProfilesTable.id })
+    .from(borrowerProfilesTable)
+    .where(eq(borrowerProfilesTable.userId, userId))
+    .limit(1);
+  if (!borrower) {
+    res.status(404).json({ error: "Empréstimo não encontrado" });
+    return;
+  }
+
+  const [loan] = await db
+    .select({ id: loansTable.id })
+    .from(loansTable)
+    .where(and(eq(loansTable.id, id), eq(loansTable.borrowerId, borrower.id)))
+    .limit(1);
+  if (!loan) {
+    res.status(404).json({ error: "Empréstimo não encontrado" });
+    return;
+  }
+
+  const fractions = await db
+    .select()
+    .from(fractionsTable)
+    .where(eq(fractionsTable.loanId, loan.id));
+
+  res.json({ loanId: loan.id, fractions });
 });
 
 // GET /api/loans/:id — detalhe de um empréstimo com suas parcelas

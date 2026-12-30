@@ -1,0 +1,376 @@
+﻿Arquitetura de Precificação de Juros e Leilão P2P
+Especificação Técnica e Arquitetural do Sistema de Distribuição e Precificação
+1. Visão Geral e Problema Central
+Em um marketplace de crédito P2P (pessoa para pessoa), o principal desafio de produto é resolver o conflito entre:
+
+
+* Previsibilidade na origem (Tomador): o tomador precisa ver e aceitar uma taxa de juros firme antes de confirmar a solicitação do empréstimo.
+* Descoberta de preço na distribuição (Investidor/Credor): os investidores podem recusar uma oferta caso considerem a taxa baixa demais para o risco, exigindo ajuste de preço para preencher 100% do pool.
+
+
+Alterar a taxa do tomador no meio da captação quebra a confiança, derruba a conversão e gera riscos contratuais e regulatórios. A solução adotada desacopla os dois lados da operação.
+2. Modelo Escolhido: Arbitragem de Spread com Price Discovery Reverso
+Em vez de um leilão aberto que altera o contrato do tomador, a plataforma adota o modelo de spread dinâmico:
+
+
+* Lado do Tomador (Fixo): Taxa Tomador = Taxa Base de Mercado + Prêmio de Risco do Tomador. Uma vez exibida e aceita na solicitação, essa taxa é imutável.
+* Lado do Investidor (Variável por degrau): A fração do empréstimo é disparada inicialmente na menor taxa viável para maximizar o spread capturado pela plataforma. Conforme ocorrem recusas explícitas, a taxa oferecida ao próximo investidor sobe em degraus, sempre respeitando um teto que garante a margem mínima da plataforma.
+
+
+Equação da Receita por Fração (i):
+
+
+Spread_i = Taxa Tomador - Taxa Aceita pelo Investidor_i
+
+
+Exemplo Prático:
+
+
+* Taxa fixa do tomador: 2,8% a.m.
+* Margem mínima de segurança da plataforma (piso): 0,3% a.m.
+* Envelope de leilão para o investidor: de 1,6% a.m. (início) até 2,5% a.m. (teto).
+* Se o investidor aceitar a 1,6% a.m., o spread capturado é 1,2% a.m. Se aceitar no teto de 2,5% a.m., a plataforma ainda garante 0,3% a.m.
+3. Mecânica de Captação: Despacho Sequencial Exclusivo (Push 1-a-1)
+Em vez de um mural aberto com disputa simultânea de cliques ou fatiamento estático prévio no escuro, o sistema adota um fluxo de despacho 1-a-1 com alocação dinâmica sob demanda (greedy chunking):
+
+
+* Cada oferta é enviada para 1 credor por vez via notificação push, com janela de exclusividade (TTL) de 1 minuto (60 segundos).
+* Se o credor não aceitar nem recusar dentro do prazo, a oferta é enviada ao próximo credor elegível, permanecendo visível na lista de ofertas do credor anterior.
+* Alocação Dinâmica (Fatiamento Sob Demanda vs. Fatiamento Estático): O sistema não gera frações fixas no escuro antes de avaliar os credores. A lista de credores elegíveis é consultada primeiro, ordenada pelo Score Credor. O empréstimo nasce com total_amount e remaining_amount = total_amount.
+* Cálculo Sob Medida do Chunk (offer_amount): Para cada credor avaliado na fila, o motor dimensiona a oferta exatamente para a sua capacidade:
+offer_amount = min(remaining_amount, wallet_balance_available, accepted_amount_max, limite_restante_SEP, cap_diversificacao_emprestimo, cap_diversificacao_carteira)
+   * cap_diversificacao_emprestimo: percentual máximo de um único empréstimo que um credor pode assumir (ex.: 10% a 20% de total_amount), forçando a diluição do pool entre múltiplos credores.
+   * cap_diversificacao_carteira: percentual máximo do portfólio total do credor (ativo + saldo em carteira) alocado em um único tomador (ex.: 5%), evitando concentração de risco individual.
+* Fallback e Relaxamento Progressivo (Anti-Encalhe):
+   * Resíduo Final: Quando remaining_amount < min_chunk_size * 2, permite-se agrupar todo o saldo restante em uma única oferta final para fechar 100% da captação rapidamente.
+   * Relaxamento Progressivo: Caso o empréstimo ultrapasse um tempo limite (ou número de recusas/timeouts) sem completar a captação, o cap_diversificacao_emprestimo é ampliado progressivamente (ex.: de 10% → 20% → 35%) para permitir que credores com maior capacidade completem o pool.
+   * Segundo Round / Reoferta no Fallback: Caso a lista de credores elegíveis termine sem completar 100% da captação (remaining_amount > 0), o motor pode abrir um segundo round e enviar uma nova oferta do mesmo empréstimo para um credor que já participou da primeira rodada, desde que respeitadas todas as condições abaixo:
+      * Quem pode receber nova oferta:
+         * Credores que já aceitaram uma cota na primeira rodada e ainda possuem saldo disponível em carteira (wallet_balance_available), margem no cap_diversificacao_carteira e folga no teto regulatório de R$ 15.000,00 por par (active_open_balance). Com o relaxamento progressivo do cap_diversificacao_emprestimo (ex.: 10% → 20% → 35%), a diferença liberada pode ser ofertada a esse credor.
+         * Credores que tiveram inação (INACTIVE_EXPIRED) na primeira rodada, pois não houve rejeição de preço.
+      * Quem NÃO pode receber nova oferta:
+         * Credores que recusaram explicitamente (REJECTED) uma oferta do mesmo empréstimo em taxa igual ou menor, preservando a Regra Anti-Gaming (evita que o credor recuse propositalmente esperando o segundo round com taxa maior).
+      * Limite Somado de Exposição: A soma das cotas aceitas pelo mesmo credor no mesmo empréstimo (cota_1 + cota_2) nunca pode ultrapassar o novo cap_diversificacao_emprestimo vigente, o cap_diversificacao_carteira nem o teto regulatório de R$ 15.000,00 em contratos ativos por par (para não qualificados).
+* Ciclo de Recusa/Inação: Caso o credor recuse ou ignore a notificação, a oferta não é subdividida; ela é encerrada como REJECTED ou INACTIVE_EXPIRED, o valor permanece intocado no remaining_amount e uma nova cota personalizada é calculada sob medida para o próximo credor elegível.
+* Paralelismo (Opcional): Para empréstimos com tíquetes maiores, pode-se estabelecer um teto máximo por fatia (max_chunk_size, ex.: R$ 2.000,00 ou 10% a 20% do total) e um valor mínimo (ex.: R$ 100,00), possibilitando despachar múltiplas ordens simultaneamente em paralelo para credores distintos sem conflito de liquidez.
+* Blindagem contra Double-Spend e Overfunding (Transação Atômica): No momento do aceite, o banco de dados executa a dedução atômica no saldo remanescente do empréstimo para impedir concorrência predatória e captação acima de 100%:
+
+
+UPDATE loans SET remaining_amount = remaining_amount - :offer_amount WHERE id = :loan_id AND remaining_amount >= :offer_amount
+
+
+* Se rows_affected == 1, a fração é confirmada (status = 'FUNDED'), o saldo em carteira do credor é debitado e o teto regulatório de R$ 15.000,00 por par é revalidado na mesma transação atômica.
+* Se rows_affected == 0, o empréstimo já atingiu 100% de captação ou não possui saldo remanescente suficiente para cobrir aquela cota; a transação sofre rollback e retorna erro controlado (loan_already_funded ou insufficient_remaining_amount).
+* Grace Period: Recomenda-se uma tolerância de 2 a 3 segundos no expires_at validado exclusivamente no servidor para lidar com latência de rede (4G).
+* Validação Atômica do Teto Regulatório (R$ 15.000,00 por par): Na mesma transação do aceite, além de verificar status = 'OPEN', o servidor deve revalidar se o credor não é investidor qualificado e garantir que pair_metrics.active_open_balance + fraction_amount <= 15000. Caso o limite seja excedido por corrida entre múltiplas frações do mesmo tomador, a transação sofre rollback e retorna erro controlado (regulatory_limit_exceeded).
+4. Arquitetura de Dados em 4 Camadas
+Para organizar dezenas de variáveis comportamentais, financeiras e temporais sem comprometer a performance em tempo real, o sistema é dividido em 4 camadas independentes:
+
+
+1. Camada de Eventos (Log Imutável / Append-Only): Registra cada ação ocorrida com timestamp exato (data, hora, dia da semana). Nunca sobrescreve dados históricos.
+2. Camada de Contexto Externo (Calendário Macro/Micro): Tabela indexada por chave composta (date, region_code / city_code) contendo feriados nacionais, estaduais e municipais, festividades locais, janelas de pagamento (payday), sazonalidade (IPVA, Natal, Carnaval), taxa básica de mercado (Selic/CDI) e eventos externos (enchentes, crises regionais, eventos de consumo), permitindo cruzar eventos regionais diretamente com as taxas de aceite, recusa e abandono por cidade ou bairro.
+3. Camada de Perfis / Feature Store (Consolidado): Tabelas pré-calculadas (atualizadas em lote ou por gatilho) contendo médias, mínimos, máximos e taxas por usuário e por par credor-tomador. O motor de leilão consulta esta camada em milissegundos.
+4. Camada de Decisão (Motor de Leilão / Router): Lê a Feature Store e o estado atual da fração para decidir (a) qual taxa enviar e (b) para qual credor disparar o próximo push.
+5. Modelo de Entidades e Dicionário de Métricas (5 Blocos)
+Bloco A — Perfil Unificado do Usuário (user_metrics)
+
+
+
+
+Campo
+	Descrição
+	user_id
+	Identificador único do usuário
+	role_type
+	Papel na plataforma: BORROWER_ONLY, LENDER_ONLY ou HYBRID
+	registered_address_geo
+	Endereço Cadastral: cep, bairro, cidade, estado, regiao_ibge, home_lat e home_lng (coordenadas do endereço de cadastro, separadas da localização instantânea).
+	created_at_borrower / tenure_days_borrower
+	Data de início e tempo de histórico como tomador
+	created_at_lender / tenure_days_lender
+	Data de início e tempo de histórico como credor
+	wallet_balance_available
+	Saldo disponível em carteira (para investir ou pagar parcelas)
+	is_qualified_investor
+	Booleano indicando se o credor é investidor qualificado (conforme regulamentação da CVM), dispensando o teto de R$ 15.000,00 por par.
+	Bloco B — Features do Tomador (borrower_features)
+Grupo
+	Métricas / Campos
+	Crédito e Uso de Limite
+	credit_limit_total, limit_utilization_pct_avg (percentual médio do limite utilizado)
+	Tickets e Prazos
+	req_amount_min/avg/max (solicitados), funded_amount_min/avg/max (concedidos), term_days_min/avg/max (prazos selecionados)
+	Volume e Conversão
+	total_requested_value, total_funded_value, funding_ratio (valor recebido / valor solicitado)
+	Abandono e Cancelamento
+	draft_abandoned_count (iniciadas e não concluídas), avg_rate_on_abandoned (taxa média nas desistências para medir sensibilidade a preço), cancel_rate
+	Taxas Pagas e Risco
+	interest_rate_paid_min/avg/max, current_risk_score
+	Frequência e Horários
+	loan_request_frequency_days, preferred_hour_bucket, preferred_weekday
+	Adimplência e Atraso
+	installment_on_time_rate, loan_paid_off_rate, installment_late_rate, loan_late_rate, default_rate (inadimplência definitiva), avg_days_to_cure (tempo médio de atraso até quitar)
+	Bloco C — Features do Credor (lender_features)
+Grupo
+	Métricas / Campos
+	Comportamento nas Ofertas
+	accept_rate (aceite), reject_rate (recusa explícita), inaction_rate (inação / não respondeu antes de outro aceitar)
+	Tickets Aceitos vs Recusados
+	accepted_amount_min/avg/max, rejected_amount_min/avg/max
+	Sensibilidade a Juros
+	accepted_rate_min/avg/max, rejected_rate_avg
+	Volumes Totais
+	total_invested_value, total_rejected_value, total_inaction_value (valor deixado na mesa)
+	Bloco D — Relacionamento Direto (pair_metrics)
+Chave composta (lender_id, borrower_id) para capturar histórico e confiança mútua:
+
+
+* total_volume_transacted: valor total já movimentado entre o par.
+* active_open_balance: valor total atualmente em aberto em empréstimos ativos entre os dois.
+* loans_count e orders_count: quantidade de empréstimos e ordens de investimento concluídas no par.
+* pair_relationship_score: pontuação normalizada de 0 a 1 que mede a qualidade do histórico de relacionamento específico entre o par (lender_id, borrower_id).
+Bloco E — Eventos Temporais e Cotação (loan_quotes e offer_events)
+* loan_quotes: Armazena toda simulação/solicitação iniciada (incluindo abandonadas e canceladas), com offered_rate, status (ABANDONED, CANCELLED, SUBMITTED), created_at, chave estrangeira para calendar_context_date e campos de geolocalização instantânea da solicitação do tomador (request_lat, request_lng, request_city, request_neighborhood, request_cep, location_accuracy_m, geohash_h3).
+* offer_events: Registra cada push individual disparado (offer_id, fraction_id, lender_id, offered_rate, status = SENT, ACCEPTED, REJECTED, INACTIVE_EXPIRED, dispatched_at, responded_at) e campos de geolocalização instantânea no momento da ação do credor (action_lat, action_lng, action_city, action_neighborhood, action_cep, location_accuracy_m, geohash_h3).
+
+
+Privacidade e Diretrizes LGPD: Para análises de mercado micro-local, precificação preditiva e cruzamentos estatísticos, priorizar coordenadas agregadas/arredondadas ou indexação espacial (H3 / Geohash) no nível de bairro ou CEP, mantendo o endereço cadastral exato e coordenadas residenciais sensíveis sob estrita proteção e mascaramento de dados pessoais.
+6. Parametrização e Regras do Motor de Leilão
+6.1. Roteamento Inteligente (Quem recebe o push primeiro)
+Antes de disparar a fração, o sistema realiza a filtragem de elegibilidade:
+* Saldo, Tíquete e Alocação Dinâmica: Credores elegíveis são selecionados e o tamanho da oferta (offer_amount) é calculado sob demanda respeitando min(loans.remaining_amount, wallet_balance_available, accepted_amount_max, limite_restante_SEP, cap_diversificacao_emprestimo, cap_diversificacao_carteira), garantindo que wallet_balance_available >= min_chunk_size.
+* Filtro de Piso de Conforto (accepted_amount_min): O credor só recebe a oferta se offer_amount >= accepted_amount_min (exceto quando for o resíduo final para fechamento do pool), evitando frações pequenas demais para o perfil do credor e reduzindo recusas desnecessárias.
+* Teto Regulatório SEP por Par (Exposição Ativa): Se is_qualified_investor = false, o credor só entra na fila se pair_metrics.active_open_balance + fraction_amount <= 15000 (considerando apenas contratos ativos em aberto; valores já quitados liberam o limite novamente).
+Os elegíveis são ordenados por um score:
+
+
+Score Credor = (accept_rate * 0,5) + ((1 - inaction_rate) * 0,3) + (pair_relationship_score * 0,2)
+
+
+Composição do pair_relationship_score (escala de 0 a 1):
+
+
+* Histórico de quitação sem atraso (peso de 50%): proporção de empréstimos/parcelas desse tomador com esse credor pagos em dia.
+* Recorrência e volume quitado (peso de 30%): quantidade de ordens concluídas (orders_count) e volume já devolvido sem problemas (total_volume_transacted - active_open_balance).
+* Penalidade por atraso ou recusa anterior (peso de 20% / fator redutor): atrasos passados com esse credor específico ou recusas anteriores a ofertas desse tomador reduzem significativamente a pontuação.
+* Equilíbrio com a diversificação: o peso de afinidade é mantido moderado (20%) enquanto os tetos duros (cap_diversificacao_emprestimo, cap_diversificacao_carteira e o teto regulatório de R$ 15.000,00 da SEP) impedem que o relacionamento concentre risco excessivo no mesmo par.
+6.2. Regras de Reação: Inação vs Recusa Explícita
+* Inação (INACTIVE_EXPIRED): Não indica rejeição de preço, apenas falta de atenção ou indisponibilidade no momento. A taxa NÃO sobe; a fração é apenas roteada para o próximo credor ativo na fila.
+* Recusa Explícita (REJECTED): Sinal real de preço insuficiente. Alimenta o contador de rejeição daquela fração. A cada 2 ou 3 recusas explícitas, o motor sobe a taxa em um degrau fixo (ex.: +0,15% ou +0,20% a.m.) até o teto permitido pelo envelope de spread.
+6.3. Regra Anti-Gaming
+Nunca reenvie a mesma fração com uma taxa maior para um credor que acabou de recusá-la. Isso evita que investidores aprendam a recusar ofertas deliberadamente para forçar a subida dos juros.
+6.4. Controle Contábil por Fração
+Como frações diferentes do mesmo empréstimo podem ser aceitas a taxas diferentes, a liquidação e o split de pagamento de cada parcela devem ser controlados no nível de fraction_id. O tomador paga uma parcela única fixa; na distribuição, cada credor recebe exatamente a taxa da cota que aceitou, e o resíduo é contabilizado como receita de spread da plataforma.
+7. Roadmap de Implementação
+* Fase 1 (MVP e Coleta de Dados): Implementar user_metrics, offer_events, loan_quotes e a transação atômica na tabela fractions. Isso garante o registro imutável de todos os eventos desde o primeiro dia.
+* Fase 2 (Inteligência de Leilão): Construir as tabelas consolidadas borrower_features, lender_features e pair_metrics com atualização periódica (a cada hora ou diária) e ativar o score de roteamento e a escada de subida por recusa.
+* Fase 3 (Correlação Macro e Micro): Integrar a tabela calendar_context e iniciar análises preditivas cruzando abandono de cotação, taxas de aceite/recusa e eventos externos (feriados, datas de pagamento e sazonalidades).
+
+
+8. Especificação Técnica do Motor de Leilão (Engenharia e Implementação)
+8.1. Máquina de Estados (Status de Empréstimo e de Oferta)
+* Estados do Empréstimo (loans.status):
+   * DRAFT: solicitação iniciada ou em análise de crédito na esteira de originação.
+   * OPEN: empréstimo aprovado e publicado com taxa fixa do tomador, com remaining_amount = total_amount.
+   * FUNDING: leilão de distribuição em andamento ativo com despacho de ofertas aos credores.
+   * FUNDED: captação concluída com sucesso (remaining_amount = 0), disparando a emissão da CCB e liquidação.
+   * EXPIRED: tempo de captação e rodadas de fallback esgotados sem atingir 100% de preenchimento.
+   * CANCELLED: cancelamento manual pelo tomador antes do encerramento da captação.
+* Estados da Oferta / Fração (offer_events.status):
+   * SENT: notificação push despachada com exclusividade temporária e TTL de 60 segundos ativo.
+   * ACCEPTED: aceite efetuado dentro do TTL (com grace period de 2–3s) e dedução atômica confirmada no banco de dados.
+   * REJECTED: rejeição explícita pelo credor, incrementando a escada de taxa e acionando bloqueio pela Regra Anti-Gaming.
+   * INACTIVE_EXPIRED: expiração do TTL sem manifestação; a taxa não é elevada e o credor mantém-se elegível para eventual repescagem no segundo round.
+   * CANCELLED_OVERFUND: oferta cancelada automaticamente porque o pool do empréstimo foi 100% preenchido por outro aceite simultâneo.
+8.2. Pseudocódigo / Algoritmo do Worker de Despacho (AuctionEngine)
+O loop central de processamento e alocação dinâmica opera de forma sequencial ou paralela controlada por empréstimo ativo:
+interface AuctionState {
+  loanId: string;
+  totalAmount: number;
+  remainingAmount: number;
+  borrowerFixedRate: number;
+  minPlatformSpread: number;
+  currentOfferedRate: number;
+  rejectionCount: number;
+  round: number;
+}
+
+
+async function runAuctionEngine(loan: Loan): Promise<void> {
+  let round = 1;
+  let currentCapLoan = 0.10; // Inicia em 10% de cap de concentração no empréstimo
+  let rejectionCount = 0;
+  const maxRate = loan.borrowerFixedRate - loan.minPlatformSpread;
+  let currentRate = loan.minStartingLenderRate;
+
+
+  while (loan.remainingAmount > 0 && round <= 3) {
+    const eligibleLenders = await getEligibleLenders(loan, round, currentCapLoan, currentRate);
+    if (eligibleLenders.length === 0) {
+      // Fallback / Segundo Round: relaxa progressivamente o cap de diversificação
+      round++;
+      currentCapLoan = round === 2 ? 0.20 : 0.35;
+      continue;
+    }
+
+
+    for (const lender of eligibleLenders) {
+      if (loan.remainingAmount <= 0) break;
+
+
+      // Dimensionamento sob medida (Greedy Chunking)
+      const isResidual = loan.remainingAmount < (loan.minChunkSize * 2);
+      let offerAmount = Math.min(
+        loan.remainingAmount,
+        lender.walletBalanceAvailable,
+        lender.acceptedAmountMax,
+        lender.isQualified ? Infinity : (15000 - lender.pairActiveOpenBalance),
+        loan.totalAmount * currentCapLoan,
+        lender.portfolioTotal * 0.05 // Cap de carteira individual: máx 5%
+      );
+
+
+      if (!isResidual && offerAmount < lender.acceptedAmountMin) {
+        continue; // Filtro de piso de conforto para evitar recusas por valor baixo
+      }
+      if (offerAmount < loan.minChunkSize && !isResidual) continue;
+
+
+      // Despacha push exclusivo 1-a-1 com TTL de 60s
+      const offer = await dispatchPushOffer({
+        loanId: loan.id,
+        lenderId: lender.id,
+        amount: offerAmount,
+        rate: currentRate,
+        ttlSeconds: 60
+      });
+
+
+      const result = await waitForOfferResolution(offer.id, 60 + 3); // 60s TTL + 3s Grace Period
+
+
+      if (result.status === 'ACCEPTED') {
+        loan.remainingAmount -= offerAmount;
+        rejectionCount = 0; // Reset do contador de rejeições sucessivas
+      } else if (result.status === 'REJECTED') {
+        rejectionCount++;
+        // Escada de juros: a cada 2 recusas explícitas, sobe 0.15% a.m.
+        if (rejectionCount % 2 === 0 && currentRate + 0.0015 <= maxRate) {
+          currentRate = Math.min(maxRate, currentRate + 0.0015);
+        }
+      } else if (result.status === 'INACTIVE_EXPIRED') {
+        // Inação: não indica rejeição de preço; taxa permanece inalterada
+      }
+    }
+  }
+
+
+  await updateLoanFinalStatus(loan.id, loan.remainingAmount === 0 ? 'FUNDED' : 'EXPIRED');
+}
+8.3. Esquema de Banco de Dados (DDL SQL Simplificado)
+Definição das tabelas centrais no PostgreSQL com tipos otimizados e suporte a JSONB para indexação geográfica:
+-- 1. Métricas e Perfil Unificado
+CREATE TABLE user_metrics (
+    user_id UUID PRIMARY KEY,
+    role_type VARCHAR(20) NOT NULL CHECK (role_type IN ('BORROWER_ONLY', 'LENDER_ONLY', 'HYBRID')),
+    wallet_balance_available NUMERIC(14, 2) NOT NULL DEFAULT 0.00 CHECK (wallet_balance_available >= 0),
+    is_qualified_investor BOOLEAN NOT NULL DEFAULT FALSE,
+    registered_address_geo JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+
+-- 2. Empréstimos e Controle de Captação
+CREATE TABLE loans (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    borrower_id UUID NOT NULL REFERENCES user_metrics(user_id),
+    total_amount NUMERIC(14, 2) NOT NULL CHECK (total_amount > 0),
+    remaining_amount NUMERIC(14, 2) NOT NULL CHECK (remaining_amount >= 0),
+    borrower_fixed_rate NUMERIC(6, 4) NOT NULL, -- Ex: 0.0280 (2.8% a.m.)
+    min_platform_spread NUMERIC(6, 4) NOT NULL DEFAULT 0.0030, -- Piso de margem: 0.3% a.m.
+    current_offered_rate NUMERIC(6, 4) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'OPEN' CHECK (status IN ('DRAFT', 'OPEN', 'FUNDING', 'FUNDED', 'EXPIRED', 'CANCELLED')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX idx_loans_status_rem ON loans (status, remaining_amount) WHERE remaining_amount > 0;
+
+
+-- 3. Log Imutável de Eventos de Oferta
+CREATE TABLE offer_events (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    loan_id UUID NOT NULL REFERENCES loans(id),
+    lender_id UUID NOT NULL REFERENCES user_metrics(user_id),
+    offer_amount NUMERIC(14, 2) NOT NULL CHECK (offer_amount > 0),
+    offered_rate NUMERIC(6, 4) NOT NULL,
+    status VARCHAR(25) NOT NULL DEFAULT 'SENT' CHECK (status IN ('SENT', 'ACCEPTED', 'REJECTED', 'INACTIVE_EXPIRED', 'CANCELLED_OVERFUND')),
+    dispatched_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ NOT NULL,
+    responded_at TIMESTAMPTZ,
+    action_lat NUMERIC(10, 7),
+    action_lng NUMERIC(10, 7),
+    geohash_h3 VARCHAR(20)
+);
+CREATE INDEX idx_offers_lender_loan ON offer_events (lender_id, loan_id, status);
+
+
+-- 4. Métricas de Par (Relacionamento Direto)
+CREATE TABLE pair_metrics (
+    lender_id UUID NOT NULL REFERENCES user_metrics(user_id),
+    borrower_id UUID NOT NULL REFERENCES user_metrics(user_id),
+    active_open_balance NUMERIC(14, 2) NOT NULL DEFAULT 0.00 CHECK (active_open_balance >= 0),
+    total_volume_transacted NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+    orders_count INT NOT NULL DEFAULT 0,
+    pair_relationship_score NUMERIC(5, 4) NOT NULL DEFAULT 0.5000 CHECK (pair_relationship_score BETWEEN 0 AND 1),
+    PRIMARY KEY (lender_id, borrower_id)
+);
+Transação Atômica de Aceite de Oferta (SQL):
+BEGIN;
+  -- 1. Dedução atômica do saldo remanescente do empréstimo
+  UPDATE loans
+  SET remaining_amount = remaining_amount - :offer_amount,
+      status = CASE WHEN (remaining_amount - :offer_amount) = 0 THEN 'FUNDED' ELSE 'FUNDING' END
+  WHERE id = :loan_id AND remaining_amount >= :offer_amount AND status IN ('OPEN', 'FUNDING');
+
+
+  -- 2. Débito no saldo de carteira do credor
+  UPDATE user_metrics
+  SET wallet_balance_available = wallet_balance_available - :offer_amount
+  WHERE user_id = :lender_id AND wallet_balance_available >= :offer_amount;
+
+
+  -- 3. Atualização e checagem do teto regulatório de R$ 15.000,00 por par (para não qualificados)
+  INSERT INTO pair_metrics (lender_id, borrower_id, active_open_balance, total_volume_transacted, orders_count)
+  VALUES (:lender_id, :borrower_id, :offer_amount, :offer_amount, 1)
+  ON CONFLICT (lender_id, borrower_id) DO UPDATE
+  SET active_open_balance = pair_metrics.active_open_balance + :offer_amount,
+      total_volume_transacted = pair_metrics.total_volume_transacted + :offer_amount,
+      orders_count = pair_metrics.orders_count + 1;
+
+
+  -- Revalida o teto regulatório da SEP (se não qualificado)
+  SELECT CASE WHEN NOT is_qualified_investor AND pm.active_open_balance > 15000
+              THEN RAISE_EXCEPTION('regulatory_limit_exceeded') END
+  FROM user_metrics um
+  JOIN pair_metrics pm ON pm.lender_id = um.user_id AND pm.borrower_id = :borrower_id
+  WHERE um.user_id = :lender_id;
+
+
+  -- 4. Confirma o evento da oferta como aceito com coordenadas instantâneas
+  UPDATE offer_events
+  SET status = 'ACCEPTED',
+      responded_at = NOW(),
+      action_lat = :action_lat,
+      action_lng = :action_lng,
+      geohash_h3 = :geohash_h3
+  WHERE id = :offer_id AND status = 'SENT' AND expires_at >= (NOW() - INTERVAL '3 SECONDS');
+COMMIT;
+8.4. Contratos de API e Gatilhos da Feature Store
+Contratos de Endpoint HTTP:
+* POST /loans: cria a solicitação de crédito, persiste os dados cadastrais e de geolocalização em loan_quotes e enfileira o empréstimo no worker do motor de leilão com status OPEN.
+* POST /offers/:offer_id/accept: recebe { action_lat, action_lng, location_accuracy_m }, valida o grace period de 2 a 3 segundos contra expires_at e executa a transação atômica. Retorna HTTP 200 (FUNDED) ou erros estruturados: 409 loan_already_funded, 409 insufficient_remaining_amount ou 422 regulatory_limit_exceeded.
+* POST /offers/:offer_id/reject: recebe geolocalização do credor, transiciona o status para REJECTED, atualiza o contador de rejeição do empréstimo (aplicando a escada de juros se atingir o limiar) e dispara imediatamente a notificação push para o próximo credor elegível.
+Gatilhos de Atualização da Feature Store:
+* Camada Síncrona / Transacional (Tempo Real): atualização imediata no commit do aceite para os campos loans.remaining_amount, user_metrics.wallet_balance_available e pair_metrics.active_open_balance, blindando contra qualquer hipótese de double-spend ou violação de teto regulatório.
+* Camada Assíncrona / Batch (Streaming e Job Periódico): a partir do log imutável de offer_events, um consumidor de eventos recalcula periodicamente (a cada hora ou em rotina noturna diária) as métricas comportamentais agregadas em lender_features (como accept_rate, inaction_rate, accepted_amount_min/avg/max) e o pair_relationship_score em pair_metrics.

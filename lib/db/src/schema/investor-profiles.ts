@@ -28,9 +28,10 @@ export const investorProfilesTable = pgTable(
     userId: text("user_id").notNull().unique(),
 
     // ── Status e elegibilidade ───────────────────────────────────────────────
-    status:         text("status").$type<InvestorStatus>().notNull().default("pending_review"),
-    investorType:   text("investor_type").$type<InvestorType>().notNull().default("retail"),
-    documentStatus: text("document_status").$type<InvestorDocumentStatus>().notNull().default("pending"),
+    status:              text("status").$type<InvestorStatus>().notNull().default("pending_review"),
+    investorType:        text("investor_type").$type<InvestorType>().notNull().default("retail"),
+    isQualifiedInvestor: boolean("is_qualified_investor").notNull().default(false),
+    documentStatus:      text("document_status").$type<InvestorDocumentStatus>().notNull().default("pending"),
     documentRejectionReason: text("document_rejection_reason"),
 
     // ── Limites de exposição ─────────────────────────────────────────────────

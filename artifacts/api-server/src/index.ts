@@ -4,6 +4,7 @@ import { logger } from "./lib/logger";
 import { ensureSchema } from "./lib/ensure-schema.js";
 import { ensureSeedData } from "./lib/seed-db.js";
 import { seedNotificationsFromExistingDb, migrateLegacyNotificationRoutes } from "./lib/notifications.js";
+import { startFeatureStoreScheduler } from "./lib/auction/index.js";
 
 const rawPort = process.env["PORT"] ?? "3000";
 const port = Number(rawPort);
@@ -42,4 +43,5 @@ app.listen(port, "0.0.0.0", (err) => {
 
   logger.info({ port, hasDatabase }, "Server listening");
   void bootstrapDatabase();
+  startFeatureStoreScheduler();
 });

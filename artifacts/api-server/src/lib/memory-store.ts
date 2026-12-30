@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import type {
   LoanCycle,
   LoanStatus,
+  LoanAuctionStatus,
   InstallmentStatus,
   PositionStatus,
   FundingOrderOfferStatus,
@@ -9,6 +10,11 @@ import type {
   WalletTransactionStatus,
   WalletTransactionType,
   NotificationKind,
+  FractionStatus,
+  OfferEventStatus,
+  LoanQuoteStatus,
+  RegisteredAddressGeo,
+  UserRoleType,
 } from "@workspace/db";
 
 export interface MemUser {
@@ -35,6 +41,7 @@ export interface MemUserProfile {
   neighborhood?: string | null;
   city?: string | null;
   state?: string | null;
+  registeredAddressGeo?: RegisteredAddressGeo;
   updatedAt: Date;
 }
 
@@ -77,6 +84,11 @@ export interface MemInvestorProfile {
   id: string;
   userId: string;
   status: "pending_review" | "active" | "suspended";
+  investorType?: "retail" | "qualified" | "professional";
+  isQualifiedInvestor?: boolean;
+  maxExposureCents?: number | null;
+  autoInvestEnabled?: boolean;
+  autoInvestMaxPerLoanCents?: number | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -92,6 +104,18 @@ export interface MemLoan {
   status: LoanStatus;
   contractId: string;
   grantedAt: Date | null;
+  // P2P Auction fields
+  auctionStatus?: LoanAuctionStatus;
+  remainingAmountCents?: number;
+  borrowerFixedRateBps?: number;
+  minPlatformSpreadBps?: number;
+  minStartingLenderRateBps?: number;
+  currentOfferedRateBps?: number;
+  rejectionCount?: number;
+  auctionRound?: number;
+  currentCapLoanBps?: number;
+  minChunkSizeCents?: number;
+  fundingExpiresAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -121,8 +145,10 @@ export interface MemOffer {
   id: string;
   loanId: string;
   investorId: string;
+  fractionId?: string | null;
   minAmountCents: number;
   maxAmountCents: number;
+  offeredAmountCents?: number | null;
   acceptedAmountCents: number | null;
   ratePct: number;
   status: FundingOrderOfferStatus;
@@ -131,6 +157,14 @@ export interface MemOffer {
   respondedAt: Date | null;
   pushDismissedAt: Date | null;
   escalationRound: number;
+  idempotencyKey?: string | null;
+  actionLat?: number | null;
+  actionLng?: number | null;
+  actionCity?: string | null;
+  actionNeighborhood?: string | null;
+  actionCep?: string | null;
+  locationAccuracyM?: number | null;
+  geohashH3?: string | null;
   createdAt: Date;
 }
 
@@ -186,6 +220,187 @@ export interface MemPasswordResetToken {
   maxAttempts: number;
   expiresAt: Date;
   usedAt: Date | null;
+  createdAt: Date;
+}
+
+export interface MemFraction {
+  id: string;
+  loanId: string;
+  offerId: string | null;
+  lenderId: string;
+  positionId: string | null;
+  walletTransactionId: string | null;
+  amountCents: number;
+  acceptedRateBps: number;
+  borrowerFixedRateBps: number;
+  platformSpreadBps: number;
+  round: number;
+  status: FractionStatus;
+  createdAt: Date;
+  fundedAt: Date | null;
+  settledAt: Date | null;
+}
+
+export interface MemOfferEvent {
+  id: string;
+  offerId: string;
+  fractionId: string | null;
+  loanId: string;
+  lenderId: string;
+  offerAmountCents: number;
+  offeredRateBps: number;
+  round: number;
+  status: OfferEventStatus;
+  dispatchedAt: Date;
+  expiresAt: Date;
+  respondedAt: Date | null;
+  idempotencyKey: string | null;
+  actionLat: number | null;
+  actionLng: number | null;
+  actionCity: string | null;
+  actionNeighborhood: string | null;
+  actionCep: string | null;
+  locationAccuracyM: number | null;
+  geohashH3: string | null;
+  createdAt: Date;
+}
+
+export interface MemLoanQuote {
+  id: string;
+  userId: string;
+  loanId: string | null;
+  amountCents: number;
+  termDays: number;
+  cycle: LoanCycle;
+  installmentsTotal: number;
+  offeredRateBps: number;
+  minStartingLenderRateBps: number;
+  minPlatformSpreadBps: number;
+  status: LoanQuoteStatus;
+  calendarContextDate: string | null;
+  regionCode: string;
+  cityCode: string;
+  requestLat: number | null;
+  requestLng: number | null;
+  requestCity: string | null;
+  requestNeighborhood: string | null;
+  requestCep: string | null;
+  locationAccuracyM: number | null;
+  geohashH3: string | null;
+  expiresAt: Date;
+  submittedAt: Date | null;
+  createdAt: Date;
+}
+
+export interface MemCalendarContext {
+  date: string;
+  regionCode: string;
+  cityCode: string;
+  isHoliday: boolean;
+  holidayScope: string | null;
+  holidayName: string | null;
+  isPaydayWindow: boolean;
+  seasonalityTag: string | null;
+  selicBps: number | null;
+  cdiBps: number | null;
+  externalEventTag: string | null;
+  metadata: Record<string, unknown>;
+  updatedAt: Date;
+}
+
+export interface MemUserMetrics {
+  userId: string;
+  roleType: UserRoleType;
+  walletBalanceAvailableCents: number;
+  isQualifiedInvestor: boolean;
+  registeredAddressGeo: RegisteredAddressGeo;
+  createdAtBorrower: Date | null;
+  createdAtLender: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface MemBorrowerFeatures {
+  borrowerId: string;
+  creditLimitTotalCents: number;
+  limitUtilizationPctAvg: number;
+  reqAmountMinCents: number;
+  reqAmountAvgCents: number;
+  reqAmountMaxCents: number;
+  fundedAmountMinCents: number;
+  fundedAmountAvgCents: number;
+  fundedAmountMaxCents: number;
+  termDaysMin: number;
+  termDaysAvg: number;
+  termDaysMax: number;
+  totalRequestedCents: number;
+  totalFundedCents: number;
+  fundingRatio: number;
+  draftAbandonedCount: number;
+  avgRateOnAbandonedBps: number;
+  cancelRate: number;
+  interestRatePaidMinBps: number;
+  interestRatePaidAvgBps: number;
+  interestRatePaidMaxBps: number;
+  currentRiskScore: number;
+  loanRequestFreqDays: number;
+  preferredHourBucket: number | null;
+  preferredWeekday: number | null;
+  installmentOnTimeRate: number;
+  loanPaidOffRate: number;
+  installmentLateRate: number;
+  loanLateRate: number;
+  defaultRate: number;
+  avgDaysToCure: number;
+  updatedAt: Date;
+}
+
+export interface MemLenderFeatures {
+  lenderId: string;
+  acceptRate: number;
+  rejectRate: number;
+  inactionRate: number;
+  acceptedAmountMinCents: number;
+  acceptedAmountAvgCents: number;
+  acceptedAmountMaxCents: number;
+  rejectedAmountMinCents: number;
+  rejectedAmountAvgCents: number;
+  rejectedAmountMaxCents: number;
+  acceptedRateMinBps: number;
+  acceptedRateAvgBps: number;
+  acceptedRateMaxBps: number;
+  rejectedRateAvgBps: number;
+  totalInvestedCents: number;
+  totalRejectedCents: number;
+  totalInactionCents: number;
+  totalOffersSent: number;
+  totalAccepted: number;
+  totalRejected: number;
+  totalInaction: number;
+  updatedAt: Date;
+}
+
+export interface MemPairMetrics {
+  lenderId: string;
+  borrowerId: string;
+  activeOpenBalanceCents: number;
+  totalVolumeTransactedCents: number;
+  loansCount: number;
+  ordersCount: number;
+  onTimeRatio: number;
+  delayOrRejectPenalty: number;
+  pairRelationshipScore: number;
+  updatedAt: Date;
+}
+
+export interface MemIdempotencyKey {
+  key: string;
+  scope: string;
+  userId: string;
+  offerId: string | null;
+  requestHash: string;
+  statusCode: number;
+  responseBody: Record<string, unknown>;
   createdAt: Date;
 }
 
@@ -256,6 +471,15 @@ function createSeededStore() {
       neighborhood: "Bela Vista",
       city: "São Paulo",
       state: "SP",
+      registeredAddressGeo: {
+        cep: "01310-100",
+        bairro: "Bela Vista",
+        cidade: "São Paulo",
+        estado: "SP",
+        regiao_ibge: "3550308",
+        home_lat: -23.561414,
+        home_lng: -46.655881,
+      },
       updatedAt: dateOffset(-10),
     },
   ];
@@ -362,6 +586,11 @@ function createSeededStore() {
       id: "investor-rafael-1",
       userId: rafaelId,
       status: "active",
+      investorType: "retail",
+      isQualifiedInvestor: false,
+      maxExposureCents: null,
+      autoInvestEnabled: false,
+      autoInvestMaxPerLoanCents: null,
       createdAt: dateOffset(-60),
       updatedAt: dateOffset(-1),
     },
@@ -369,6 +598,11 @@ function createSeededStore() {
       id: "investor-lucas-3",
       userId: otherInvestorUserId,
       status: "active",
+      investorType: "retail",
+      isQualifiedInvestor: false,
+      maxExposureCents: null,
+      autoInvestEnabled: false,
+      autoInvestMaxPerLoanCents: null,
       createdAt: dateOffset(-60),
       updatedAt: dateOffset(-1),
     },
@@ -429,6 +663,17 @@ function createSeededStore() {
       status: "funding",
       contractId: "EMP-2026-70398",
       grantedAt: null,
+      auctionStatus: "FUNDING",
+      remainingAmountCents: 130000,
+      borrowerFixedRateBps: 1450,
+      minPlatformSpreadBps: 30,
+      minStartingLenderRateBps: 1420,
+      currentOfferedRateBps: 1420,
+      rejectionCount: 0,
+      auctionRound: 1,
+      currentCapLoanBps: 1000,
+      minChunkSizeCents: 10000,
+      fundingExpiresAt: dateOffset(2),
       createdAt: dateOffset(-1),
       updatedAt: dateOffset(-1),
     },
@@ -443,6 +688,17 @@ function createSeededStore() {
       status: "funding",
       contractId: "EMP-2026-70451",
       grantedAt: null,
+      auctionStatus: "OPEN",
+      remainingAmountCents: 150000,
+      borrowerFixedRateBps: 1210,
+      minPlatformSpreadBps: 30,
+      minStartingLenderRateBps: 1180,
+      currentOfferedRateBps: 1180,
+      rejectionCount: 0,
+      auctionRound: 1,
+      currentCapLoanBps: 1000,
+      minChunkSizeCents: 10000,
+      fundingExpiresAt: dateOffset(2),
       createdAt: new Date(),
       updatedAt: new Date(),
     },
@@ -678,6 +934,203 @@ function createSeededStore() {
     },
   ];
 
+  const fractions: MemFraction[] = [
+    {
+      id: "frac-seed-1",
+      loanId: "loan-market-1",
+      offerId: null,
+      lenderId: "investor-rafael-1",
+      positionId: "pos-1",
+      walletTransactionId: null,
+      amountCents: 200000,
+      acceptedRateBps: 1650,
+      borrowerFixedRateBps: 1680,
+      platformSpreadBps: 30,
+      round: 1,
+      status: "FUNDED",
+      createdAt: dateOffset(-32),
+      fundedAt: dateOffset(-32),
+      settledAt: null,
+    },
+    {
+      id: "frac-seed-2",
+      loanId: "loan-market-2",
+      offerId: null,
+      lenderId: "investor-lucas-3",
+      positionId: "pos-2",
+      walletTransactionId: null,
+      amountCents: 120000,
+      acceptedRateBps: 1420,
+      borrowerFixedRateBps: 1450,
+      platformSpreadBps: 30,
+      round: 1,
+      status: "FUNDED",
+      createdAt: dateOffset(-1),
+      fundedAt: dateOffset(-1),
+      settledAt: null,
+    },
+  ];
+
+  const offerEvents: MemOfferEvent[] = offers.map((o) => ({
+    id: `oev-seed-${o.id}`,
+    offerId: o.id,
+    fractionId: null,
+    loanId: o.loanId,
+    lenderId: o.investorId,
+    offerAmountCents: o.offeredAmountCents ?? o.maxAmountCents,
+    offeredRateBps: o.ratePct,
+    round: o.escalationRound,
+    status: "SENT",
+    dispatchedAt: o.sentAt,
+    expiresAt: o.expiresAt,
+    respondedAt: null,
+    idempotencyKey: null,
+    actionLat: null,
+    actionLng: null,
+    actionCity: null,
+    actionNeighborhood: null,
+    actionCep: null,
+    locationAccuracyM: null,
+    geohashH3: null,
+    createdAt: o.createdAt,
+  }));
+
+  const userMetrics: MemUserMetrics[] = [
+    {
+      userId: rafaelId,
+      roleType: "HYBRID",
+      walletBalanceAvailableCents: 850000,
+      isQualifiedInvestor: false,
+      registeredAddressGeo: userProfiles[0].registeredAddressGeo ?? {},
+      createdAtBorrower: dateOffset(-90),
+      createdAtLender: dateOffset(-60),
+      createdAt: dateOffset(-90),
+      updatedAt: dateOffset(-1),
+    },
+    {
+      userId: otherBorrowerUserId,
+      roleType: "BORROWER_ONLY",
+      walletBalanceAvailableCents: 0,
+      isQualifiedInvestor: false,
+      registeredAddressGeo: {},
+      createdAtBorrower: dateOffset(-60),
+      createdAtLender: null,
+      createdAt: dateOffset(-60),
+      updatedAt: dateOffset(-1),
+    },
+    {
+      userId: otherInvestorUserId,
+      roleType: "LENDER_ONLY",
+      walletBalanceAvailableCents: 1200000,
+      isQualifiedInvestor: false,
+      registeredAddressGeo: {},
+      createdAtBorrower: null,
+      createdAtLender: dateOffset(-60),
+      createdAt: dateOffset(-60),
+      updatedAt: dateOffset(-1),
+    },
+  ];
+
+  const borrowerFeatures: MemBorrowerFeatures[] = [];
+
+  const lenderFeatures: MemLenderFeatures[] = [
+    {
+      lenderId: "investor-rafael-1",
+      acceptRate: 0.72,
+      rejectRate: 0.18,
+      inactionRate: 0.1,
+      acceptedAmountMinCents: 10000,
+      acceptedAmountAvgCents: 100000,
+      acceptedAmountMaxCents: 1500000,
+      rejectedAmountMinCents: 0,
+      rejectedAmountAvgCents: 0,
+      rejectedAmountMaxCents: 0,
+      acceptedRateMinBps: 1180,
+      acceptedRateAvgBps: 1420,
+      acceptedRateMaxBps: 1650,
+      rejectedRateAvgBps: 0,
+      totalInvestedCents: 200000,
+      totalRejectedCents: 0,
+      totalInactionCents: 0,
+      totalOffersSent: 5,
+      totalAccepted: 3,
+      totalRejected: 1,
+      totalInaction: 1,
+      updatedAt: dateOffset(-1),
+    },
+    {
+      lenderId: "investor-lucas-3",
+      acceptRate: 0.65,
+      rejectRate: 0.25,
+      inactionRate: 0.1,
+      acceptedAmountMinCents: 10000,
+      acceptedAmountAvgCents: 120000,
+      acceptedAmountMaxCents: 1500000,
+      rejectedAmountMinCents: 0,
+      rejectedAmountAvgCents: 0,
+      rejectedAmountMaxCents: 0,
+      acceptedRateMinBps: 1200,
+      acceptedRateAvgBps: 1420,
+      acceptedRateMaxBps: 1500,
+      rejectedRateAvgBps: 0,
+      totalInvestedCents: 120000,
+      totalRejectedCents: 0,
+      totalInactionCents: 0,
+      totalOffersSent: 4,
+      totalAccepted: 2,
+      totalRejected: 1,
+      totalInaction: 1,
+      updatedAt: dateOffset(-1),
+    },
+  ];
+
+  const pairMetrics: MemPairMetrics[] = [
+    {
+      lenderId: "investor-rafael-1",
+      borrowerId: "borrower-marina-2",
+      activeOpenBalanceCents: 133334,
+      totalVolumeTransactedCents: 200000,
+      loansCount: 1,
+      ordersCount: 1,
+      onTimeRatio: 1,
+      delayOrRejectPenalty: 0,
+      pairRelationshipScore: 0.78,
+      updatedAt: dateOffset(-2),
+    },
+    {
+      lenderId: "investor-lucas-3",
+      borrowerId: "borrower-marina-2",
+      activeOpenBalanceCents: 120000,
+      totalVolumeTransactedCents: 120000,
+      loansCount: 1,
+      ordersCount: 1,
+      onTimeRatio: 1,
+      delayOrRejectPenalty: 0,
+      pairRelationshipScore: 0.65,
+      updatedAt: dateOffset(-1),
+    },
+  ];
+
+  const loanQuotes: MemLoanQuote[] = [];
+  const calendarContext: MemCalendarContext[] = [
+    {
+      date: new Date().toISOString().slice(0, 10),
+      regionCode: "BR",
+      cityCode: "*",
+      isHoliday: false,
+      holidayScope: null,
+      holidayName: null,
+      isPaydayWindow: new Date().getDate() <= 7,
+      seasonalityTag: null,
+      selicBps: 1225,
+      cdiBps: 1215,
+      externalEventTag: null,
+      metadata: {},
+      updatedAt: new Date(),
+    },
+  ];
+  const idempotencyKeys: MemIdempotencyKey[] = [];
+
   return {
     users,
     userProfiles,
@@ -695,6 +1148,15 @@ function createSeededStore() {
     pushTokens,
     notifications,
     passwordResetTokens: [] as MemPasswordResetToken[],
+    fractions,
+    offerEvents,
+    loanQuotes,
+    calendarContext,
+    userMetrics,
+    borrowerFeatures,
+    lenderFeatures,
+    pairMetrics,
+    idempotencyKeys,
   };
 }
 

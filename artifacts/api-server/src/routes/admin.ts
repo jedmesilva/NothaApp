@@ -10,6 +10,28 @@ import {
 } from "@workspace/db";
 import { runDistribution } from "../lib/distribution-engine.js";
 import { memoryStore } from "../lib/memory-store.js";
+import { z } from "zod";
+import {
+  auctionEngine,
+  recomputeFeatureStoreBatch,
+  upsertCalendarContext,
+  getCalendarContext,
+} from "../lib/auction/index.js";
+
+const calendarContextSchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  regionCode: z.string().max(16).optional(),
+  cityCode: z.string().max(40).optional(),
+  isHoliday: z.boolean().optional(),
+  holidayScope: z.enum(["national", "state", "municipal", "local"]).nullable().optional(),
+  holidayName: z.string().max(120).nullable().optional(),
+  isPaydayWindow: z.boolean().optional(),
+  seasonalityTag: z.string().max(64).nullable().optional(),
+  selicBps: z.number().int().min(0).max(10000).nullable().optional(),
+  cdiBps: z.number().int().min(0).max(10000).nullable().optional(),
+  externalEventTag: z.string().max(120).nullable().optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
+});
 
 const router = Router();
 
@@ -161,6 +183,40 @@ router.get("/offers/:loanId", async (req, res) => {
     offersCount: offers.length,
     offers: offersWithEmail,
   });
+});
+
+// POST /api/admin/feature-store/recompute — job assíncrono/batch separado do caminho síncrono
+router.post("/feature-store/recompute", async (_req, res) => {
+  const result = await recomputeFeatureStoreBatch();
+  res.json({ ok: true, ...result });
+});
+
+// POST /api/admin/auction/expire-stale — marca ofertas vencidas (+grace) como INACTIVE_EXPIRED
+router.post("/auction/expire-stale", async (_req, res) => {
+  const expired = await auctionEngine.expireStaleOffers(true);
+  res.json({ ok: true, expiredCount: expired.length, expired });
+});
+
+// POST /api/admin/calendar-context — upsert (date, region_code, city_code)
+router.post("/calendar-context", async (req, res) => {
+  const parsed = calendarContextSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Dados inválidos", details: parsed.error.flatten() });
+    return;
+  }
+  const record = await upsertCalendarContext(parsed.data);
+  res.status(200).json({ ok: true, context: record });
+});
+
+// GET /api/admin/calendar-context
+router.get("/calendar-context", async (req, res) => {
+  const { date, regionCode, cityCode } = req.query as {
+    date?: string;
+    regionCode?: string;
+    cityCode?: string;
+  };
+  const items = await getCalendarContext({ date, regionCode, cityCode });
+  res.json({ items });
 });
 
 export default router;

@@ -17,6 +17,7 @@ import { requireAuth, type AuthRequest } from "../middlewares/auth.js";
 import * as sseManager from "../lib/sse-manager.js";
 import { createNotification, formatCentsBRL } from "../lib/notifications.js";
 import { memoryStore } from "../lib/memory-store.js";
+import { auctionEngine, isAuctionDomainError } from "../lib/auction/index.js";
 
 const router = Router();
 
@@ -425,8 +426,13 @@ router.get("/offers", requireAuth, async (req, res) => {
 // ─────────────────────────────────────────────────────────────────────────────
 router.post("/offers/:id/respond", requireAuth, async (req, res) => {
   const { userId } = (req as AuthRequest).user;
-  const { id }     = req.params as { id: string };
-  const { action, amountCents } = req.body as { action: string; amountCents?: number };
+  const { id } = req.params as { id: string };
+  const { action, amountCents, idempotencyKey, geo } = req.body as {
+    action: string;
+    amountCents?: number;
+    idempotencyKey?: string;
+    geo?: Record<string, unknown>;
+  };
 
   if (action !== "accepted" && action !== "rejected" && action !== "push_dismissed") {
     res.status(400).json({ error: "action must be 'accepted', 'rejected' or 'push_dismissed'" });
@@ -439,137 +445,91 @@ router.post("/offers/:id/respond", requireAuth, async (req, res) => {
     return;
   }
 
-  if (!hasDatabase) {
-    const offer = memoryStore.offers.find(
-      (o) => o.id === id && o.investorId === investorId && o.status === "pending",
-    );
-    if (!offer) {
-      res.status(404).json({ error: "Oferta não encontrada ou já respondida" });
-      return;
-    }
-
-    if (action === "push_dismissed") {
+  // ── push_dismissed: apenas oculta o overlay sem alterar o status pendente ───
+  if (action === "push_dismissed") {
+    if (!hasDatabase) {
+      const offer = memoryStore.offers.find(
+        (o) => o.id === id && o.investorId === investorId && o.status === "pending",
+      );
+      if (!offer) {
+        res.status(404).json({ error: "Oferta não encontrada ou já respondida" });
+        return;
+      }
       offer.pushDismissedAt = new Date();
       res.json({ ok: true, status: "pending" });
       return;
     }
 
-    const acceptedAmountCents =
-      action === "accepted" && amountCents != null
-        ? Math.min(Math.max(amountCents, offer.minAmountCents), offer.maxAmountCents)
-        : offer.maxAmountCents;
-
-    offer.status = action as "accepted" | "rejected";
-    offer.respondedAt = new Date();
-    offer.acceptedAmountCents = action === "accepted" ? acceptedAmountCents : null;
-
-    if (action === "accepted") {
-      const positionId = crypto.randomUUID();
-      memoryStore.positions.push({
-        id: positionId,
-        fundingOrderOfferId: offer.id,
-        parentPositionId: null,
-        loanId: offer.loanId,
-        investorId: offer.investorId,
-        principalBalanceCents: acceptedAmountCents,
-        originalPrincipalCents: acceptedAmountCents,
-        totalReturnedCents: 0,
-        ratePct: offer.ratePct,
-        walletTransactionId: null,
-        status: "reserved",
-        createdAt: new Date(),
-      });
-
-      const loan = memoryStore.loans.find((l) => l.id === offer.loanId);
-      await createNotification({
-        userId,
-        kind: "oferta",
-        title: "Investimento reservado",
-        description: `Sua participação de R$ ${formatCentsBRL(acceptedAmountCents)}${loan ? ` em ${loan.contractId}` : ""} foi confirmada.`,
-        route: `/ativo-detalhe?id=${positionId}`,
-      });
-    }
-
-    res.json({ ok: true, status: action });
-    return;
-  }
-
-  const [offer] = await db
-    .select()
-    .from(fundingOrderOffersTable)
-    .where(
-      and(
-        eq(fundingOrderOffersTable.id, id),
-        eq(fundingOrderOffersTable.investorId, investorId),
-        eq(fundingOrderOffersTable.status, "pending"),
-      ),
-    );
-
-  if (!offer) {
-    res.status(404).json({ error: "Oferta não encontrada ou já respondida" });
-    return;
-  }
-
-  // ── push_dismissed: registra rejeição do push card sem alterar status ──────
-  // A oferta permanece "pending" e continua visível na lista. Apenas o overlay
-  // não é re-exibido (o cliente filtra por pushDismissedAt).
-  if (action === "push_dismissed") {
-    await db
+    const [updated] = await db
       .update(fundingOrderOffersTable)
       .set({ pushDismissedAt: new Date() })
-      .where(eq(fundingOrderOffersTable.id, id));
+      .where(
+        and(
+          eq(fundingOrderOffersTable.id, id),
+          eq(fundingOrderOffersTable.investorId, investorId),
+          eq(fundingOrderOffersTable.status, "pending"),
+        ),
+      )
+      .returning({ id: fundingOrderOffersTable.id });
+    if (!updated) {
+      res.status(404).json({ error: "Oferta não encontrada ou já respondida" });
+      return;
+    }
     res.json({ ok: true, status: "pending" });
     return;
   }
 
-  // Valor aceito: dentro de [minAmountCents, maxAmountCents]; default = maxAmountCents
-  const acceptedAmountCents = (action === "accepted" && amountCents != null)
-    ? Math.min(Math.max(amountCents, offer.minAmountCents), offer.maxAmountCents)
-    : offer.maxAmountCents;
+  const headerKey = req.headers["idempotency-key"];
+  const idemKey = (Array.isArray(headerKey) ? headerKey[0] : headerKey) ?? idempotencyKey ?? null;
 
-  await db
-    .update(fundingOrderOffersTable)
-    .set({
-      status:              action as "accepted" | "rejected",
-      respondedAt:         new Date(),
-      acceptedAmountCents: action === "accepted" ? acceptedAmountCents : null,
-    })
-    .where(eq(fundingOrderOffersTable.id, id));
+  try {
+    if (action === "accepted") {
+      const accepted = await auctionEngine.acceptOffer({
+        offerId: id,
+        lenderId: investorId,
+        acceptedAmountCents: amountCents,
+        idempotencyKey: idemKey,
+        geo: geo as Parameters<typeof auctionEngine.acceptOffer>[0]["geo"],
+      });
 
-  // Ao aceitar: cria uma position individual com status "reserved".
-  // Múltiplas posições por (investorId, loanId) são esperadas e corretas —
-  // sem upsert, sem consolidação.
-  if (action === "accepted") {
-    const [createdPosition] = await db
-      .insert(positionsTable)
-      .values({
-        fundingOrderOfferId:    offer.id,
-        loanId:                 offer.loanId,
-        investorId:             offer.investorId,
-        principalBalanceCents:  acceptedAmountCents,
-        originalPrincipalCents: acceptedAmountCents,
-        totalReturnedCents:     0,
-        ratePct:                offer.ratePct,
-        status:                 "reserved",
-      })
-      .returning({ id: positionsTable.id });
+      const loanRef = !hasDatabase
+        ? memoryStore.loans.find((l) => l.id === accepted.loanId)?.contractId
+        : (
+            await db
+              .select({ contractId: loansTable.contractId })
+              .from(loansTable)
+              .where(eq(loansTable.id, accepted.loanId))
+              .limit(1)
+          )[0]?.contractId;
 
-    const [loan] = await db
-      .select({ contractId: loansTable.contractId })
-      .from(loansTable)
-      .where(eq(loansTable.id, offer.loanId))
-      .limit(1);
+      if (!accepted.replayed) {
+        await createNotification({
+          userId,
+          kind: "oferta",
+          title: "Investimento confirmado",
+          description: `Sua participação de R$ ${formatCentsBRL(accepted.acceptedAmountCents)}${loanRef ? ` em ${loanRef}` : ""} foi confirmada.`,
+          route: `/ativo-detalhe?id=${accepted.positionId}`,
+        });
+      }
 
-    await createNotification({
-      userId,
-      kind: "oferta",
-      title: "Investimento reservado",
-      description: `Sua participação de R$ ${formatCentsBRL(acceptedAmountCents)}${loan ? ` em ${loan.contractId}` : ""} foi confirmada.`,
-      route: `/ativo-detalhe?id=${createdPosition.id}`,
+      res.json({ ok: true, status: "accepted", ...accepted });
+      return;
+    }
+
+    const rejected = await auctionEngine.rejectOffer({
+      offerId: id,
+      lenderId: investorId,
+      idempotencyKey: idemKey,
+      geo: geo as Parameters<typeof auctionEngine.rejectOffer>[0]["geo"],
     });
+    res.json({ ok: true, status: "rejected", ...rejected });
+  } catch (err) {
+    if (isAuctionDomainError(err)) {
+      res.status(err.httpStatus).json({ ok: false, ...err.toJSON() });
+      return;
+    }
+    throw err;
   }
-
-  res.json({ ok: true, status: action });
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
