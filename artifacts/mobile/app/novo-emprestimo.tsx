@@ -90,6 +90,7 @@ export default function NovoEmprestimoScreen() {
   const ajusteMercado = marketRate?.ajustePct ?? 0;
 
   const [taxaInfoVisible, setTaxaInfoVisible] = useState(false);
+  const [isSliderDragging, setIsSliderDragging] = useState(false);
 
   const ciclo = CICLOS.find((c) => c.key === cicloKey)!;
   const prazoDias = numPeriodos * ciclo.dias;
@@ -162,6 +163,7 @@ export default function NovoEmprestimoScreen() {
       <FadeScrollView
         contentContainerStyle={{ paddingBottom: 110 + insets.bottom }}
         keyboardShouldPersistTaps="handled"
+        scrollEnabled={!isSliderDragging}
       >
         {/* ── Hero dark card: valor ── */}
         <View style={s.heroCard}>
@@ -212,6 +214,7 @@ export default function NovoEmprestimoScreen() {
             maxCents={limiteCentavos}
             valueCents={valorCentavos}
             onChange={setValorCentavos}
+            onDragChange={setIsSliderDragging}
             showValue={false}
             context="dark"
           />
@@ -308,6 +311,7 @@ export default function NovoEmprestimoScreen() {
               max={ciclo.max}
               value={numPeriodos}
               onChange={setPrazo}
+              onDragChange={setIsSliderDragging}
               formatMin={(n) => `${n} ${unidadeLabel(ciclo, n)}`}
               formatMax={(n) => `${n} ${unidadeLabel(ciclo, n)}`}
               style={{ marginTop: 10 }}
