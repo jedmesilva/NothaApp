@@ -33,11 +33,11 @@ import {
   LightCard,
   SectionTitle,
   BigValue,
-  InfoRows,
   GhostButton,
   ScalePressable,
   DetailScreenSkeleton,
 } from '@/components/ds';
+import LoanSummaryCard from '@/components/LoanSummaryCard';
 import { useLoan, mapLoan } from '@/hooks/useLoans';
 
 type VisualStatus =
@@ -85,9 +85,6 @@ function brl(value: number): string {
   );
 }
 
-function pctLabel(value: number): string {
-  return value.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
-}
 
 function diasLabel(n: number): string {
   return `${n} ${n === 1 ? 'dia' : 'dias'}`;
@@ -595,17 +592,15 @@ export default function EmprestimoDetalheScreen() {
             </View>
           </LightCard>
 
-          {/* Resumo do empréstimo — LightCard + InfoRows oficiais do Notha DS */}
-          <LightCard style={s.conditionsCard}>
-            <SectionTitle style={s.conditionsTitle}>Resumo do empréstimo</SectionTitle>
-            <InfoRows
-              items={[
-                { label: 'Total a pagar', value: brl(totalAPagar) },
-                { label: 'Taxa no período', value: pctLabel(taxaPct) },
-                { label: 'Contrato', value: contratoId ?? `EMP-${id}` },
-              ]}
-            />
-          </LightCard>
+          {/* Resumo do empréstimo — mesmo card oficial de Novo empréstimo e Revisar e confirmar */}
+          <LoanSummaryCard
+            cicloKey={ciclo}
+            numParcelas={parcelasTotal}
+            valorParcela={valorParcela}
+            taxaPct={taxaPct}
+            totalAPagar={totalAPagar}
+            contratoId={contratoId ?? `EMP-${id}`}
+          />
 
           {/* Rodapé com componentes oficiais do Notha DS */}
           <ScalePressable
@@ -875,14 +870,6 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     color: C.ink,
   },
 
-  // Condições card
-  conditionsCard: {
-    marginBottom: spacing[4],
-    paddingBottom: spacing[2],
-  },
-  conditionsTitle: {
-    marginBottom: spacing[3],
-  },
 
   // Footer
   activityLink: {

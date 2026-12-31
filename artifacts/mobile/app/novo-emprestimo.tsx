@@ -13,9 +13,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Info } from 'lucide-react-native';
 import { AdicionarIcon, RemoverIcon } from '@/components/icons/NothaIcons';
 import { router } from 'expo-router';
-import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { fonts, fontSize, layout, radii, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { ScreenTopBar, FadeScrollView, LightCard, SectionTitle, InfoRows, ScalePressable } from '@/components/ds';
+import { ScreenTopBar, FadeScrollView, DarkCard, LightCard, SectionTitle, ScalePressable } from '@/components/ds';
+import LoanSummaryCard from '@/components/LoanSummaryCard';
 import ValueSlider from '@/components/ValueSlider';
 import StepSlider from '@/components/StepSlider';
 import { addDays, formatData } from '@/data/loans';
@@ -161,12 +162,13 @@ export default function NovoEmprestimoScreen() {
       <ScreenTopBar title="Novo empréstimo" onBack={() => router.back()} />
 
       <FadeScrollView
-        contentContainerStyle={{ paddingBottom: 110 + insets.bottom }}
+        contentContainerStyle={{ paddingTop: spacing[3], paddingBottom: 110 + insets.bottom }}
         keyboardShouldPersistTaps="handled"
         scrollEnabled={!isSliderDragging}
       >
-        {/* ── Hero dark card: valor ── */}
-        <View style={s.heroCard}>
+        <View style={s.inner}>
+          {/* ── Hero dark card: valor ── */}
+          <DarkCard style={s.heroCard}>
           <Text style={s.eyebrow}>Quanto você precisa?</Text>
 
           <View style={s.valueRow}>
@@ -218,13 +220,11 @@ export default function NovoEmprestimoScreen() {
             showValue={false}
             context="dark"
           />
-        </View>
+          </DarkCard>
 
-        {/* ── Plano de pagamento ── */}
-        <View style={s.section}>
-          <Text style={s.sectionLabel}>Plano de pagamento</Text>
-
-          <View style={s.prazoCard}>
+          {/* ── Plano de pagamento ── */}
+          <LightCard style={s.prazoCard}>
+            <SectionTitle style={s.cardTitle}>Plano de pagamento</SectionTitle>
             {/* Ciclo */}
             <Text style={s.planBlockLabel}>Defina o ciclo de pagamento</Text>
             <ScrollView
@@ -336,40 +336,18 @@ export default function NovoEmprestimoScreen() {
                 </ScalePressable>
               ))}
             </ScrollView>
-          </View>
-        </View>
+          </LightCard>
 
-        {/* ── Resumo ── */}
-        <LightCard style={s.summaryCard}>
-          <SectionTitle style={s.summaryTitle}>Resumo do empréstimo</SectionTitle>
-          <Text style={s.planBlockLabel}>Você pagará</Text>
-          <View style={s.summaryValueRow}>
-            <Text style={s.summaryValue}>R$ {fmtBRL(calc.valorParcela)}</Text>
-            <Text style={s.summaryValueUnit}>/{ciclo.unidade}</Text>
-          </View>
-          <Text style={s.summaryCycles}>
-            durante {calc.numParcelas} {unidadeLabel(ciclo, calc.numParcelas)}
-          </Text>
-
-          <InfoRows
-            items={[
-              {
-                label: ({ diario: 'Vencimentos diários', semanal: 'Vencimentos semanais', mensal: 'Vencimentos mensais' } as const)[cicloKey],
-                value: `${calc.numParcelas}`,
-              },
-              {
-                label: 'Taxa no período',
-                value: `${taxaTotal.toFixed(1)}%`,
-                onInfo: () => setTaxaInfoVisible(true),
-              },
-            ]}
+          {/* ── Resumo ── */}
+          <LoanSummaryCard
+            cicloKey={cicloKey}
+            numParcelas={calc.numParcelas}
+            valorParcela={calc.valorParcela}
+            taxaPct={taxaTotal}
+            totalAPagar={calc.totalAPagar}
+            onRateInfo={() => setTaxaInfoVisible(true)}
           />
-
-          <View style={s.totalRow}>
-            <Text style={s.totalLabel}>Total a pagar</Text>
-            <Text style={s.totalValue}>R$ {fmtBRL(calc.totalAPagar)}</Text>
-          </View>
-        </LightCard>
+        </View>
       </FadeScrollView>
 
       {/* Fixed CTA */}
@@ -413,17 +391,15 @@ export default function NovoEmprestimoScreen() {
 // ---------------------------------------------------------------------------
 const makeStyles = (C: AppPalette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.bg },
+  inner: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
+  },
 
   // Hero dark card
   heroCard: {
-    borderRadius: radii.hero,
-    marginHorizontal: spacing[4],
-    marginTop: 18,
     marginBottom: 14,
-    padding: spacing[6],
-    backgroundColor: C.heroBg,
-    borderWidth: C.isDark ? 1 : 0,
-    borderColor: C.heroBorder,
   },
   eyebrow: {
     fontSize: fontSize.sm,
@@ -470,23 +446,12 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
   },
   stepperBtnDisabled: { opacity: 0.3 },
 
-  // Section
-  section: { marginHorizontal: spacing[4], marginBottom: 14 },
-  sectionLabel: {
-    fontSize: fontSize.base,
-    fontFamily: fonts.bold,
-    color: C.ink,
-    paddingHorizontal: 4,
-    paddingBottom: 10,
-  },
-
   // Plan card
   prazoCard: {
-    borderRadius: radii.card,
-    backgroundColor: C.card,
-    borderWidth: 1,
-    borderColor: C.line,
-    padding: spacing[5],
+    marginBottom: 14,
+  },
+  cardTitle: {
+    marginBottom: spacing[3],
   },
   planBlockLabel: {
     fontSize: fontSize.xs,
@@ -596,33 +561,6 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
   quickPillText: { fontSize: fontSize['sm+'], fontFamily: fonts.semibold, color: C.inkSoft },
   quickPillTextActive: { color: C.ctaText },
 
-  // Summary card
-  summaryCard: {
-    marginBottom: spacing[4],
-    paddingBottom: spacing[2],
-  },
-  summaryTitle: {
-    marginBottom: spacing[3],
-  },
-  summaryValueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 5, marginBottom: 6 },
-  summaryValue: { fontFamily: fonts.display, fontSize: fontSize['6xl'], color: C.ink, letterSpacing: -0.5 },
-  summaryValueUnit: { fontSize: fontSize.lg, fontFamily: fonts.semibold, color: C.inkFaint },
-  summaryCycles: {
-    fontFamily: fonts.display,
-    fontSize: fontSize.lg,
-    color: C.ink,
-    marginBottom: 18,
-  },
-  totalRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 14,
-    borderTopWidth: 1,
-    borderTopColor: C.line,
-  },
-  totalLabel: { fontSize: fontSize['base+'], fontFamily: fonts.semibold, color: C.inkSoft, includeFontPadding: false },
-  totalValue: { fontFamily: fonts.display, fontSize: fontSize.xl, color: C.ink, includeFontPadding: false },
 
   // Modal
   modalScrim: {

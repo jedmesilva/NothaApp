@@ -10,25 +10,25 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FileText, Download, ChevronRight } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { fonts, fontSize, layout, radii, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { ScreenTopBar, FadeScrollView, LightCard, SectionTitle, InfoRows, ScalePressable } from '@/components/ds';
+import {
+  ScreenTopBar,
+  FadeScrollView,
+  DarkCard,
+  LightCard,
+  SectionTitle,
+  Eyebrow,
+  BigValue,
+  ScalePressable,
+} from '@/components/ds';
+import LoanSummaryCard from '@/components/LoanSummaryCard';
+import { parcelasLabel } from '@/data/loans';
 import { useCreateLoan } from '@/hooks/useLoans';
 import type { CreateLoanInput } from '@/hooks/useLoans';
 
 const fmtBRL = (n: number) =>
   n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-const CICLO_META: Record<string, { label: string; unidade: string; unidadePlural: string }> = {
-  diario:  { label: 'Diário',  unidade: 'dia',    unidadePlural: 'dias' },
-  semanal: { label: 'Semanal', unidade: 'semana', unidadePlural: 'semanas' },
-  mensal:  { label: 'Mensal',  unidade: 'mês',    unidadePlural: 'meses' },
-};
-
-const unidadeLabel = (key: string, n: number) => {
-  const c = CICLO_META[key];
-  return n === 1 ? c.unidade : c.unidadePlural;
-};
 
 const CONTRATO_PREVIEW =
   'Este instrumento formaliza o empréstimo entre o tomador identificado nesta plataforma e o(s) credor(es) que fizerem o aporte do valor solicitado, nas condições descritas no resumo acima.';
@@ -51,16 +51,14 @@ export default function AceiteContratoScreen() {
     vencimentoFinal: string;
   }>();
 
-  const cicloKey    = params.cicloKey ?? 'semanal';
+  const valorCentavos = parseInt(params.valorCentavos ?? '50000', 10);
+  const valorReais = valorCentavos / 100;
+  const cicloKey = params.cicloKey ?? 'semanal';
   const numPeriodos = parseInt(params.numPeriodos ?? '8', 10);
-  const prazoDias   = parseInt(params.prazoDias ?? '56', 10);
-  const taxaTotal   = parseFloat(params.taxaTotal ?? '14.3');
+  const prazoDias = parseInt(params.prazoDias ?? '56', 10);
+  const taxaTotal = parseFloat(params.taxaTotal ?? '14.3');
   const valorParcela = parseFloat(params.valorParcela ?? '114.33');
-  const totalAPagar  = parseFloat(params.totalAPagar ?? '914.67');
-  const primeiraParcela = new Date(params.primeiraParcela ?? Date.now());
-  const vencimentoFinal = new Date(params.vencimentoFinal ?? Date.now());
-
-  const ciclo = CICLO_META[cicloKey] ?? CICLO_META.semanal;
+  const totalAPagar = parseFloat(params.totalAPagar ?? '914.67');
 
   const createLoan = useCreateLoan();
 
@@ -106,44 +104,39 @@ export default function AceiteContratoScreen() {
       <ScreenTopBar title="Revisar e confirmar" onBack={() => router.back()} />
 
       <FadeScrollView
-        contentContainerStyle={{ paddingTop: spacing[4], paddingBottom: 110 + insets.bottom }}
+        contentContainerStyle={{ paddingTop: spacing[3], paddingBottom: 110 + insets.bottom }}
       >
-        {/* ── Resumo ── */}
-        <LightCard style={s.summaryCard}>
-          <SectionTitle style={s.summaryTitle}>Resumo do empréstimo</SectionTitle>
-          <Text style={s.planBlockLabel}>Você pagará</Text>
-          <View style={s.summaryValueRow}>
-            <Text style={s.summaryValue}>R$ {fmtBRL(valorParcela)}</Text>
-            <Text style={s.summaryValueUnit}>/{ciclo.unidade}</Text>
-          </View>
-          <Text style={s.summaryCycles}>
-            durante {numPeriodos} {unidadeLabel(cicloKey, numPeriodos)}
-          </Text>
+        <View style={s.inner}>
+          {/* ── Hero dark card: valor solicitado ── */}
+          <DarkCard style={s.heroCard}>
+            <Eyebrow context="dark" style={s.heroEyebrow}>Valor solicitado</Eyebrow>
+            <BigValue
+              context="dark"
+              size="hero"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={s.heroAmount}
+            >
+              R$ {fmtBRL(valorReais)}
+            </BigValue>
+            <Text style={s.heroSub}>
+              {parcelasLabel(cicloKey, numPeriodos)} de{' '}
+              <Text style={s.heroSubStrong}>R$ {fmtBRL(valorParcela)}</Text>
+            </Text>
+          </DarkCard>
 
-          <InfoRows
-            items={[
-              {
-                label: (({ diario: 'Vencimentos diários', semanal: 'Vencimentos semanais', mensal: 'Vencimentos mensais' } as Record<string, string>)[cicloKey] ?? 'Vencimentos'),
-                value: `${numPeriodos}`,
-              },
-              {
-                label: 'Taxa no período',
-                value: `${taxaTotal.toFixed(1)}%`,
-              },
-            ]}
+          {/* ── Resumo ── */}
+          <LoanSummaryCard
+            cicloKey={cicloKey}
+            numParcelas={numPeriodos}
+            valorParcela={valorParcela}
+            taxaPct={taxaTotal}
+            totalAPagar={totalAPagar}
           />
 
-          <View style={s.totalRow}>
-            <Text style={s.totalLabel}>Total a pagar</Text>
-            <Text style={s.totalValue}>R$ {fmtBRL(totalAPagar)}</Text>
-          </View>
-        </LightCard>
-
-        {/* ── Contrato ── */}
-        <View style={s.section}>
-          <Text style={s.sectionLabel}>Contrato de empréstimo</Text>
-
-          <View style={s.contractCard}>
+          {/* ── Contrato ── */}
+          <LightCard style={s.contractCard}>
+            <SectionTitle style={s.cardTitle}>Contrato de empréstimo</SectionTitle>
             <View style={s.contractTopRow}>
               <View style={s.contractTitleGroup}>
                 <View style={s.contractIconBadge}>
@@ -168,7 +161,7 @@ export default function AceiteContratoScreen() {
               <Text style={s.contractNavText}>Ler contrato completo</Text>
               <ChevronRight size={16} color={C.inkFaint} strokeWidth={2} />
             </ScalePressable>
-          </View>
+          </LightCard>
         </View>
       </FadeScrollView>
 
@@ -192,50 +185,39 @@ export default function AceiteContratoScreen() {
 
 const makeStyles = (C: AppPalette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.bg },
+  inner: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
+  },
 
-  section:      { marginHorizontal: spacing[4], marginBottom: 14 },
-  sectionLabel: {
+  // Hero dark card
+  heroCard: {
+    marginBottom: 14,
+  },
+  heroEyebrow: {
+    marginBottom: 8,
+  },
+  heroAmount: {
+    marginBottom: 6,
+  },
+  heroSub: {
     fontSize: fontSize.base,
-    fontFamily: fonts.bold,
-    color: C.ink,
-    paddingHorizontal: 4,
-    paddingBottom: 10,
+    fontFamily: fonts.regular,
+    color: C.onDarkSoft,
   },
-
-  // Summary card
-  summaryCard: {
-    marginBottom: spacing[4],
-    paddingBottom: spacing[2],
+  heroSubStrong: {
+    fontFamily: fonts.semibold,
+    color: '#fff',
   },
-  summaryTitle: {
-    marginBottom: spacing[3],
-  },
-  planBlockLabel: {
-    fontSize: fontSize.xs,
-    fontFamily: fonts.bold,
-    color: C.inkFaint,
-    letterSpacing: 0.3,
-    textTransform: 'uppercase',
-    marginBottom: 12,
-  },
-  summaryValueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 5, marginBottom: 6 },
-  summaryValue:     { fontFamily: fonts.display, fontSize: fontSize['6xl'], color: C.ink, letterSpacing: -0.5 },
-  summaryValueUnit: { fontSize: fontSize.lg, fontFamily: fonts.semibold, color: C.inkFaint },
-  summaryCycles:    { fontFamily: fonts.display, fontSize: fontSize.lg, color: C.ink, marginBottom: 18 },
-
-  totalRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 14,
-    borderTopWidth: 1,
-    borderTopColor: C.line,
-  },
-  totalLabel: { fontSize: fontSize['base+'], fontFamily: fonts.semibold, color: C.inkSoft, includeFontPadding: false },
-  totalValue: { fontFamily: fonts.display, fontSize: fontSize.xl, color: C.ink, includeFontPadding: false },
 
   // Contract card
-  contractCard: { borderRadius: radii.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, padding: spacing[5] },
+  contractCard: {
+    marginBottom: spacing[4],
+  },
+  cardTitle: {
+    marginBottom: spacing[3],
+  },
   contractTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
