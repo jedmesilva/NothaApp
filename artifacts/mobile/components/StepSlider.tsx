@@ -11,11 +11,13 @@ import {
   View,
   Text,
   PanResponder,
+  Platform,
   StyleSheet,
   LayoutChangeEvent,
 } from 'react-native';
-import { fonts, fontSize, radii, spacing } from '@/constants/theme';
+import { fonts, fontSize } from '@/constants/theme';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useOptionalArea } from '@/contexts/AreaContext';
 
 const THUMB_SIZE   = 28;
 const TRACK_HEIGHT = 5;
@@ -50,6 +52,7 @@ export default function StepSlider({
   const isDark = context === 'dark';
 
   // Refs — sempre atuais dentro dos closures do PanResponder
+  const trackRef        = useRef<View | null>(null);
   const trackWidth      = useRef(0);
   const [trackWidthState, setTrackWidthState] = useState(0);
   const currentValue    = useRef(value);
@@ -58,6 +61,11 @@ export default function StepSlider({
   const stepRef         = useRef(step);
   const onChangeRef     = useRef(onChange);
   const grantTouchX     = useRef(0);
+  const trackPageX      = useRef<number | null>(null);
+
+  const areaCtx         = useOptionalArea();
+  const gestureLock     = useRef(areaCtx?.isGestureLocked ?? null);
+  gestureLock.current   = areaCtx?.isGestureLocked ?? null;
 
   currentValue.current  = value;
   minRef.current        = min;
@@ -65,12 +73,43 @@ export default function StepSlider({
   stepRef.current       = step;
   onChangeRef.current   = onChange;
 
-  // Converte pixels → valor inteiro snappado ao step
+  function getTrackBounds(): { left: number; width: number } | null {
+    const node = trackRef.current as unknown as {
+      getBoundingClientRect?: () => { left: number; width: number };
+    } | null;
+    if (typeof node?.getBoundingClientRect === 'function') {
+      const rect = node.getBoundingClientRect();
+      const scrollX = typeof window !== 'undefined' ? window.scrollX || 0 : 0;
+      if (rect.width > 0) {
+        trackWidth.current = rect.width;
+        trackPageX.current = rect.left + scrollX;
+        return { left: rect.left + scrollX, width: rect.width };
+      }
+    }
+    if (trackPageX.current !== null && trackWidth.current > 0) {
+      return { left: trackPageX.current, width: trackWidth.current };
+    }
+    return null;
+  }
+
+  function resolveLocalX(pageX: number, fallbackLocationX: number): number {
+    const bounds = getTrackBounds();
+    if (bounds) return pageX - bounds.left;
+    return fallbackLocationX;
+  }
+
+  // Converte pixels (esquerda do trackWrap) → valor inteiro snappado ao step
+  // O centro do thumb percorre [THUMB_SIZE / 2, trackWidth - THUMB_SIZE / 2].
   function pixelToValue(px: number): number {
     const w = trackWidth.current;
     if (w <= 0) return currentValue.current;
-    const ratio  = Math.max(0, Math.min(1, px / w));
-    const raw    = minRef.current + ratio * (maxRef.current - minRef.current);
+    const usable = w - THUMB_SIZE;
+    const ratio = usable > 0
+      ? Math.max(0, Math.min(1, (px - THUMB_SIZE / 2) / usable))
+      : Math.max(0, Math.min(1, px / w));
+    if (ratio <= 0) return minRef.current;
+    if (ratio >= 1) return maxRef.current;
+    const raw = minRef.current + ratio * (maxRef.current - minRef.current);
     const snapped = Math.round(raw / stepRef.current) * stepRef.current;
     return Math.max(minRef.current, Math.min(maxRef.current, snapped));
   }
@@ -81,22 +120,44 @@ export default function StepSlider({
       onMoveShouldSetPanResponderCapture:  () => true,
       onStartShouldSetPanResponder:        () => true,
       onMoveShouldSetPanResponder:         () => true,
+      onPanResponderTerminationRequest:    () => false,
 
       onPanResponderGrant: (evt) => {
-        const lx = evt.nativeEvent.locationX;
+        if (gestureLock.current) gestureLock.current.value = true;
+        const { pageX, locationX } = evt.nativeEvent;
+        const lx = resolveLocalX(pageX, locationX);
         grantTouchX.current = lx;
         const next = pixelToValue(lx);
-        if (next !== currentValue.current) onChangeRef.current(next);
+        if (next !== currentValue.current) {
+          currentValue.current = next;
+          onChangeRef.current(next);
+        }
       },
 
-      onPanResponderMove: (_, gs) => {
+      onPanResponderMove: (evt, gs) => {
         if (trackWidth.current === 0) return;
-        const newX = grantTouchX.current + gs.dx;
+        const { pageX } = evt.nativeEvent;
+        const bounds = getTrackBounds();
+        const pointerX =
+          typeof pageX === 'number' && Number.isFinite(pageX)
+            ? pageX
+            : gs.moveX;
+        const newX = bounds && Number.isFinite(pointerX)
+          ? pointerX - bounds.left
+          : grantTouchX.current + gs.dx;
         const next = pixelToValue(newX);
-        if (next !== currentValue.current) onChangeRef.current(next);
+        if (next !== currentValue.current) {
+          currentValue.current = next;
+          onChangeRef.current(next);
+        }
       },
 
-      onPanResponderRelease: () => {},
+      onPanResponderRelease: () => {
+        if (gestureLock.current) gestureLock.current.value = false;
+      },
+      onPanResponderTerminate: () => {
+        if (gestureLock.current) gestureLock.current.value = false;
+      },
     }),
   ).current;
 
@@ -104,12 +165,19 @@ export default function StepSlider({
     const w = e.nativeEvent.layout.width;
     trackWidth.current = w;
     setTrackWidthState(w);
+    trackRef.current?.measureInWindow?.((x, _y, mw) => {
+      if (mw > 0) {
+        trackPageX.current = x;
+        trackWidth.current = mw;
+      }
+    });
   };
 
   const range   = max - min;
-  const fillPct = range > 0 ? ((value - min) / range) * 100 : 0;
+  const clamped = Math.max(min, Math.min(max, value));
+  const fillPct = range > 0 ? ((clamped - min) / range) * 100 : 0;
   const thumbPx = trackWidthState > 0 && range > 0
-    ? ((value - min) / range) * (trackWidthState - THUMB_SIZE)
+    ? ((clamped - min) / range) * (trackWidthState - THUMB_SIZE)
     : 0;
 
   // Cores por contexto
@@ -126,17 +194,19 @@ export default function StepSlider({
     <View style={[s.wrap, style]}>
       {/* Área de toque — trilha + thumb */}
       <View
+        ref={trackRef}
         style={s.trackWrap}
         onLayout={onLayout}
         {...panResponder.panHandlers}
       >
-        {/* Trilha */}
-        <View style={[s.track, { backgroundColor: trackBgColor }]}>
-          <View style={[s.fill, { width: `${fillPct}%` as any, backgroundColor: fillColor }]} />
+        {/* Trilha (pointerEvents="none" evita locationX relativo a filho) */}
+        <View pointerEvents="none" style={[s.track, { backgroundColor: trackBgColor }]}>
+          <View pointerEvents="none" style={[s.fill, { width: `${fillPct}%` as any, backgroundColor: fillColor }]} />
         </View>
 
         {/* Thumb */}
         <View
+          pointerEvents="none"
           style={[
             s.thumb,
             {
@@ -169,7 +239,10 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     position:       'relative',
     overflow:       'visible',
-  },
+    ...(Platform.OS === 'web'
+      ? { userSelect: 'none', touchAction: 'none', cursor: 'pointer' }
+      : null),
+  } as any,
   track: {
     width:           '100%',
     height:          TRACK_HEIGHT,

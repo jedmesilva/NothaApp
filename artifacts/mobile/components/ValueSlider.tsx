@@ -12,6 +12,7 @@ import {
   View,
   Text,
   PanResponder,
+  Platform,
   StyleSheet,
   LayoutChangeEvent,
 } from 'react-native';
@@ -51,13 +52,15 @@ export default function ValueSlider({
   const s = useThemedStyles(makeStyles);
   const isDark = context === 'dark';
   // ── Refs (sempre atuais dentro dos closures do PanResponder) ─────────────────
+  const trackRef      = useRef<View | null>(null);
   const trackWidth    = useRef(0);
   const [trackWidthState, setTrackWidthState] = useState(0);
   const currentCents  = useRef(valueCents);
   const minRef        = useRef(minCents);
   const maxRef        = useRef(maxCents);
   const onChangeRef   = useRef(onChange);
-  const grantTouchX   = useRef(0);   // locationX do ponto de toque inicial
+  const grantTouchX   = useRef(0);   // posição X relativa à esquerda do trackWrap no início do gesto
+  const trackPageX    = useRef<number | null>(null);
 
   const areaCtx       = useOptionalArea();
   const gestureLock   = useRef(areaCtx?.isGestureLocked ?? null);
@@ -68,13 +71,46 @@ export default function ValueSlider({
   maxRef.current       = maxCents;
   onChangeRef.current  = onChange;
 
-  // ── Converte posição em pixels → cents (clampado e snappado) ─────────────────
+  // ── Lê posição horizontal relativa ao trackWrap de forma confiável ──────────
+  function getTrackBounds(): { left: number; width: number } | null {
+    const node = trackRef.current as unknown as {
+      getBoundingClientRect?: () => { left: number; width: number };
+    } | null;
+    if (typeof node?.getBoundingClientRect === 'function') {
+      const rect = node.getBoundingClientRect();
+      const scrollX = typeof window !== 'undefined' ? window.scrollX || 0 : 0;
+      if (rect.width > 0) {
+        trackWidth.current = rect.width;
+        trackPageX.current = rect.left + scrollX;
+        return { left: rect.left + scrollX, width: rect.width };
+      }
+    }
+    if (trackPageX.current !== null && trackWidth.current > 0) {
+      return { left: trackPageX.current, width: trackWidth.current };
+    }
+    return null;
+  }
+
+  function resolveLocalX(pageX: number, fallbackLocationX: number): number {
+    const bounds = getTrackBounds();
+    if (bounds) return pageX - bounds.left;
+    return fallbackLocationX;
+  }
+
+  // ── Converte posição em pixels (esquerda do trackWrap) → cents ──────────────
+  // O centro do thumb percorre [THUMB_SIZE / 2, trackWidth - THUMB_SIZE / 2].
   function pixelToCents(px: number): number {
     const w = trackWidth.current;
     if (w <= 0) return currentCents.current;
-    const ratio   = Math.max(0, Math.min(1, px / w));
-    const raw     = minRef.current + ratio * (maxRef.current - minRef.current);
-    return Math.round(raw / 100) * 100;
+    const usable = w - THUMB_SIZE;
+    const ratio = usable > 0
+      ? Math.max(0, Math.min(1, (px - THUMB_SIZE / 2) / usable))
+      : Math.max(0, Math.min(1, px / w));
+    if (ratio <= 0) return minRef.current;
+    if (ratio >= 1) return maxRef.current;
+    const raw = minRef.current + ratio * (maxRef.current - minRef.current);
+    const snapped = Math.round(raw / 100) * 100;
+    return Math.max(minRef.current, Math.min(maxRef.current, snapped));
   }
 
   // ── PanResponder ──────────────────────────────────────────────────────────────
@@ -89,22 +125,30 @@ export default function ValueSlider({
 
       onPanResponderGrant: (evt) => {
         if (gestureLock.current) gestureLock.current.value = true;
-        // locationX = posição do dedo dentro do trackWrap
-        const lx = evt.nativeEvent.locationX;
+        const { pageX, locationX } = evt.nativeEvent;
+        const lx = resolveLocalX(pageX, locationX);
         grantTouchX.current = lx;
-        // Thumb pula imediatamente para onde o usuário tocou
         const newValue = pixelToCents(lx);
         if (newValue !== currentCents.current) {
+          currentCents.current = newValue;
           onChangeRef.current(newValue);
         }
       },
 
-      onPanResponderMove: (_, gs) => {
+      onPanResponderMove: (evt, gs) => {
         if (trackWidth.current === 0) return;
-        // Posição atual = ponto do toque inicial + delta desde então
-        const newX     = grantTouchX.current + gs.dx;
+        const { pageX } = evt.nativeEvent;
+        const bounds = getTrackBounds();
+        const pointerX =
+          typeof pageX === 'number' && Number.isFinite(pageX)
+            ? pageX
+            : gs.moveX;
+        const newX = bounds && Number.isFinite(pointerX)
+          ? pointerX - bounds.left
+          : grantTouchX.current + gs.dx;
         const newValue = pixelToCents(newX);
         if (newValue !== currentCents.current) {
+          currentCents.current = newValue;
           onChangeRef.current(newValue);
         }
       },
@@ -123,15 +167,22 @@ export default function ValueSlider({
     const w = e.nativeEvent.layout.width;
     trackWidth.current = w;
     setTrackWidthState(w);
+    trackRef.current?.measureInWindow?.((x, _y, mw) => {
+      if (mw > 0) {
+        trackPageX.current = x;
+        trackWidth.current = mw;
+      }
+    });
   };
 
   // ── Posição do thumb ──────────────────────────────────────────────────────────
   // O thumb viaja de 0 a (trackWidth - THUMB_SIZE), mantendo-se sempre dentro
   // dos limites visuais da trilha.
   const range    = maxCents - minCents;
-  const fillPct  = range > 0 ? ((valueCents - minCents) / range) * 100 : 0;
+  const clamped  = Math.max(minCents, Math.min(maxCents, valueCents));
+  const fillPct  = range > 0 ? ((clamped - minCents) / range) * 100 : 0;
   const thumbPx  = trackWidthState > 0 && range > 0
-    ? ((valueCents - minCents) / range) * (trackWidthState - THUMB_SIZE)
+    ? ((clamped - minCents) / range) * (trackWidthState - THUMB_SIZE)
     : 0;
 
   const isMin = valueCents <= minCents;
@@ -159,17 +210,19 @@ export default function ValueSlider({
 
       {/* Área de toque — contém trilha + thumb */}
       <View
+        ref={trackRef}
         style={s.trackWrap}
         onLayout={onLayout}
         {...panResponder.panHandlers}
       >
-        {/* Trilha */}
-        <View style={[s.track, { backgroundColor: trackBgColor }]}>
-          <View style={[s.fill, { width: `${fillPct}%` as any, backgroundColor: fillColor }]} />
+        {/* Trilha (pointerEvents="none" evita locationX relativo a filho) */}
+        <View pointerEvents="none" style={[s.track, { backgroundColor: trackBgColor }]}>
+          <View pointerEvents="none" style={[s.fill, { width: `${fillPct}%` as any, backgroundColor: fillColor }]} />
         </View>
 
         {/* Thumb — posicionado com left dentro do trackWrap */}
         <View
+          pointerEvents="none"
           style={[
             s.thumb,
             {
@@ -235,7 +288,10 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     justifyContent: 'center',
     position:       'relative',
     overflow:       'visible',
-  },
+    ...(Platform.OS === 'web'
+      ? { userSelect: 'none', touchAction: 'none', cursor: 'pointer' }
+      : null),
+  } as any,
   track: {
     width:        '100%',
     height:       TRACK_HEIGHT,
