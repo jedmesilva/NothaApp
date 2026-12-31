@@ -439,7 +439,7 @@ export default function AtivoDetalheScreen() {
         {/* ── Ajuda ── */}
         <GhostButton
           label="Precisa de ajuda com essa posição?"
-          onPress={() => {}}
+          onPress={() => router.push({ pathname: '/ajuda' as any, params: { tema: 'investimentos' } })}
           style={{ marginHorizontal: spacing[4], marginTop: spacing[3] }}
         />
 

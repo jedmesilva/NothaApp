@@ -380,7 +380,7 @@ export default function OfertaDetalheScreen() {
         {/* ── Ajuda ── */}
         <GhostButton
           label="Precisa de ajuda com essa oferta?"
-          onPress={() => {}}
+          onPress={() => router.push({ pathname: '/ajuda' as any, params: { tema: 'investimentos' } })}
           style={{ marginHorizontal: spacing[4], marginTop: spacing[3] }}
         />
 

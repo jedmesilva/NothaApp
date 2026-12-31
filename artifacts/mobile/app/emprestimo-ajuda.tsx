@@ -1,153 +1,310 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  View,
-  Text,
-  Alert,
-  StyleSheet,
-} from 'react-native';
-import {
-  FileText,
-  MessageCircle,
-  HelpCircle,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
+  Clock,
+  FileText,
+  HelpCircle,
+  MessageCircle,
   XCircle,
-  type LucideIcon,
 } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { fonts, fontSize, radii, spacing, type AppPalette } from '@/constants/theme';
+import { fonts, fontSize, layout, spacing, type AppPalette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { CollapsingScreen, ConfirmDialog, ScalePressable } from '@/components/ds';
+import {
+  ScreenContainer,
+  ScreenTopBar,
+  FadeScrollView,
+  DarkCard,
+  LightCard,
+  SectionTitle,
+  Eyebrow,
+  BigValue,
+  ConfirmDialog,
+  ScalePressable,
+} from '@/components/ds';
+import { useToast } from '@/contexts/ToastContext';
 import { useCancelLoan } from '@/hooks/useLoans';
 
-type HelpOption = {
-  Icon: LucideIcon;
-  label: string;
-  description: string;
-  onPress: () => void;
-  variant?: 'default' | 'danger';
-  loading?: boolean;
+const STATUS_LABEL: Record<string, string> = {
+  analise: 'Em análise',
+  captacao: 'Em captação',
+  ativo: 'Em andamento',
+  vencendo: 'Vence em breve',
+  atrasada: 'Com atraso',
+  quitado: 'Quitado',
+  cancelado: 'Cancelado',
 };
+
+function fmtBRL(raw?: string): string | null {
+  if (!raw) return null;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return (
+    'R$\u00a0' +
+    n.toLocaleString('pt-BR', {
+      minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+      maximumFractionDigits: 2,
+    })
+  );
+}
+
+type ContractFaq = {
+  id: string;
+  question: string;
+  answer: string;
+};
+
+const CONTRACT_FAQS: ContractFaq[] = [
+  {
+    id: 'desembolso',
+    question: 'Quando o valor é liberado?',
+    answer:
+      'Após a conclusão da análise e da captação, o valor líquido é creditado na conta cadastrada em até 1 dia útil.',
+  },
+  {
+    id: 'atraso',
+    question: 'O que acontece se uma parcela atrasar?',
+    answer:
+      'Em caso de atraso, incidem multa de 2% sobre o valor em aberto e juros de mora de 1% ao mês a partir do primeiro dia após o vencimento.',
+  },
+  {
+    id: 'quitacao',
+    question: 'Posso quitar antes do vencimento?',
+    answer:
+      'Sim. A quitação antecipada é permitida a qualquer momento com desconto proporcional dos juros do período não utilizado, sem multa.',
+  },
+];
 
 export default function EmprestimoAjudaScreen() {
   const { colors: C } = useTheme();
   const s = useThemedStyles(makeStyles);
+  const insets = useSafeAreaInsets();
+  const { showToast } = useToast();
 
   const params = useLocalSearchParams<{
-    id: string;
-    status: string;
-    contratoId: string;
-    valor: string;
+    id?: string;
+    status?: string;
+    contratoId?: string;
+    valor?: string;
   }>();
 
   const { id, status, contratoId, valor } = params;
+  const hasLoanContext = !!(id || contratoId || valor);
+
+  // Se aberta sem contexto de contrato, direciona para a Central de Ajuda geral.
+  useEffect(() => {
+    if (!hasLoanContext) {
+      router.replace('/ajuda' as any);
+    }
+  }, [hasLoanContext]);
+
   const podeCancelar = status === 'analise' || status === 'captacao';
+  const contratoCodigo = contratoId || (id ? `EMP-${id}` : '');
+  const valorFmt = fmtBRL(valor);
+  const statusTexto = status ? (STATUS_LABEL[status] ?? '') : '';
 
   const cancelLoan = useCancelLoan();
   const [showConfirm, setShowConfirm] = useState(false);
+  const [openFaqId, setOpenFaqId] = useState<string | null>(null);
+
+  if (!hasLoanContext) {
+    return null;
+  }
 
   const handleConfirmCancel = async () => {
+    if (!id) return;
     try {
       await cancelLoan.mutateAsync(id);
       setShowConfirm(false);
-      // dismiss(2): ajuda → detalhe → emprestimos
-      // preserva (tabs) no stack para o botão de voltar funcionar
+      // dismiss(2): ajuda → detalhe → empréstimos
       router.dismiss(2);
     } catch (err: unknown) {
       setShowConfirm(false);
-      const message = err instanceof Error ? err.message : 'Erro ao cancelar. Tente novamente.';
-      Alert.alert('Erro', message);
+      const message =
+        err instanceof Error ? err.message : 'Erro ao cancelar. Tente novamente.';
+      showToast({
+        title: 'Não foi possível cancelar',
+        subtitle: message,
+        duration: 3200,
+      });
     }
   };
 
-  const mainOptions: HelpOption[] = [
-    {
-      Icon: FileText,
-      label: 'Ver contrato',
-      description: 'Acesse os termos e condições do seu empréstimo.',
-      onPress: () => router.push('/contrato-leitura'),
-    },
-    {
-      Icon: MessageCircle,
-      label: 'Falar com suporte',
-      description: 'Entre em contato com nossa equipe de atendimento.',
-      onPress: () => Alert.alert('Em breve', 'O chat de suporte estará disponível em breve.'),
-    },
-    {
-      Icon: HelpCircle,
-      label: 'Dúvidas frequentes',
-      description: 'Respostas para as perguntas mais comuns sobre empréstimos.',
-      onPress: () => Alert.alert('Em breve', 'A central de ajuda estará disponível em breve.'),
-    },
-  ];
+  const handleOpenContrato = () => {
+    router.push({
+      pathname: '/contrato-leitura',
+      params: {
+        id: id ?? '',
+        contratoId: contratoCodigo,
+      },
+    });
+  };
 
-  const subtitle = contratoId
-    ? `Contrato Nº ${contratoId}`
-    : valor
-      ? `Empréstimo de R$ ${valor}`
-      : 'Central de suporte e dúvidas frequentes';
+  const handleSupport = () => {
+    showToast({
+      title: 'Suporte em breve',
+      subtitle: contratoCodigo
+        ? `Seu atendimento já levará o contrato ${contratoCodigo}.`
+        : 'O atendimento estará disponível em breve.',
+      duration: 2800,
+    });
+  };
 
   return (
-    <>
-      <CollapsingScreen
-        title="Ajuda"
-        subtitle={subtitle}
-        scrollContentStyle={{ paddingBottom: 48 }}
+    <ScreenContainer>
+      <ScreenTopBar title="Ajuda do empréstimo" onBack={() => router.back()} />
+
+      <FadeScrollView
+        contentContainerStyle={[
+          s.scrollContent,
+          { paddingBottom: Math.max(insets.bottom, 20) + spacing[6] },
+        ]}
       >
-        {/* Opções gerais */}
-        <View style={s.section}>
-          <Text style={s.sectionLabel}>O que você precisa?</Text>
-          <View style={s.optionsCard}>
-            {mainOptions.map((opt, i) => (
-              <View key={opt.label} style={i < mainOptions.length - 1 ? s.optionBorder : undefined}>
+        <View style={s.inner}>
+          {/* Contexto do contrato */}
+          <DarkCard style={s.heroCard}>
+            <Eyebrow context="dark" style={s.heroEyebrow}>
+              {contratoCodigo ? `Contrato ${contratoCodigo}` : 'Empréstimo'}
+            </Eyebrow>
+            {valorFmt ? (
+              <BigValue
+                context="dark"
+                size="hero"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={s.heroAmount}
+              >
+                {valorFmt}
+              </BigValue>
+            ) : null}
+            {statusTexto ? (
+              <Text style={s.heroSub}>{statusTexto}</Text>
+            ) : null}
+          </DarkCard>
+
+          {/* Ações sobre este empréstimo */}
+          <LightCard style={s.card}>
+            <SectionTitle style={s.cardTitle}>Sobre este empréstimo</SectionTitle>
+
+            <ScalePressable
+              style={s.actionRow}
+              onPress={handleOpenContrato}
+              accessibilityRole="button"
+            >
+              <FileText size={20} color={C.ink} strokeWidth={2} style={s.rowIcon} />
+              <Text style={s.actionLabel}>Ver contrato</Text>
+              <ChevronRight size={18} color={C.inkSoft} strokeWidth={2} />
+            </ScalePressable>
+
+            {id ? (
+              <View style={s.rowBorder}>
                 <ScalePressable
-                  style={s.optionRow}
-                  onPress={opt.onPress}
+                  style={s.actionRow}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/emprestimo-atividades',
+                      params: { id },
+                    })
+                  }
+                  accessibilityRole="button"
                 >
-                  <View style={s.optionIconWrap}>
-                    <opt.Icon size={18} color={C.ink} strokeWidth={2} />
-                  </View>
-                  <View style={s.optionText}>
-                    <Text style={s.optionLabel}>{opt.label}</Text>
-                    <Text style={s.optionDesc}>{opt.description}</Text>
-                  </View>
-                  <ChevronRight size={16} color={C.inkFaint} strokeWidth={2} />
+                  <Clock size={20} color={C.ink} strokeWidth={2} style={s.rowIcon} />
+                  <Text style={s.actionLabel}>Registro de atividades</Text>
+                  <ChevronRight size={18} color={C.inkSoft} strokeWidth={2} />
                 </ScalePressable>
               </View>
-            ))}
-          </View>
-        </View>
+            ) : null}
 
-        {/* Cancelamento — só para análise ou captação */}
-        {podeCancelar && (
-          <View style={s.section}>
-            <Text style={s.sectionLabel}>Ações da solicitação</Text>
-            <View style={s.optionsCard}>
+            <View style={s.rowBorder}>
               <ScalePressable
-                style={s.optionRow}
+                style={s.actionRow}
+                onPress={handleSupport}
+                accessibilityRole="button"
+              >
+                <MessageCircle size={20} color={C.ink} strokeWidth={2} style={s.rowIcon} />
+                <Text style={s.actionLabel}>Falar com suporte</Text>
+                <ChevronRight size={18} color={C.inkSoft} strokeWidth={2} />
+              </ScalePressable>
+            </View>
+
+            <View style={s.rowBorder}>
+              <ScalePressable
+                style={s.actionRow}
+                onPress={() =>
+                  router.push({
+                    pathname: '/ajuda' as any,
+                    params: { tema: 'emprestimos' },
+                  })
+                }
+                accessibilityRole="button"
+              >
+                <HelpCircle size={20} color={C.ink} strokeWidth={2} style={s.rowIcon} />
+                <Text style={s.actionLabel}>Ver todas as dúvidas</Text>
+                <ChevronRight size={18} color={C.inkSoft} strokeWidth={2} />
+              </ScalePressable>
+            </View>
+          </LightCard>
+
+          {/* Dúvidas rápidas do contrato */}
+          <LightCard style={s.card}>
+            <SectionTitle style={s.cardTitle}>Dúvidas rápidas</SectionTitle>
+            {CONTRACT_FAQS.map((item, idx) => {
+              const isOpen = openFaqId === item.id;
+              return (
+                <View key={item.id} style={idx > 0 ? s.rowBorder : undefined}>
+                  <ScalePressable
+                    style={s.faqHeader}
+                    onPress={() => setOpenFaqId(isOpen ? null : item.id)}
+                    accessibilityRole="button"
+                  >
+                    <Text style={s.faqQuestion}>{item.question}</Text>
+                    {isOpen ? (
+                      <ChevronUp size={18} color={C.inkSoft} strokeWidth={2} />
+                    ) : (
+                      <ChevronDown size={18} color={C.inkSoft} strokeWidth={2} />
+                    )}
+                  </ScalePressable>
+                  {isOpen && (
+                    <Text style={s.faqAnswer}>{item.answer}</Text>
+                  )}
+                </View>
+              );
+            })}
+          </LightCard>
+
+          {/* Cancelamento — só para análise ou captação */}
+          {podeCancelar && id ? (
+            <LightCard style={s.card}>
+              <SectionTitle style={s.cardTitle}>Ações da solicitação</SectionTitle>
+              <ScalePressable
+                style={s.actionRow}
                 onPress={() => setShowConfirm(true)}
                 disabled={cancelLoan.isPending}
+                accessibilityRole="button"
               >
-                <View style={[s.optionIconWrap, s.optionIconDanger]}>
-                  <XCircle size={18} color={C.red} strokeWidth={2} />
-                </View>
-                <View style={s.optionText}>
-                  <Text style={[s.optionLabel, s.optionLabelDanger]}>
+                <XCircle size={20} color={C.red} strokeWidth={2} style={s.rowIcon} />
+                <View style={s.actionTextWrap}>
+                  <Text style={[s.actionLabel, s.actionLabelDanger]}>
                     Cancelar solicitação
                   </Text>
-                  <Text style={s.optionDesc}>
+                  <Text style={s.actionSub}>
                     {status === 'captacao'
                       ? 'Encerra a captação e cancela o empréstimo.'
                       : 'Remove a solicitação antes de ser analisada.'}
                   </Text>
                 </View>
                 {!cancelLoan.isPending && (
-                  <ChevronRight size={16} color={C.red} strokeWidth={2} />
+                  <ChevronRight size={18} color={C.red} strokeWidth={2} />
                 )}
               </ScalePressable>
-            </View>
-          </View>
-        )}
-      </CollapsingScreen>
+            </LightCard>
+          ) : null}
+        </View>
+      </FadeScrollView>
 
       <ConfirmDialog
         visible={showConfirm}
@@ -163,21 +320,100 @@ export default function EmprestimoAjudaScreen() {
         onCancel={() => setShowConfirm(false)}
         loading={cancelLoan.isPending}
       />
-    </>
+    </ScreenContainer>
   );
 }
 
-const makeStyles = (C: AppPalette) => StyleSheet.create({
-  section:      { marginHorizontal: spacing[4], marginBottom: spacing[4] },
-  sectionLabel: { fontSize: fontSize.base, fontFamily: fonts.bold, color: C.ink, paddingHorizontal: 4, paddingBottom: 10 },
+const makeStyles = (C: AppPalette) =>
+  StyleSheet.create({
+    scrollContent: {
+      paddingTop: spacing[3],
+    },
+    inner: {
+      width: '100%',
+      maxWidth: layout.maxContentWidth,
+      alignSelf: 'center',
+    },
 
-  optionsCard:      { borderRadius: radii.card, backgroundColor: C.card, borderWidth: 1, borderColor: C.line, overflow: 'hidden' },
-  optionRow:        { flexDirection: 'row', alignItems: 'center', gap: 14, padding: spacing[4] },
-  optionBorder:     { borderBottomWidth: 1, borderBottomColor: C.line },
-  optionIconWrap:   { width: 40, height: 40, borderRadius: 20, backgroundColor: C.chipMuted, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  optionIconDanger: { backgroundColor: C.redBg },
-  optionText:       { flex: 1 },
-  optionLabel:      { fontSize: fontSize['base+'], fontFamily: fonts.bold, color: C.ink, marginBottom: 2 },
-  optionLabelDanger:{ color: C.red },
-  optionDesc:       { fontSize: fontSize.sm, fontFamily: fonts.regular, color: C.inkSoft, lineHeight: 18 },
-});
+    heroCard: {
+      marginBottom: 14,
+    },
+    heroEyebrow: {
+      marginBottom: 8,
+    },
+    heroAmount: {
+      marginBottom: 6,
+    },
+    heroSub: {
+      fontFamily: fonts.regular,
+      fontSize: fontSize.base,
+      color: C.onDarkSoft,
+    },
+
+    card: {
+      marginBottom: 14,
+      paddingBottom: spacing[2],
+    },
+    cardTitle: {
+      marginBottom: spacing[2],
+    },
+    rowBorder: {
+      borderTopWidth: 1,
+      borderTopColor: C.line,
+    },
+
+    actionRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing[3],
+      minHeight: 54,
+      paddingVertical: 10,
+    },
+    rowIcon: {
+      flexShrink: 0,
+    },
+    actionTextWrap: {
+      flex: 1,
+      minWidth: 0,
+    },
+    actionLabel: {
+      flex: 1,
+      fontFamily: fonts.medium,
+      fontSize: fontSize.md,
+      color: C.ink,
+      includeFontPadding: false,
+    },
+    actionLabelDanger: {
+      color: C.red,
+    },
+    actionSub: {
+      fontFamily: fonts.regular,
+      fontSize: fontSize.xs,
+      color: C.inkSoft,
+      marginTop: 3,
+      includeFontPadding: false,
+    },
+
+    faqHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing[3],
+      paddingVertical: 14,
+    },
+    faqQuestion: {
+      flex: 1,
+      fontFamily: fonts.medium,
+      fontSize: fontSize.md,
+      color: C.ink,
+      lineHeight: 21,
+    },
+    faqAnswer: {
+      fontFamily: fonts.regular,
+      fontSize: fontSize.base,
+      color: C.inkSoft,
+      lineHeight: 21,
+      paddingBottom: 14,
+      paddingRight: spacing[4],
+    },
+  });

@@ -97,7 +97,7 @@ export default function MenuView({ onBack, onNavigateSaldo }: MenuViewProps) {
   ];
 
   const suporteItems: MenuListItem[] = [
-    { id: 'ajuda', label: 'Ajuda', icon: HelpCircle, onPress: () => router.push('/emprestimo-ajuda' as any) },
+    { id: 'ajuda', label: 'Ajuda', icon: HelpCircle, onPress: () => router.push('/ajuda' as any) },
     { id: 'termos', label: 'Termos e privacidade', icon: FileText, onPress: () => soon('Termos e privacidade') },
   ];
 
