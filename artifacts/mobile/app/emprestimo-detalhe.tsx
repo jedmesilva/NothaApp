@@ -595,9 +595,9 @@ export default function EmprestimoDetalheScreen() {
             </View>
           </LightCard>
 
-          {/* Condições — LightCard + InfoRows oficiais do Notha DS */}
+          {/* Resumo do empréstimo — LightCard + InfoRows oficiais do Notha DS */}
           <LightCard style={s.conditionsCard}>
-            <SectionTitle style={s.conditionsTitle}>Condições</SectionTitle>
+            <SectionTitle style={s.conditionsTitle}>Resumo do empréstimo</SectionTitle>
             <InfoRows
               items={[
                 { label: 'Total a pagar', value: brl(totalAPagar) },
