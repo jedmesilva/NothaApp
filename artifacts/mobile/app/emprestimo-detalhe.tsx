@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -12,10 +12,8 @@ import {
   CircleAlert,
   CheckCheck,
   XCircle,
-  Info,
   HelpCircle,
 } from 'lucide-react-native';
-import { CheckIcon } from '@/components/icons/NothaIcons';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
   CICLO_META,
@@ -30,14 +28,16 @@ import {
   ScreenTopBar,
   FadeScrollView,
   DarkCard,
-  LightCard,
-  SectionTitle,
   BigValue,
   GhostButton,
   ScalePressable,
   DetailScreenSkeleton,
 } from '@/components/ds';
 import LoanSummaryCard from '@/components/LoanSummaryCard';
+import LoanInstallmentsCard, {
+  buildEstimatedInstallments,
+  type LoanInstallmentItem,
+} from '@/components/LoanInstallmentsCard';
 import { useLoan, mapLoan } from '@/hooks/useLoans';
 
 type VisualStatus =
@@ -56,19 +56,6 @@ type DueTone = {
   text: string;
 };
 
-type InstallmentRow =
-  | {
-      kind: 'item';
-      numero: number;
-      value: number;
-      paidOn: Date | null;
-      due: Date | null;
-      whenEstimated?: string;
-    }
-  | {
-      kind: 'gap';
-      count: number;
-    };
 
 const VENCENDO_THRESHOLD_DAYS = 5;
 const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -150,43 +137,12 @@ function getDueTone(status: VisualStatus, C: AppPalette): DueTone | null {
   return null;
 }
 
-function TimelineMarker({
-  paid,
-  next,
-  color,
-}: {
-  paid: boolean;
-  next: boolean;
-  color: string;
-}) {
-  const { colors: C } = useTheme();
-  const s = useThemedStyles(makeStyles);
-  const filledColor = C.isDark ? C.green : C.ink;
-
-  if (paid) {
-    return (
-      <View style={[s.marker, { backgroundColor: filledColor, borderColor: filledColor }]}>
-        <CheckIcon size={13} color={C.isDark ? '#0E1712' : '#FFFFFF'} strokeWidth={2.8} />
-      </View>
-    );
-  }
-  if (next) {
-    return (
-      <View style={[s.marker, { borderColor: color }]}>
-        <View style={[s.markerDot, { backgroundColor: color }]} />
-      </View>
-    );
-  }
-  return <View style={s.marker} />;
-}
-
 export default function EmprestimoDetalheScreen() {
   const { colors: C } = useTheme();
   const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const { showToast } = useToast();
   const { id } = useLocalSearchParams<{ id: string; expand?: string }>();
-  const [showAllInstallments, setShowAllInstallments] = useState(false);
 
   const { data, isLoading } = useLoan(id ?? '');
 
@@ -226,7 +182,7 @@ export default function EmprestimoDetalheScreen() {
   const isAnalise = status === 'analise';
 
   // Lista real ou estimada de parcelas
-  const items: Extract<InstallmentRow, { kind: 'item' }>[] = jaConcedido
+  const items: LoanInstallmentItem[] = jaConcedido
     ? [...data.installments]
         .sort((a, b) => a.installmentNumber - b.installmentNumber)
         .map((inst) => ({
@@ -239,14 +195,7 @@ export default function EmprestimoDetalheScreen() {
               : null,
           due: parseLocalDate(inst.dueDate),
         }))
-    : Array.from({ length: parcelasTotal }, (_, i) => ({
-        kind: 'item' as const,
-        numero: i + 1,
-        value: valorParcela,
-        paidOn: null,
-        due: null,
-        whenEstimated: `~${(i + 1) * cicloMeta.dias} dias após a concessão`,
-      }));
+    : buildEstimatedInstallments(parcelasTotal, valorParcela, cicloMeta.dias);
 
   const nextItem = jaConcedido ? items.find((p) => !p.paidOn) ?? null : null;
   const lastItem = items.length > 0 ? items[items.length - 1] : null;
@@ -365,12 +314,6 @@ export default function EmprestimoDetalheScreen() {
     }
   };
 
-  // Quando ainda não concedido e há mais de 3 parcelas, recolhe as intermediárias
-  const rows: InstallmentRow[] =
-    !jaConcedido && !showAllInstallments && items.length > 3
-      ? [items[0], { kind: 'gap', count: items.length - 2 }, items[items.length - 1]]
-      : items;
-
   const showProgressBar = visualStatus !== 'analise' && visualStatus !== 'cancelado';
 
   const handlePayPress = (installmentNumber?: number) => {
@@ -477,120 +420,24 @@ export default function EmprestimoDetalheScreen() {
             )}
           </DarkCard>
 
-          {/* Parcelas — LightCard oficial do Notha DS */}
-          <LightCard style={s.sectionCard}>
-            <SectionTitle style={s.cardTitle}>Parcelas</SectionTitle>
-
-            {!jaConcedido && (
-              <View style={s.infoRow}>
-                <Info size={16} color={C.inkSoft} strokeWidth={2} style={{ marginTop: 2 }} />
-                <Text style={s.infoText}>
-                  {isFunding
-                    ? 'As datas dos vencimentos serão confirmadas após a conclusão da captação.'
-                    : 'As datas dos vencimentos serão definidas após a análise e a captação.'}
-                </Text>
-              </View>
-            )}
-
-            <View style={s.timelineList}>
-              {rows.map((row, idx) => {
-                const isLast = idx === rows.length - 1;
-
-                if (row.kind === 'gap') {
-                  return (
-                    <View key="gap" style={s.timelineRow}>
-                      <View style={s.timelineRail}>
-                        <View style={[s.railLine, s.railLineDashed]} />
-                      </View>
-                      <View style={[s.timelineContent, !isLast && s.timelineGapBottom]}>
-                        <ScalePressable
-                          onPress={() => setShowAllInstallments(true)}
-                          accessibilityRole="button"
-                          style={s.expandBtn}
-                        >
-                          <Text style={s.expandBtnText}>
-                            Mais {row.count} {row.count === 1 ? 'parcela' : 'parcelas'} (ver todas)
-                          </Text>
-                        </ScalePressable>
-                      </View>
-                    </View>
-                  );
-                }
-
-                const isPaid = !!row.paidOn;
-                const isNext = jaConcedido && row === nextItem;
-                const whenText = !jaConcedido
-                  ? row.whenEstimated ?? ''
-                  : isPaid
-                    ? `Pago em ${formatDueDate(row.paidOn!)}`
-                    : row.due
-                      ? `${isNext && visualStatus === 'atrasada' ? 'Venceu' : 'Vence'} em ${formatDueDate(row.due)}`
-                      : 'Vencimento previsto';
-
-                const showInlinePay = jaConcedido && !isPaid && !(tone && isNext);
-
-                return (
-                  <View key={row.numero} style={s.timelineRow}>
-                    <View style={s.timelineRail}>
-                      <TimelineMarker
-                        paid={isPaid}
-                        next={isNext}
-                        color={markerActiveColor}
-                      />
-                      {!isLast && <View style={s.railLine} />}
-                    </View>
-
-                    <View style={[s.timelineContent, !isLast && s.timelineGapBottom]}>
-                      <View style={s.installmentRow}>
-                        <View style={s.installmentMeta}>
-                          <Text
-                            style={[
-                              s.installmentWhen,
-                              isNext && s.installmentWhenNext,
-                              isNext && tone && { color: tone.text },
-                            ]}
-                            numberOfLines={1}
-                          >
-                            {whenText}
-                          </Text>
-                          <Text
-                            style={[
-                              s.installmentAmount,
-                              isNext && s.installmentAmountNext,
-                              isPaid && s.installmentAmountPaid,
-                            ]}
-                          >
-                            {brl(row.value)}
-                          </Text>
-                        </View>
-
-                        {showInlinePay && (
-                          <ScalePressable
-                            style={[
-                              s.inlinePayBtn,
-                              isNext ? s.inlinePayBtnPrimary : s.inlinePayBtnGhost,
-                            ]}
-                            onPress={() => handlePayPress(row.numero)}
-                            accessibilityRole="button"
-                            accessibilityLabel={`Pagar parcela ${row.numero}`}
-                          >
-                            <Text
-                              style={[
-                                s.inlinePayText,
-                                isNext ? s.inlinePayTextPrimary : s.inlinePayTextGhost,
-                              ]}
-                            >
-                              Pagar
-                            </Text>
-                          </ScalePressable>
-                        )}
-                      </View>
-                    </View>
-                  </View>
-                );
-              })}
-            </View>
-          </LightCard>
+          {/* Parcelas — componente oficial compartilhado com Revisar e confirmar */}
+          <LoanInstallmentsCard
+            items={items}
+            isGranted={jaConcedido}
+            notice={
+              !jaConcedido
+                ? isFunding
+                  ? 'As datas dos vencimentos serão confirmadas após a conclusão da captação.'
+                  : 'As datas dos vencimentos serão definidas após a análise e a captação.'
+                : undefined
+            }
+            nextInstallmentNumber={nextItem?.numero ?? null}
+            nextDueTextColor={tone?.text}
+            markerActiveColor={markerActiveColor}
+            overdue={visualStatus === 'atrasada'}
+            hasHeroPayButton={!!tone}
+            onPayPress={handlePayPress}
+          />
 
           {/* Resumo do empréstimo — mesmo card oficial de Novo empréstimo e Revisar e confirmar */}
           <LoanSummaryCard
@@ -733,142 +580,7 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     includeFontPadding: false,
   },
 
-  // Parcelas card
-  sectionCard: {
-    marginBottom: spacing[4],
-  },
-  cardTitle: {
-    marginBottom: spacing[4],
-  },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing[2],
-    marginBottom: spacing[4],
-    padding: spacing[3],
-    borderRadius: radii.md,
-    backgroundColor: C.chipMuted,
-  },
-  infoText: {
-    flex: 1,
-    fontFamily: fonts.regular,
-    fontSize: fontSize['sm+'],
-    lineHeight: 19,
-    color: C.inkSoft,
-  },
-  timelineList: {
-    marginTop: 2,
-  },
-  timelineRow: {
-    flexDirection: 'row',
-    gap: spacing[3],
-  },
-  timelineRail: {
-    width: 24,
-    alignItems: 'center',
-  },
-  marker: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: C.card,
-    borderWidth: 2,
-    borderColor: C.line,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  markerDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  railLine: {
-    flex: 1,
-    width: 0,
-    borderLeftWidth: 2,
-    borderLeftColor: C.line,
-  },
-  railLineDashed: {
-    borderStyle: 'dashed',
-  },
-  timelineContent: {
-    flex: 1,
-    minWidth: 0,
-  },
-  timelineGapBottom: {
-    paddingBottom: spacing[5],
-  },
-  expandBtn: {
-    alignSelf: 'flex-start',
-    paddingVertical: 2,
-  },
-  expandBtnText: {
-    fontFamily: fonts.semibold,
-    fontSize: fontSize.base,
-    color: C.inkSoft,
-    includeFontPadding: false,
-  },
-  installmentRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing[3],
-  },
-  installmentMeta: {
-    flex: 1,
-    minWidth: 0,
-  },
-  installmentWhen: {
-    fontFamily: fonts.regular,
-    fontSize: fontSize['sm+'],
-    color: C.inkSoft,
-    includeFontPadding: false,
-  },
-  installmentWhenNext: {
-    fontFamily: fonts.semibold,
-  },
-  installmentAmount: {
-    marginTop: 2,
-    fontFamily: fonts.semibold,
-    fontSize: fontSize.lg,
-    color: C.ink,
-    includeFontPadding: false,
-    fontVariant: ['tabular-nums'],
-  },
-  installmentAmountNext: {
-    fontFamily: fonts.bold,
-    fontSize: fontSize.xl,
-  },
-  installmentAmountPaid: {
-    color: C.inkSoft,
-  },
-  inlinePayBtn: {
-    minHeight: 40,
-    paddingHorizontal: 18,
-    borderRadius: radii.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  inlinePayBtnPrimary: {
-    backgroundColor: C.ctaBg,
-  },
-  inlinePayBtnGhost: {
-    backgroundColor: C.card,
-    borderWidth: 1,
-    borderColor: C.line,
-  },
-  inlinePayText: {
-    fontFamily: fonts.semibold,
-    fontSize: fontSize.base,
-    includeFontPadding: false,
-  },
-  inlinePayTextPrimary: {
-    color: C.ctaText,
-  },
-  inlinePayTextGhost: {
-    color: C.ink,
-  },
+
 
 
   // Footer

@@ -23,7 +23,8 @@ import {
   ScalePressable,
 } from '@/components/ds';
 import LoanSummaryCard from '@/components/LoanSummaryCard';
-import { parcelasLabel } from '@/data/loans';
+import LoanInstallmentsCard, { buildEstimatedInstallments } from '@/components/LoanInstallmentsCard';
+import { CICLO_META, parcelasLabel } from '@/data/loans';
 import { useCreateLoan } from '@/hooks/useLoans';
 import type { CreateLoanInput } from '@/hooks/useLoans';
 
@@ -59,6 +60,12 @@ export default function AceiteContratoScreen() {
   const taxaTotal = parseFloat(params.taxaTotal ?? '14.3');
   const valorParcela = parseFloat(params.valorParcela ?? '114.33');
   const totalAPagar = parseFloat(params.totalAPagar ?? '914.67');
+  const cicloMeta = CICLO_META[cicloKey] ?? CICLO_META.semanal;
+  const estimatedInstallments = buildEstimatedInstallments(
+    numPeriodos,
+    valorParcela,
+    cicloMeta.dias,
+  );
 
   const createLoan = useCreateLoan();
 
@@ -132,6 +139,13 @@ export default function AceiteContratoScreen() {
             valorParcela={valorParcela}
             taxaPct={taxaTotal}
             totalAPagar={totalAPagar}
+          />
+
+          {/* ── Parcelas (previsão) ── */}
+          <LoanInstallmentsCard
+            items={estimatedInstallments}
+            isGranted={false}
+            notice="As datas dos vencimentos serão definidas após a análise e a captação."
           />
 
           {/* ── Contrato ── */}
