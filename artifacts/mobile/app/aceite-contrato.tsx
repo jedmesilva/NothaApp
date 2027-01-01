@@ -261,12 +261,19 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    minHeight: 48,
     backgroundColor: C.chipMuted,
     borderRadius: radii.full,
     paddingHorizontal: 18,
-    paddingVertical: 14,
   },
-  contractNavText: { fontSize: fontSize['base+'], fontFamily: fonts.semibold, color: C.ink },
+  contractNavText: {
+    fontSize: fontSize['base+'],
+    lineHeight: 18,
+    fontFamily: fonts.semibold,
+    color: C.ink,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+  },
 
   // CTA
   ctaBar: {
