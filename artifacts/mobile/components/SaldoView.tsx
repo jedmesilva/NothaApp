@@ -50,16 +50,6 @@ export default function SaldoView() {
     [transactions],
   );
 
-  const { totalInCents, totalOutCents } = useMemo(() => {
-    let incoming = 0;
-    let outgoing = 0;
-    for (const tx of transactions) {
-      if (tx.status === 'failed') continue;
-      if (tx.direction === 'credit') incoming += tx.amountCents;
-      else outgoing += tx.amountCents;
-    }
-    return { totalInCents: incoming, totalOutCents: outgoing };
-  }, [transactions]);
 
   return (
     <ScrollView
@@ -90,40 +80,6 @@ export default function SaldoView() {
           />
         </View>
 
-        {/* Resumo de entradas e saídas */}
-        <View style={s.summaryRow}>
-          <View style={s.summaryCard}>
-            <View style={s.summaryHeader}>
-              <View style={s.summaryIcon}>
-                <SetaBaixoIcon size={14} color={C.ink} strokeWidth={2.2} />
-              </View>
-              <Text style={s.summaryLabel}>Entradas</Text>
-            </View>
-            {isLoading ? (
-              <Skeleton width="72%" height={20} radius={radii.sm} />
-            ) : (
-              <Text style={s.summaryValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-                {isError ? '—' : `R$ ${formatBRL(totalInCents)}`}
-              </Text>
-            )}
-          </View>
-
-          <View style={s.summaryCard}>
-            <View style={s.summaryHeader}>
-              <View style={s.summaryIcon}>
-                <SetaCimaIcon size={14} color={C.inkSoft} strokeWidth={2.2} />
-              </View>
-              <Text style={s.summaryLabel}>Saídas</Text>
-            </View>
-            {isLoading ? (
-              <Skeleton width="72%" height={20} radius={radii.sm} />
-            ) : (
-              <Text style={s.summaryValueMuted} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-                {isError ? '—' : `R$ ${formatBRL(totalOutCents)}`}
-              </Text>
-            )}
-          </View>
-        </View>
 
         {/* Últimas movimentações */}
         <View style={s.extratoCard}>
@@ -208,50 +164,6 @@ const makeStyles = (C: AppPalette) => StyleSheet.create({
     lineHeight: 48,
   },
 
-  summaryRow: {
-    flexDirection: 'row',
-    gap: spacing[3],
-    marginHorizontal: spacing[4],
-    marginBottom: spacing[3],
-  },
-  summaryCard: {
-    flex: 1,
-    minWidth: 0,
-    borderRadius: radii.card,
-    padding: spacing[4],
-    backgroundColor: C.card,
-    borderWidth: 1,
-    borderColor: C.line,
-    gap: spacing[2],
-  },
-  summaryHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  summaryIcon: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: C.chipMuted,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  summaryLabel: {
-    fontFamily: fonts.medium,
-    fontSize: fontSize.sm,
-    color: C.inkSoft,
-  },
-  summaryValue: {
-    fontFamily: fonts.display,
-    fontSize: fontSize.lg,
-    color: C.ink,
-  },
-  summaryValueMuted: {
-    fontFamily: fonts.display,
-    fontSize: fontSize.lg,
-    color: C.inkSoft,
-  },
 
   extratoCard: {
     borderRadius: radii.card,
