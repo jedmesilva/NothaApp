@@ -36,15 +36,25 @@ export function buildEstimatedInstallments(
   parcelasTotal: number,
   valorParcela: number,
   cicloDias: number,
+  baseDate: Date = new Date(),
 ): LoanInstallmentItem[] {
-  return Array.from({ length: Math.max(0, parcelasTotal) }, (_, i) => ({
-    kind: 'item' as const,
-    numero: i + 1,
-    value: valorParcela,
-    paidOn: null,
-    due: null,
-    whenEstimated: `~${(i + 1) * cicloDias} dias após a concessão`,
-  }));
+  const start = new Date(
+    baseDate.getFullYear(),
+    baseDate.getMonth(),
+    baseDate.getDate(),
+  );
+  return Array.from({ length: Math.max(0, parcelasTotal) }, (_, i) => {
+    const projected = new Date(start);
+    projected.setDate(start.getDate() + (i + 1) * cicloDias);
+    return {
+      kind: 'item' as const,
+      numero: i + 1,
+      value: valorParcela,
+      paidOn: null,
+      due: projected,
+      whenEstimated: `Previsto para ${formatDueDate(projected)}`,
+    };
+  });
 }
 
 function brl(value: number): string {

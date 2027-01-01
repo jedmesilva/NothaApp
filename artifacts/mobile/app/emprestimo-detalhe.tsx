@@ -369,6 +369,13 @@ export default function EmprestimoDetalheScreen() {
             </BigValue>
 
             <Text style={s.heroSub}>
+              {visualStatus === 'quitado'
+                ? 'Você pagou'
+                : visualStatus === 'cancelado'
+                  ? 'Você pagaria'
+                  : visualStatus === 'analise' || visualStatus === 'captacao'
+                    ? 'Você pagará'
+                    : 'Você paga'}{' '}
               {parcelasLabel(ciclo, parcelasTotal)} de{' '}
               <Text style={s.heroSubStrong}>{brl(valorParcela)}</Text>
             </Text>
@@ -425,11 +432,11 @@ export default function EmprestimoDetalheScreen() {
             items={items}
             isGranted={jaConcedido}
             notice={
-              !jaConcedido
-                ? isFunding
-                  ? 'As datas dos vencimentos serão confirmadas após a conclusão da captação.'
-                  : 'As datas dos vencimentos serão definidas após a análise e a captação.'
-                : undefined
+              isFunding
+                ? 'As datas são uma previsão considerando a liberação hoje e podem avançar conforme o tempo de captação.'
+                : isAnalise
+                  ? 'As datas são uma previsão considerando a liberação hoje e podem avançar conforme o tempo de análise e captação.'
+                  : undefined
             }
             nextInstallmentNumber={nextItem?.numero ?? null}
             nextDueTextColor={tone?.text}

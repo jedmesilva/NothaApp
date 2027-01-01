@@ -127,10 +127,17 @@ export default function AceiteContratoScreen() {
               R$ {fmtBRL(valorReais)}
             </BigValue>
             <Text style={s.heroSub}>
-              {parcelasLabel(cicloKey, numPeriodos)} de{' '}
+              Você pagará {parcelasLabel(cicloKey, numPeriodos)} de{' '}
               <Text style={s.heroSubStrong}>R$ {fmtBRL(valorParcela)}</Text>
             </Text>
           </DarkCard>
+
+          {/* ── Parcelas (previsão) ── */}
+          <LoanInstallmentsCard
+            items={estimatedInstallments}
+            isGranted={false}
+            notice="As datas são uma previsão considerando a liberação hoje e podem avançar conforme o tempo de análise e captação."
+          />
 
           {/* ── Resumo ── */}
           <LoanSummaryCard
@@ -139,13 +146,6 @@ export default function AceiteContratoScreen() {
             valorParcela={valorParcela}
             taxaPct={taxaTotal}
             totalAPagar={totalAPagar}
-          />
-
-          {/* ── Parcelas (previsão) ── */}
-          <LoanInstallmentsCard
-            items={estimatedInstallments}
-            isGranted={false}
-            notice="As datas dos vencimentos serão definidas após a análise e a captação."
           />
 
           {/* ── Contrato ── */}
